@@ -13,7 +13,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
 (function () {
   "use strict";
 
-  var VERSION = "20261130b";
+  var VERSION = "20261130c";
   var WAPP = "593968641376";
   var path = normalizePath(location.pathname);
   var homeAuthChecking = false;
@@ -547,7 +547,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    propia al final de <body>, después de hidratar. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var URL_SELLO = "/img/sello-redcafe.svg?v=20261130b";
+  var URL_SELLO = "/img/sello-redcafe.svg?v=20261130c";
   var capa = null, temporizador = 0, ultimaFirma = "";
   var BANDA = 120;
 
@@ -915,7 +915,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
   })();
 })();
 
-/* ===== v20261130b · Registro más atractivo =====
+/* ===== v20261130c · Registro más atractivo =====
    Cifras de la Red siempre en vivo (/api/metricas.php?action=cifras), nunca escritas a mano:
    · Portada: línea corta bajo los botones (miembros y provincias) y título sobre las tarjetas.
    · Comunidad: la franja completa «La Red hoy», bajo el subtítulo.
@@ -1214,8 +1214,8 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    <style> propio que pisa la del CSS. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var SELLO = 'url("/img/sello-redcafe.svg?v=20261130b")';
-  var FONDO = 'url("/img/textura-saco.webp?v=20261130b"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
+  var SELLO = 'url("/img/sello-redcafe.svg?v=20261130c")';
+  var FONDO = 'url("/img/textura-saco.webp?v=20261130c"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
   var NOTS = ""; for (var i = 1; i <= 22; i++) NOTS += ":not(#hs" + i + ")";
   var estilo = null, temporizador = 0;
 
@@ -1353,8 +1353,12 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
     h.insertBefore(f, h.firstChild);
     h.classList.add("rc-hero-video");
     // Colores y tamaños: en redcafe-v60-final.css, activos desde el primer pintado (sin parpadeo).
-    // Sin animación propia del título: ya entra con el tema desde el primer pintado; repetirla al hidratar
-    // lo borraba y lo volvía a escribir (parpadeo). persiana() queda por si se quiere volver a usar.
+    // El título entra letra por letra (efecto aprobado). El CSS lo mantiene oculto hasta este momento,
+    // así no se ve escrito, borrado y vuelto a escribir.
+    var h1 = h.querySelector("h1"); if (h1) persiana(h1);
+    var sube = [h.querySelector("h1 + p"), h.querySelector(".portada-botones")];
+    Array.prototype.forEach.call(h.querySelectorAll(".portada-botones ~ *, .portada-botones + *"), function (x) { sube.push(x); });
+    sube.forEach(function (x, i) { if (x) { x.classList.add("rc-sube"); x.style.setProperty("--d", (0.5 + i * 0.2) + "s"); } });
     requestAnimationFrame(function () { requestAnimationFrame(function () { h.classList.add("rc-visible"); }); });
     return true;
   }
