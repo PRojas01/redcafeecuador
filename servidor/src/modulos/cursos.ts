@@ -11,6 +11,7 @@ import { db } from "../lib/db.js";
 import { aDoc, miembroRoles, requiereUsuario, tieneRol, todosLosMiembros, usuarioActual } from "../lib/usuarios.js";
 import { nombreMiembro, notificar, notificarAdmins, publicarAvisoComunidad, registrarActividad } from "../lib/avisos.js";
 import { cupo } from "../lib/seguridad.js";
+import { asignarLegacy } from "../lib/legacy-aliado.js";
 import { cortar, largo, nowIso, str, whatsappDigitos } from "../lib/util.js";
 
 const NIVELES = ["Básico", "Intermedio", "Avanzado"];
@@ -18,7 +19,7 @@ const CATEGORIAS = ["produccion", "postcosecha", "calidad", "comercial", "admini
 const ACCESOS = ["abierto", "aprobacion"];
 const MAX_MODULOS = 12, MAX_LECCIONES = 12, MAX_BLOQUES = 40;
 const BLOQUES = ["texto", "imagen", "enlace", "video", "documento", "codigo", "tabla"];
-const EMBED = ["youtube.com", "www.youtube.com", "youtu.be", "www.youtu.be", "player.vimeo.com", "vimeo.com", "www.vimeo.com", "drive.google.com", "docs.google.com", "onedrive.live.com", "1drv.ms", "dropbox.com", "www.dropbox.com"];
+const EMBED = ["www.youtube-nocookie.com", "youtube.com", "www.youtube.com", "youtu.be", "www.youtu.be", "player.vimeo.com", "vimeo.com", "www.vimeo.com", "drive.google.com", "docs.google.com", "onedrive.live.com", "1drv.ms", "dropbox.com", "www.dropbox.com"];
 const SUBIDA = /^\/uploads\/user-content\/[A-Za-z0-9._-]+$/;
 
 /* ── URLs y bloques ─────────────────────────────────────────────────────── */
@@ -570,6 +571,16 @@ const acciones: Modulo["acciones"] = {
     return { avisados: avisar.length, dias, curso: cid };
   },
 
+  /** Solo administración: cursos y servicios de Legacy pasan a su cuenta. */
+  async asignar_legacy(ctx) {
+    if (!ctx.ses.d.admin) fail("Solo la administración puede asignar la cuenta de Legacy.", 403);
+    const ident = t(ctx.in.miembro);
+    if (!ident) fail("Escribe el correo de la cuenta de Legacy.", 422);
+    const r = await asignarLegacy(ident);
+    await registrarActividad(ctx, "legacy-asignado", { objeto_tipo: "miembro", detalle: `${r.cursos.length} cursos y ${r.servicios.length} servicios` });
+    return r;
+  },
+
   asociar: (ctx) => asociar(ctx, true),
   desasociar: (ctx) => asociar(ctx, false),
 
@@ -604,6 +615,10 @@ const acciones: Modulo["acciones"] = {
       const k = cs.findIndex((c) => c.id === id);
       if (k < 0) fail("Curso no encontrado.", 404);
       if (!puedeEditar(ctx, cs[k], u)) fail("No autorizado: solo el autor del curso o un administrador puede editarlo.", 403);
+      // El editor dice qué versión abrió: si el curso cambió desde entonces, no se pisa.
+      if (ctx.in.base_updated_at !== undefined && str(ctx.in.base_updated_at) !== str(cs[k].updated_at)) {
+        fail("Este curso cambió desde que lo abriste. Vuelve a abrir el editor para ver lo último; no se guardó nada.", 409);
+      }
       act = saneado(ctx.in, cs[k]);
       if (!ctx.ses.d.admin) Object.assign(act, await exigirDerechos(ctx, u, "cursos.update", id));
       act.updated_at = nowIso(); act.updated_by = u.id ?? "";

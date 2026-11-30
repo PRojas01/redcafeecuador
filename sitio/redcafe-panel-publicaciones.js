@@ -683,6 +683,13 @@
     });
   }
 
+  function valorInicial(el) {
+    if (el.__redcafeGuardado !== undefined) return el.__redcafeGuardado;
+    if (el.tagName !== "SELECT") return el.defaultValue;
+    var o = Array.prototype.filter.call(el.options, function (x) { return x.defaultSelected; })[0] || el.options[0];
+    return o ? o.value : "";
+  }
+
   function guardar(card) {
     var tipo = card.getAttribute("data-tipo");
     var id = card.getAttribute("data-id");
@@ -692,6 +699,9 @@
 
     Array.prototype.slice.call(card.querySelectorAll("[data-campo]")).forEach(function (el) {
       var clave = el.getAttribute("data-campo");
+      // Servicio: solo se envía lo que la persona cambió, para no pisar con datos
+      // viejos lo que se guardó desde otra pestaña o teléfono.
+      if (tipo === "servicio" && el.value === valorInicial(el)) return;
       // Un campo vacío no debe sobrescribir lo guardado con 0 ni con "".
       var opcionales = ["lat", "lng", "humedad", "zaranda", "defectos", "rendimiento",
                         "cantidadKg", "estado", "empaque", "entrega", "muestraDisponible",
@@ -724,6 +734,9 @@
       if (res && res.ok) {
         estado.textContent = "Cambios guardados.";
         estado.className = "redcafe-pub-estado is-ok";
+        Array.prototype.forEach.call(card.querySelectorAll("[data-campo]"), function (el) {
+          if (el.getAttribute("data-campo") in cuerpo) el.__redcafeGuardado = String(cuerpo[el.getAttribute("data-campo")]);
+        });
       } else {
         estado.textContent = (res && res.error) || "No se pudo guardar. Inténtalo de nuevo.";
         estado.className = "redcafe-pub-estado is-error";
