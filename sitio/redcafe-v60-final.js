@@ -13,7 +13,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
 (function () {
   "use strict";
 
-  var VERSION = "20261130a";
+  var VERSION = "20261130b";
   var WAPP = "593968641376";
   var path = normalizePath(location.pathname);
   var homeAuthChecking = false;
@@ -547,7 +547,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    propia al final de <body>, después de hidratar. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var URL_SELLO = "/img/sello-redcafe.svg?v=20261130a";
+  var URL_SELLO = "/img/sello-redcafe.svg?v=20261130b";
   var capa = null, temporizador = 0, ultimaFirma = "";
   var BANDA = 120;
 
@@ -915,7 +915,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
   })();
 })();
 
-/* ===== v20261130a · Registro más atractivo =====
+/* ===== v20261130b · Registro más atractivo =====
    Cifras de la Red siempre en vivo (/api/metricas.php?action=cifras), nunca escritas a mano:
    · Portada: línea corta bajo los botones (miembros y provincias) y título sobre las tarjetas.
    · Comunidad: la franja completa «La Red hoy», bajo el subtítulo.
@@ -970,8 +970,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
     if (ant && ant.classList.contains("rc-gana-titulo")) return;
     var h = crear("h2", "rc-gana-titulo", "Con tu cuenta gratis puedes");
     h.setAttribute("data-redcafe-propio", "");
-    // Las secciones de la portada se ordenan con «order»: el título lleva el mismo que las tarjetas.
-    h.style.order = getComputedStyle(collage).order;
+    // El orden lo da el CSS (.rc-gana-titulo); copiarlo aquí fallaba si la ruta aún no estaba marcada.
     collage.parentNode.insertBefore(h, collage);
   }
 
@@ -1215,8 +1214,8 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    <style> propio que pisa la del CSS. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var SELLO = 'url("/img/sello-redcafe.svg?v=20261130a")';
-  var FONDO = 'url("/img/textura-saco.webp?v=20261130a"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
+  var SELLO = 'url("/img/sello-redcafe.svg?v=20261130b")';
+  var FONDO = 'url("/img/textura-saco.webp?v=20261130b"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
   var NOTS = ""; for (var i = 1; i <= 22; i++) NOTS += ":not(#hs" + i + ")";
   var estilo = null, temporizador = 0;
 
@@ -1351,28 +1350,11 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
       h.appendChild(b);
       var p = v.play(); if (p && p.catch) p.catch(function () {});
     }
-    f.appendChild(el("div", "rc-hero-velo"));
     h.insertBefore(f, h.firstChild);
     h.classList.add("rc-hero-video");
-    // Colores sobre el video: el tema pisa con selectores muy fuertes; esta regla los supera.
-    if (!document.getElementById("rc-hero-video-css")) {
-      var N = ""; for (var k = 1; k <= 26; k++) N += ":not(#rv" + k + ")";
-      var B = "html" + N + " body #portada-hero.rc-hero-video ";
-      var st = el("style"); st.id = "rc-hero-video-css";
-      st.textContent = B + "h1, " + B + "h1 *, " + B + "h1 + p, " + B + ".rc-sube, " + B + ".rc-sube :not(a) { color: #fff8ee !important; }" +
-        B + "h1 .rc-p-oro { color: #ffcf7a !important; }" + B + "h1 { font-size: clamp(2.6rem, 6.2vw, 5.6rem) !important; line-height: 1.04 !important; }" +
-        B + "h1 + p { color: rgba(255,248,238,.9) !important; }" + B + "p:not(.badge), " + B + "p:not(.badge) *:not(a):not(b):not(strong) { color: rgba(255,248,238,.88) !important; }" + B + "p b, " + B + "p strong { color: #ffcf7a !important; }" + "html" + N + " body #portada-hero.rc-hero-video { background-image: none !important; }" +
-        // Móvil: los botones quedan por encima de la burbuja y de la barra inferior.
-        "@media (max-width: 767px) and (orientation: portrait) { html" + N + " body #portada-hero.rc-hero-video { min-height: calc(100svh - 11rem) !important; } " + B + "> div.mx-auto { padding-top: 4.2rem !important; padding-bottom: 10rem !important; } }" +
-        "@media (max-width: 359px) and (orientation: portrait) { " + B + "h1 { font-size: 2.2rem !important; } " + B + ".portada-botones ~ * { max-width: calc(100% - 5rem) !important; } }" +
-        // Móvil en horizontal: título y botones antes de la barra; el texto va después.
-        "@media (max-height: 500px) and (orientation: landscape) { " + B + "> div.mx-auto { padding-top: .5rem !important; padding-bottom: 5.5rem !important; } " + B + "h1 { font-size: 1.5rem !important; max-width: calc(100% - 8rem) !important; margin: 0 !important; } " + B + "div:has(> h1) { display: flex !important; flex-direction: column; gap: .5rem; } " + B + "h1 + p { order: 3; max-width: calc(100% - 6rem) !important; margin: 0 !important; } " + B + "h1 ~ * { margin-top: 0 !important; } " + B + ".portada-botones { order: 1; } }";
-      document.head.appendChild(st);
-    }
-    var h1 = h.querySelector("h1"); if (h1) persiana(h1);
-    var sube = [h.querySelector("h1 + p"), h.querySelector(".portada-botones")];
-    Array.prototype.forEach.call(h.querySelectorAll(".portada-botones ~ *, .portada-botones + *"), function (x) { sube.push(x); });
-    sube.forEach(function (x, i) { if (x) { x.classList.add("rc-sube"); x.style.setProperty("--d", (0.5 + i * 0.2) + "s"); } });
+    // Colores y tamaños: en redcafe-v60-final.css, activos desde el primer pintado (sin parpadeo).
+    // Sin animación propia del título: ya entra con el tema desde el primer pintado; repetirla al hidratar
+    // lo borraba y lo volvía a escribir (parpadeo). persiana() queda por si se quiere volver a usar.
     requestAnimationFrame(function () { requestAnimationFrame(function () { h.classList.add("rc-visible"); }); });
     return true;
   }
@@ -1392,36 +1374,91 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
     certificador: "Certificador", transportista: "Transportista", pilador: "Pilador", exportador: "Exportador",
     proveedor: "Proveedor", amante: "Amante del café", asesor: "Asesor" };
 
+  // Novedades: avisos automáticos del muro (miembros públicos, lotes, servicios, cursos…) y
+  // publicaciones de personas. Son los mismos que ya muestra /comunidad/: sin datos de contacto.
+  var TIPO = {
+    miembro: ["🌱", "Nuevo miembro", /^Nuevo miembro en la Red:\s*/],
+    lote: ["☕", "Nuevo lote", /^Nuevo lote publicado:\s*/],
+    servicio: ["🛠️", "Nuevo servicio", /^Nuevo servicio:\s*/],
+    curso: ["🎓", "Nuevo curso", /^Nuevo curso en la Academia:\s*/],
+    requerimiento: ["📦", "Buscan café", /^Buscan café:\s*/],
+    empleo: ["💼", "Empleo", /^Nueva oferta de empleo:\s*/]
+  };
+  var CUPO = { miembro: 5, lote: 4, servicio: 4, curso: 2, requerimiento: 2, empleo: 2, persona: 4 };
+  function pedir(q) {
+    return fetch("/api/comunidad.php?action=list&" + q, { credentials: "omit" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { return (j && j.ok && j.data && j.data.posts) || []; })
+      .catch(function () { return []; });
+  }
+  function novedades(avisos, personas) {
+    var usados = {}, lista = [];
+    avisos.concat(personas).forEach(function (p) {
+      var k = p.tipo === "aviso" ? (TIPO[p.aviso] ? p.aviso : "") : "persona";
+      if (!k || (usados[k] = (usados[k] || 0) + 1) > CUPO[k]) return;
+      lista.push(p);
+    });
+    lista.sort(function (a, b) { return String(b.created_at).localeCompare(String(a.created_at)); });
+    return lista.slice(0, 16);
+  }
+  function tarjeta(p, copia) {
+    var esAviso = p.tipo === "aviso", t = esAviso ? TIPO[p.aviso] : null;
+    var a = el("a", "rc-com-mini");
+    a.href = esAviso && /^\/[^/]/.test(String(p.enlace || "")) ? p.enlace : "/comunidad/#post-" + encodeURIComponent(p.id);
+    if (copia) a.tabIndex = -1; else a.setAttribute("role", "listitem");
+    var u = esAviso ? "" : primeraImg(p);
+    if (u) { var i = el("img"); i.src = u; i.alt = ""; i.loading = "lazy"; i.decoding = "async"; a.appendChild(i); }
+    else { var f = el("span", "rc-com-sinfoto" + (esAviso ? " rc-com-" + p.aviso : ""), t ? t[0] : "☕"); f.setAttribute("aria-hidden", "true"); a.appendChild(f); }
+    var c = el("span", "rc-com-c");
+    c.appendChild(el("span", "rc-com-etq", t ? t[1] : (ROL[p.autor_rol] || "Comunidad")));
+    var titulo = String(p.titulo || p.text || ""); if (t) titulo = titulo.replace(t[2], "");
+    c.appendChild(el("span", "rc-com-q", titulo.slice(0, 70)));
+    var meta = esAviso ? [String(p.text || "").replace(/\.$/, ""), hace(p.created_at)] : [p.autor, hace(p.created_at)];
+    c.appendChild(el("span", "rc-com-m", meta.filter(Boolean).join(" · ")));
+    a.appendChild(c);
+    return a;
+  }
+
   function comunidad() {
     var h = document.getElementById("portada-hero");
     if (!h || document.getElementById("rc-comunidad-previa")) return;
     var sec = el("section", "rc-com"); sec.id = "rc-comunidad-previa"; sec.setAttribute("data-redcafe-propio", "");
     sec.setAttribute("aria-labelledby", "rc-com-t");
-    sec.style.order = getComputedStyle(h).order; // la portada ordena sus secciones con «order»
     h.parentNode.insertBefore(sec, h.nextSibling);
-    fetch("/api/comunidad.php?action=list&solo=personas&limite=12", { credentials: "omit" })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        var posts = (j && j.ok && j.data && j.data.posts) || [];
-        if (!posts.length) { sec.remove(); return; }
-        var cab = el("div", "rc-com-cab");
-        var t = el("h2", "", "Lo último de la Comunidad"); t.id = "rc-com-t"; cab.appendChild(t);
-        var v = el("a", "rc-com-ver", "Ver todo →"); v.href = "/comunidad/"; cab.appendChild(v);
-        sec.appendChild(cab);
-        var carril = el("div", "rc-com-carril"); carril.setAttribute("role", "list"); carril.tabIndex = 0;
-        posts.slice(0, 10).forEach(function (p) {
-          var a = el("a", "rc-com-mini"); a.href = "/comunidad/#post-" + encodeURIComponent(p.id); a.setAttribute("role", "listitem");
-          var u = primeraImg(p);
-          if (u) { var i = el("img"); i.src = u; i.alt = ""; i.loading = "lazy"; i.decoding = "async"; a.appendChild(i); }
-          else a.appendChild(el("span", "rc-com-sinfoto", "☕"));
-          var c = el("span", "rc-com-c");
-          c.appendChild(el("span", "rc-com-q", String(p.titulo || p.text || "").slice(0, 70)));
-          c.appendChild(el("span", "rc-com-m", [p.autor, ROL[p.autor_rol] || "", hace(p.created_at)].filter(Boolean).join(" · ")));
-          a.appendChild(c); carril.appendChild(a);
-        });
-        sec.appendChild(carril);
-      })
-      .catch(function () { sec.remove(); });
+    Promise.all([pedir("solo=avisos&limite=150"), pedir("solo=personas&limite=8")]).then(function (r) {
+      var items = novedades(r[0], r[1]);
+      if (!items.length) { sec.remove(); return; }
+      var cab = el("div", "rc-com-cab");
+      var t = el("h2", "", "Novedades de la Red"); t.id = "rc-com-t"; cab.appendChild(t);
+      var acc = el("div", "rc-com-acc");
+      var pausa = el("button", "rc-com-pausa", "❚❚"); pausa.type = "button"; pausa.setAttribute("aria-label", "Pausar el desplazamiento");
+      var ver = el("a", "rc-com-ver", "Ver todo →"); ver.href = "/comunidad/";
+      if (!menos) acc.appendChild(pausa);
+      acc.appendChild(ver); cab.appendChild(acc); sec.appendChild(cab);
+      // Cinta que avanza sola: dos copias para cerrar el bucle; la segunda no la leen ni el teclado ni los lectores.
+      var ventana = el("div", "rc-com-ventana"), cinta = el("div", "rc-com-cinta");
+      var g1 = el("div", "rc-com-grupo"); g1.setAttribute("role", "list"); g1.setAttribute("aria-label", "Últimas novedades");
+      items.forEach(function (p) { g1.appendChild(tarjeta(p, false)); });
+      cinta.appendChild(g1);
+      if (!menos) {
+        var g2 = el("div", "rc-com-grupo"); g2.setAttribute("aria-hidden", "true");
+        items.forEach(function (p) { g2.appendChild(tarjeta(p, true)); });
+        cinta.appendChild(g2);
+        cinta.style.setProperty("--rc-com-dur", Math.max(30, items.length * 5) + "s");
+      }
+      ventana.appendChild(cinta); sec.appendChild(ventana);
+      pausa.addEventListener("click", function () {
+        var q = sec.classList.toggle("rc-quieta");
+        pausa.textContent = q ? "▶" : "❚❚";
+        pausa.setAttribute("aria-label", q ? "Reanudar el desplazamiento" : "Pausar el desplazamiento");
+      });
+      // En pantallas táctiles: tocar la cinta la detiene un momento para poder leer y elegir.
+      var reanudar;
+      ventana.addEventListener("touchstart", function () {
+        sec.classList.add("rc-tocada"); clearTimeout(reanudar);
+        reanudar = setTimeout(function () { sec.classList.remove("rc-tocada"); }, 4000);
+      }, { passive: true });
+    });
   }
 
   var intentos = 0;

@@ -6,12 +6,15 @@
 import { db } from "./db.js";
 import { listar, mutar, mutarMapa, type Doc } from "./docs.js";
 import { fail } from "./http.js";
+import { publicarAvisoComunidad, retirarAvisosComunidad } from "./avisos.js";
 import { aDoc, miembroRoles } from "./usuarios.js";
 import { nowIso, str, whatsappDigitos, whatsappDisplay } from "./util.js";
 
 /** El mismo WhatsApp de los cursos (plataforma_cafe/lib/legacyOferta.ts). test/legacy-aliado.test.ts comprueba que coincidan. */
 export const WHATSAPP_LEGACY = "593963291887";
 const PREFIJO = "legacy-";
+/** Nombre con el que Legacy aparece en las novedades de la Red. */
+export const NOMBRE_LEGACY = "Legacy";
 
 /* Sin precio ni alcance inventados: 0 se muestra como «A convenir» y Legacy completa la ficha. */
 export const SERVICIOS_LEGACY = [
@@ -83,5 +86,14 @@ export async function asignarLegacy(ident: string) {
     ...l.filter((a) => a.id !== "legacy"),
     { ...(aliado ?? {}), id: "legacy", usuario_id: uid, servicios_creados: [...new Set([...yaCreados, ...creados])], asignado_at: aliado?.asignado_at ?? ahora },
   ]);
+  // Novedades de la Red: la primera vez, Legacy entra como registro nuevo (con su nombre de
+  // escuela, no el de la persona que abrió la cuenta) y sus servicios como servicios nuevos.
+  if (!anterior) {
+    await retirarAvisosComunidad([uid]);
+    await publicarAvisoComunidad("miembro", { ...u, nombre: NOMBRE_LEGACY, created_at: ahora });
+    for (const s of SERVICIOS_LEGACY) {
+      if (creados.includes(s.id)) await publicarAvisoComunidad("servicio", { ...s, categoria: "asesoria", provincia: str(u.provincia), proveedor: NOMBRE_LEGACY, created_at: ahora });
+    }
+  }
   return { miembro: u.nombre, cursos: asignados, cursos_de_otros: deOtros, servicios: creados, contactos_ocultos: contactosOcultos };
 }
