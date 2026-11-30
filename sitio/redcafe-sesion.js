@@ -94,3 +94,57 @@
     return promesa.then(function (r) { return r.clone(); });
   };
 })();
+
+/* Perfil: no guardar datos viejos encima de los nuevos
+   ---------------------------------------------------------------------------
+   El formulario «Mi cuenta» se llena con la sesión guardada en el navegador, que
+   puede estar atrasada. Se anota lo que mostraba ANTES de tocarlo y se envía en
+   «base»; el servidor conserva los campos que la persona no cambió y avisa con un
+   409 si uno que cambió también se modificó en otro lado (lib/perfil-base.ts). */
+(function () {
+  "use strict";
+  if (window.__redcafePerfilBase || typeof window.fetch !== "function") return;
+  window.__redcafePerfilBase = true;
+  var base = null, formBase = null;
+
+  function formulario(nodo) {
+    var pais = document.getElementById("cuenta-pais");
+    var f = pais && pais.closest("form");
+    return f && nodo && f.contains(nodo) ? f : null;
+  }
+  function anotar(ev) {
+    var f = formulario(ev.target);
+    if (!f || (base && formBase === f)) return;
+    // Orden del formulario: nombre, correo, contraseña, teléfono, WhatsApp, provincia.
+    var c = f.querySelectorAll("input");
+    if (c.length !== 6) return;
+    base = { nombre: c[0].value, email: c[1].value, telefono: c[3].value, whatsapp: c[4].value, provincia: c[5].value, pais: document.getElementById("cuenta-pais").value };
+    formBase = f;
+  }
+  document.addEventListener("focusin", anotar, true);
+  document.addEventListener("submit", anotar, true);
+
+  function refrescarGuardada() {
+    return previo.call(window, "/api/auth.php?action=me", { credentials: "include", cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var u = j && j.ok && j.data && j.data.user;
+        if (!u) return;
+        [localStorage, sessionStorage].forEach(function (s) { if (s.getItem("redcafe_sesion")) s.setItem("redcafe_sesion", JSON.stringify(u)); });
+      }).catch(function () {});
+  }
+
+  var previo = window.fetch;
+  window.fetch = function (entrada, opciones) {
+    var url = typeof entrada === "string" ? entrada : (entrada && entrada.url) || "";
+    if (!/\/api\/members\.php\?action=update(&|$)/.test(url) || !base || !formBase || !formBase.isConnected || !opciones || typeof opciones.body !== "string") return previo.apply(this, arguments);
+    var copia = Object.assign({}, opciones);
+    try { var cuerpo = JSON.parse(opciones.body); if (!cuerpo.base) cuerpo.base = base; copia.body = JSON.stringify(cuerpo); }
+    catch (e) { return previo.apply(this, arguments); }
+    return previo.call(this, entrada, copia).then(function (r) {
+      if (r.ok) { base = null; formBase = null; return r; }
+      // Conflicto: se actualiza la sesión guardada para que al recargar se vea lo último.
+      return r.status === 409 ? refrescarGuardada().then(function () { return r; }) : r;
+    });
+  };
+})();
