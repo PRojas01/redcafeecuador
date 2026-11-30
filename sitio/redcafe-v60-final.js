@@ -13,7 +13,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
 (function () {
   "use strict";
 
-  var VERSION = "20261130c";
+  var VERSION = "20261130d";
   var WAPP = "593968641376";
   var path = normalizePath(location.pathname);
   var homeAuthChecking = false;
@@ -547,7 +547,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    propia al final de <body>, después de hidratar. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var URL_SELLO = "/img/sello-redcafe.svg?v=20261130c";
+  var URL_SELLO = "/img/sello-redcafe.svg?v=20261130d";
   var capa = null, temporizador = 0, ultimaFirma = "";
   var BANDA = 120;
 
@@ -915,7 +915,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
   })();
 })();
 
-/* ===== v20261130c · Registro más atractivo =====
+/* ===== v20261130d · Registro más atractivo =====
    Cifras de la Red siempre en vivo (/api/metricas.php?action=cifras), nunca escritas a mano:
    · Portada: línea corta bajo los botones (miembros y provincias) y título sobre las tarjetas.
    · Comunidad: la franja completa «La Red hoy», bajo el subtítulo.
@@ -1214,8 +1214,8 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    <style> propio que pisa la del CSS. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var SELLO = 'url("/img/sello-redcafe.svg?v=20261130c")';
-  var FONDO = 'url("/img/textura-saco.webp?v=20261130c"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
+  var SELLO = 'url("/img/sello-redcafe.svg?v=20261130d")';
+  var FONDO = 'url("/img/textura-saco.webp?v=20261130d"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
   var NOTS = ""; for (var i = 1; i <= 22; i++) NOTS += ":not(#hs" + i + ")";
   var estilo = null, temporizador = 0;
 
@@ -1405,20 +1405,22 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
     lista.sort(function (a, b) { return String(b.created_at).localeCompare(String(a.created_at)); });
     return lista.slice(0, 16);
   }
+  // Misma tarjeta que las listas de más abajo (Lotes, Cursos, Servicios, Recetas), en fila.
   function tarjeta(p, copia) {
     var esAviso = p.tipo === "aviso", t = esAviso ? TIPO[p.aviso] : null;
-    var a = el("a", "rc-com-mini");
+    var a = el("a", "rc-vp-item");
     a.href = esAviso && /^\/[^/]/.test(String(p.enlace || "")) ? p.enlace : "/comunidad/#post-" + encodeURIComponent(p.id);
     if (copia) a.tabIndex = -1; else a.setAttribute("role", "listitem");
-    var u = esAviso ? "" : primeraImg(p);
-    if (u) { var i = el("img"); i.src = u; i.alt = ""; i.loading = "lazy"; i.decoding = "async"; a.appendChild(i); }
-    else { var f = el("span", "rc-com-sinfoto" + (esAviso ? " rc-com-" + p.aviso : ""), t ? t[0] : "☕"); f.setAttribute("aria-hidden", "true"); a.appendChild(f); }
-    var c = el("span", "rc-com-c");
-    c.appendChild(el("span", "rc-com-etq", t ? t[1] : (ROL[p.autor_rol] || "Comunidad")));
+    var f = el("span", "rc-vp-foto"), u = esAviso ? (p.aviso === "lote" ? "/img/proceso/verde.webp" : "") : primeraImg(p);
+    if (u) { var i = el("img"); i.src = u; i.alt = ""; i.loading = "lazy"; i.decoding = "async"; i.width = 64; i.height = 64; f.appendChild(i); }
+    else { f.textContent = t ? t[0] : "💬"; f.setAttribute("aria-hidden", "true"); }
+    a.appendChild(f);
+    var c = el("span", "rc-vp-texto");
+    c.appendChild(el("span", "rc-vp-etq " + (p.aviso === "miembro" ? "rc-vp-etq-gratis" : "rc-vp-etq-pago"), t ? t[1] : (ROL[p.autor_rol] || "Comunidad")));
     var titulo = String(p.titulo || p.text || ""); if (t) titulo = titulo.replace(t[2], "");
-    c.appendChild(el("span", "rc-com-q", titulo.slice(0, 70)));
-    var meta = esAviso ? [String(p.text || "").replace(/\.$/, ""), hace(p.created_at)] : [p.autor, hace(p.created_at)];
-    c.appendChild(el("span", "rc-com-m", meta.filter(Boolean).join(" · ")));
+    c.appendChild(el("span", "rc-vp-nombre", titulo.slice(0, 70)));
+    var base = esAviso ? String(p.text || "").replace(/\.$/, "") : String(p.autor || "");
+    c.appendChild(el("span", "rc-vp-meta", [hace(p.created_at), base].filter(Boolean).join(" · ")));
     a.appendChild(c);
     return a;
   }
@@ -1432,13 +1434,13 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
     Promise.all([pedir("solo=avisos&limite=150"), pedir("solo=personas&limite=8")]).then(function (r) {
       var items = novedades(r[0], r[1]);
       if (!items.length) { sec.remove(); return; }
-      var cab = el("div", "rc-com-cab");
-      var t = el("h2", "", "Novedades de la Red"); t.id = "rc-com-t"; cab.appendChild(t);
-      var acc = el("div", "rc-com-acc");
+      var caja = el("div", "rc-vp rc-com-caja");
+      var cab = el("div", "rc-vp-cab rc-com-cab");
+      var t = el("h2", "rc-com-titulo"); t.id = "rc-com-t"; t.appendChild(el("span", "", "Novedades de la Red"));
+      t.appendChild(el("b", "rc-vp-total", String(items.length))); cab.appendChild(t);
       var pausa = el("button", "rc-com-pausa", "❚❚"); pausa.type = "button"; pausa.setAttribute("aria-label", "Pausar el desplazamiento");
-      var ver = el("a", "rc-com-ver", "Ver todo →"); ver.href = "/comunidad/";
-      if (!menos) acc.appendChild(pausa);
-      acc.appendChild(ver); cab.appendChild(acc); sec.appendChild(cab);
+      if (!menos) cab.appendChild(pausa);
+      caja.appendChild(cab); sec.appendChild(caja);
       // Cinta que avanza sola: dos copias para cerrar el bucle; la segunda no la leen ni el teclado ni los lectores.
       var ventana = el("div", "rc-com-ventana"), cinta = el("div", "rc-com-cinta");
       var g1 = el("div", "rc-com-grupo"); g1.setAttribute("role", "list"); g1.setAttribute("aria-label", "Últimas novedades");
@@ -1450,7 +1452,8 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
         cinta.appendChild(g2);
         cinta.style.setProperty("--rc-com-dur", Math.max(30, items.length * 5) + "s");
       }
-      ventana.appendChild(cinta); sec.appendChild(ventana);
+      ventana.appendChild(cinta); caja.appendChild(ventana);
+      var ver = el("a", "rc-vp-ver", "Ver todo en Comunidad →"); ver.href = "/comunidad/"; caja.appendChild(ver);
       pausa.addEventListener("click", function () {
         var q = sec.classList.toggle("rc-quieta");
         pausa.textContent = q ? "▶" : "❚❚";
