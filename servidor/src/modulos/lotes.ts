@@ -300,7 +300,10 @@ const acciones: Modulo["acciones"] = {
     if (!(await cupo(ctx, "lote_publicar", 30, 3600))) fail("Has publicado demasiado seguido. Vuelve a intentarlo en una hora.", 429);
     const u = await requiereUsuario(ctx);
     const i = ctx.in;
-    if (!["productor", "vendedor", "exportador", "pilador", "comprador", "proveedor", "admin"].some((r) => tieneRol(ctx, u, r))) {
+    // Las cafeterías y baristas venden su propio café tostado (p. ej. Legacy); los lotes verdes siguen igual.
+    const rolesLote = ["productor", "vendedor", "exportador", "pilador", "comprador", "proveedor", "admin"];
+    if (categoria(i) === "terminado") rolesLote.push("bar", "barista");
+    if (!rolesLote.some((r) => tieneRol(ctx, u, r))) {
       fail("Tu perfil no publica lotes de café. Añade el perfil de productor, comerciante, exportador o pilador desde tu cuenta.", 403);
     }
     for (const n of ["precioSaco", "precioQuintal", "stockSacos", "stockQuintales", "altura"]) {
