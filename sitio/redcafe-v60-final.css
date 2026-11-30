@@ -3656,7 +3656,7 @@ input[type="password"] { padding-right: 3.2rem; }
 #redcafe-guias .redcafe-guia-vacio { color: #6a645b; font-size: .8rem; }
 #redcafe-guias .redcafe-guia-academia { margin-top: .6rem; }
 #redcafe-guias .redcafe-guia-academia a { color: var(--rce-hoja, #3f6b4a); font-size: .82rem; font-weight: 700; text-decoration: none; }
-/* 20261127j guía: detalles, variedades por zona, «Siguiente» y «Llevar a la IA» */
+/* 20261130a guía: detalles, variedades por zona, «Siguiente» y «Llevar a la IA» */
 #redcafe-guias .redcafe-guia-detalles { color: #3f3b34; font-size: .82rem; line-height: 1.5; margin: .4rem 0 0; padding-left: 1.1rem; }
 #redcafe-guias .redcafe-guia-detalles li { margin: .2rem 0; }
 #redcafe-guias .redcafe-guia-zonas { background: rgba(63,107,74,.06); border-radius: .5rem; margin-top: .55rem; padding: .55rem .7rem; }
@@ -6198,7 +6198,7 @@ html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not
 html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14) body :is(.btn-primary, button.bg-cereza, button[class*="bg-cafe"]):disabled, html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14) body main .btn-primary:disabled { opacity: 1 !important; background-color: #e6d3c4 !important; background-image: none !important; color: #5e2402 !important; border-color: #d4b9a5 !important; box-shadow: none !important; }
 html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14) body :is([data-redcafe-route] main > div > section:first-child):is([data-redcafe-propio], [id^="redcafe-"], [class*="redcafe-"]):not([class*="hero"]) :is(h1, h2, h3, h4) { color: #2f2a24 !important; }
 
-/* ===== v20261127j · Fondo «crema tostada» y tarjetas compactas en móvil =====
+/* ===== v20261130a · Fondo «crema tostada» y tarjetas compactas en móvil =====
    Fondo: neutros teñidos con el tono del café (OKLCH h≈70, croma bajo) en vez del
    gris verdoso #f3f1ea. Jerarquía de superficies: página #fbf6f0 < sección alterna
    #f6ece1 < tarjeta blanca. Contraste medido (WCAG / APCA Lc):
@@ -6251,7 +6251,7 @@ html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not
 html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body :is([data-redcafe-route] main > div > section:first-child):is([data-redcafe-propio], [id^="redcafe-"], [class*="redcafe-"]):not([class*="hero"]),
 html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body main section.bg-crema-oscuro,
 html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body #redcafe-afil-guia,
-html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body :is(#forma-parte, #redcafe-home-price-strip) { background-image: url("/img/textura-saco.webp?v=20261127j") !important; background-size: 240px 240px !important; background-repeat: repeat !important; }
+html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body :is(#forma-parte, #redcafe-home-price-strip) { background-image: url("/img/textura-saco.webp?v=20261130a") !important; background-size: 240px 240px !important; background-repeat: repeat !important; }
 /* Marketplace (2026-11-11): filtros arriba y mapa debajo (orden en React); aviso de dos dedos en el mapa táctil. */
 html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body .redcafe-mapa-aviso { margin: 8px 8px 0 0 !important; padding: 4px 9px; border-radius: 6px; background: rgba(255, 255, 255, .94); color: #3b1a0c; font: 600 12px/1.3 Inter, system-ui, sans-serif; box-shadow: 0 1px 4px rgba(59, 26, 12, .18); pointer-events: none; }
 html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body [data-redcafe-pestanas]:first-child { margin-top: 0 !important; }
@@ -6261,15 +6261,15 @@ html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not
   html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body .redcafe-market-publicar > * { width: 100% !important; min-width: 0 !important; padding-left: .4rem !important; padding-right: .4rem !important; white-space: nowrap; font-size: clamp(.8rem, 3.6vw, .95rem) !important; justify-content: center; text-align: center; }
 }
 /* Portada: la zona del título y subtítulo lleva la textura de saco y el sello de Red Café (tinta al 34 %), solo en huecos sin texto. */
-html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body #portada-hero { background-image: url("/img/textura-saco.webp?v=20261127j"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%) !important; background-size: 240px 240px, auto !important; background-repeat: repeat, no-repeat !important; }
+html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body #portada-hero { background-image: url("/img/textura-saco.webp?v=20261130a"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%) !important; background-size: 240px 240px, auto !important; background-repeat: repeat, no-repeat !important; }
 @media (max-width: 767px) {
-  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body #portada-hero { background-image: url("/img/sello-redcafe.svg?v=20261127j"), url("/img/textura-saco.webp?v=20261127j"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%) !important; background-size: 80px 80px, 240px 240px, auto !important; background-repeat: no-repeat, repeat, no-repeat !important; background-position: right 10px top 6px, 0 0, 0 0 !important; }
+  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body #portada-hero { background-image: url("/img/sello-redcafe.svg?v=20261130a"), url("/img/textura-saco.webp?v=20261130a"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%) !important; background-size: 80px 80px, 240px 240px, auto !important; background-repeat: no-repeat, repeat, no-repeat !important; background-position: right 10px top 6px, 0 0, 0 0 !important; }
 }
 @media (min-width: 768px) {
-  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body #portada-hero { background-image: url("/img/sello-redcafe.svg?v=20261127j"), url("/img/sello-redcafe.svg?v=20261127j"), url("/img/textura-saco.webp?v=20261127j"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%) !important; background-size: 140px 140px, 100px 100px, 240px 240px, auto !important; background-repeat: no-repeat, no-repeat, repeat, no-repeat !important; background-position: calc(50% - 110px) calc(100% - 14px), calc(50% + 60px) 22px, 0 0, 0 0 !important; }
+  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body #portada-hero { background-image: url("/img/sello-redcafe.svg?v=20261130a"), url("/img/sello-redcafe.svg?v=20261130a"), url("/img/textura-saco.webp?v=20261130a"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%) !important; background-size: 140px 140px, 100px 100px, 240px 240px, auto !important; background-repeat: no-repeat, no-repeat, repeat, no-repeat !important; background-position: calc(50% - 110px) calc(100% - 14px), calc(50% + 60px) 22px, 0 0, 0 0 !important; }
 }
 
-/* ---------- Efectos de entrada y movimiento (11-nov-2026, v20261127j) -----
+/* ---------- Efectos de entrada y movimiento (11-nov-2026, v20261130a) -----
    Solo CSS: no toca el DOM ni la hidratación de React. Todo dentro de
    «prefers-reduced-motion: no-preference». La aparición al bajar usa
    animation-timeline (navegadores que no la soportan muestran todo quieto)
@@ -6327,7 +6327,7 @@ html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not
   html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17):not(#o18) body main :is(.rc-collage-foto, #perfiles a.group, #forma-parte a.rounded-xl, a.rounded-2xl, a.rounded-xl):active { transform: scale(.98) !important; transition: transform .12s ease !important; }
 }
 
-/* ---------- Botones que invitan a tocarlos (11-nov-2026, v20261127j) ------
+/* ---------- Botones que invitan a tocarlos (11-nov-2026, v20261130a) ------
    Halo que late en los botones principales, destello al pasar el ratón y
    elevación con sombra. Solo CSS y solo sin «reducir movimiento». */
 @keyframes rc-ef-halo { 0% { outline: 0 solid rgba(247, 208, 138, .0); outline-offset: 0; } 6% { outline: 3px solid rgba(247, 208, 138, .9); outline-offset: 0; } 40%, 100% { outline: 3px solid rgba(247, 208, 138, 0); outline-offset: 6px; } }
@@ -6389,7 +6389,7 @@ html:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6):not(#p7):not(#p8):not
 }
 
 /* ==========================================================================
-   v20261127j · Acabado «impreso en papel», botones unificados y movimiento
+   v20261130a · Acabado «impreso en papel», botones unificados y movimiento
    (12-nov-2026). Solo CSS, sin cambiar la paleta ni la estructura.
    1. Títulos con Figtree (OFL; alternativa libre a Alibaba Sans, que es
       propietaria de Alibaba/Monotype).
@@ -6434,7 +6434,7 @@ html:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 /* 4. Acabado de papel impreso: grano fino sobre todo (también sobre el texto, como tinta) */
 html:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20) body::after {
   content: ""; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
-  background: url("/img/textura-papel.webp?v=20261127j") 0 0 / 256px 256px repeat; mix-blend-mode: multiply; opacity: .9;
+  background: url("/img/textura-papel.webp?v=20261130a") 0 0 / 256px 256px repeat; mix-blend-mode: multiply; opacity: .9;
 }
 /* Tarjetas claras como cartulina: borde de papel, canto iluminado y sombra larga y suave */
 html:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20) body main :is(.bg-white, .bg-cream-50, article.rounded-2xl, div.rounded-2xl.border, div.rounded-xl.border, a.group.rounded-2xl, .redcafe-card, .rce-card):not(section):not(#portada-hero):not(#portada-hero *):not(button):not(.btn-primary):not(.btn-accent) {
@@ -6495,7 +6495,7 @@ html:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   html:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20) body main > :first-child .btn-primary[href*="/afiliate/"] { animation: rc-ef-halo 4s 1.6s ease-out infinite, rc-ef-latido 4s 1.6s ease-in-out infinite; }
 }
 
-/* ===== v20261127j · Encabezados oscuros de «Crear perfil» y socios =====
+/* ===== v20261130a · Encabezados oscuros de «Crear perfil» y socios =====
    Las reglas de fondo crema y textura de saco (v20261110a/20261111) alcanzaban a
    .redcafe-afil-hero / .redcafe-socios-hero porque su clase no contiene «bg-» ni «gradient»:
    el texto blanco quedaba sobre crema (contraste ≈ 1,1:1). Se devuelve el café profundo. */
@@ -6503,7 +6503,7 @@ html:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5):not(#r6):not(#r7):not(#r8):not
 /* Admin: enlace «Gestionar avisos» de la cabecera en crema (antes texto oscuro sobre café, 1,8:1). */
 html:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5):not(#r6):not(#r7):not(#r8):not(#r9):not(#r10):not(#r11):not(#r12):not(#r13):not(#r14):not(#r15):not(#r16):not(#r17):not(#r18):not(#r19):not(#r20) body .redcafe-nav-extra > a[href="#rc-admin-recordatorios"] { color: #f7f0df !important; white-space: nowrap; font-size: .875rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
-/* ===== v20261127j · Registro más atractivo (propuesta, paquete A) =====
+/* ===== v20261130a · Registro más atractivo (propuesta, paquete A) =====
    1. Portada: «Entrar» (crema) a la izquierda y «Crear cuenta gratis» (café) a la derecha.
    2. Portada: miembros y provincias en vivo bajo los botones (los pinta
       redcafe-v60-final.js; aquí se reserva el hueco para que la página no salte).
@@ -6545,7 +6545,7 @@ html:not(#s1):not(#s2):not(#s3):not(#s4):not(#s5):not(#s6):not(#s7):not(#s8):not
 html:not(#s1):not(#s2):not(#s3):not(#s4):not(#s5):not(#s6):not(#s7):not(#s8):not(#s9):not(#s10):not(#s11):not(#s12):not(#s13):not(#s14):not(#s15):not(#s16):not(#s17):not(#s18):not(#s19):not(#s20) body main h2.rc-gana-titulo { box-sizing: border-box; height: 3.25rem; margin: 0 !important; padding: .9rem 1rem 0 !important; font-family: var(--rc-fuente-titulo, Figtree, Inter, sans-serif); font-size: 1.375rem !important; line-height: 1.75rem !important; font-weight: 700 !important; color: #8c3604 !important; }
 @media (min-width: 768px) { html:not(#s1):not(#s2):not(#s3):not(#s4):not(#s5):not(#s6):not(#s7):not(#s8):not(#s9):not(#s10):not(#s11):not(#s12):not(#s13):not(#s14):not(#s15):not(#s16):not(#s17):not(#s18):not(#s19):not(#s20) body main h2.rc-gana-titulo { text-align: center; font-size: 1.625rem !important; } }
 
-/* Clase demostrativa de barismo al inicio del curso «De la finca a la taza» (v20261127j) */
+/* Clase demostrativa de barismo al inicio del curso «De la finca a la taza» (v20261130a) */
 :is(#redcafe-curso, #rc-curso-local) .redcafe-clase-demo-curso { background: #fff; border: 1px solid rgba(140, 54, 4, .25); border-left: 4px solid #8c3604; border-radius: 4px; margin-top: 1.2rem; padding: 1rem 1.1rem; scroll-margin-top: 6rem; box-shadow: 0 6px 18px rgba(60, 30, 0, .08); }
 :is(#redcafe-curso, #rc-curso-local) .redcafe-clase-demo-curso p { color: #3b1a0c; font-size: .95rem; line-height: 1.55; margin: .45rem 0 0; }
 :is(#redcafe-curso, #rc-curso-local) .redcafe-clase-demo-curso p.redcafe-clase-demo-rotulo { color: #8c3604; font-size: .75rem; font-weight: 700; letter-spacing: .12em; margin-top: 0; text-transform: uppercase; }
@@ -6556,7 +6556,7 @@ html:not(#s1):not(#s2):not(#s3):not(#s4):not(#s5):not(#s6):not(#s7):not(#s8):not
 :is(#redcafe-curso, #rc-curso-local) .redcafe-clase-demo-curso p.redcafe-clase-demo-nota { border-left: 3px solid #2f6b45; color: #3b1a0c; font-size: .9rem; font-style: italic; padding-left: .6rem; }
 :is(#redcafe-curso, #rc-curso-local) .redcafe-clase-demo-curso p.redcafe-clase-demo-modalidad { font-weight: 600; }
 
-/* Cursos de pago de Legacy: ficha abierta y botón directo de inscripción por WhatsApp con referencia a la Red (v20261127j) */
+/* Cursos de pago de Legacy: ficha abierta y botón directo de inscripción por WhatsApp con referencia a la Red (v20261130a) */
 #redcafe-curso .redcafe-curso-inscripcion { background: #fff; border: 1px solid rgba(140, 54, 4, .25); border-left: 4px solid #2f6b45; border-radius: 4px; box-shadow: 0 6px 18px rgba(60, 30, 0, .08); margin-top: 1.2rem; padding: 1rem 1.1rem; }
 #redcafe-curso .redcafe-curso-inscripcion.es-abajo { margin-top: 2rem; }
 #redcafe-curso .redcafe-curso-inscripcion p { color: #3b1a0c; font-size: .95rem; line-height: 1.55; margin: .45rem 0 0; }
@@ -6686,7 +6686,7 @@ html:not(#s1):not(#s2):not(#s3):not(#s4):not(#s5):not(#s6):not(#s7):not(#s8):not
   .rc-vp-nombre { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; font-size: .85rem; }
 }
 @media (prefers-reduced-motion: reduce) { .rc-vp-item, .rc-vp-item::before, .rc-vp-foto img { transition: none; } .rc-vp-lista { scroll-behavior: auto; } }
-/* Ficha de cata: solicitud con contacto, fecha de envío y ficha adjunta (v20261127j) */
+/* Ficha de cata: solicitud con contacto, fecha de envío y ficha adjunta (v20261130a) */
 #redcafe-servicio-muestras .redcafe-modulo .redcafe-curso-inscripcion { box-shadow: none; margin-top: 1rem; }
 #redcafe-servicio-muestras .redcafe-muestra-acciones { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }
 #redcafe-servicio-muestras .redcafe-muestra-acciones button { background: #fff !important; border: 1px solid #2f6b45 !important; border-radius: 4px !important; color: #24543a !important; cursor: pointer; font-size: .92rem !important; font-weight: 600 !important; min-height: 44px; padding: .5rem .9rem !important; text-align: left; }
@@ -6698,7 +6698,7 @@ html:not(#s1):not(#s2):not(#s3):not(#s4):not(#s5):not(#s6):not(#s7):not(#s8):not
 #redcafe-servicio-muestras .redcafe-curso-inscripcion button.redcafe-curso-inscripcion-boton:hover, #redcafe-servicio-muestras .redcafe-curso-inscripcion button.redcafe-curso-inscripcion-boton:focus-visible { background: #24543a !important; color: #fff !important; }
 #redcafe-servicio-muestras .redcafe-curso-inscripcion button.redcafe-curso-inscripcion-boton { cursor: pointer; font-family: inherit; text-align: left; }
 
-/* Fichas de cursos sin parpadeo: el título, la bajada y la portada no se animan al aparecer (la ficha se completa cuando llega la API y la animación se repetía) (v20261127j) */
+/* Fichas de cursos sin parpadeo: el título, la bajada y la portada no se animan al aparecer (la ficha se completa cuando llega la API y la animación se repetía) (v20261130a) */
 :is(#redcafe-curso, #rc-curso-local) :is(h1, h1 + p, .redcafe-curso-desc, .redcafe-curso-portada, .redcafe-curso-costo-ficha) { animation: none !important; opacity: 1 !important; transform: none !important; }
 #redcafe-curso .redcafe-curso-portada { aspect-ratio: 16 / 9; height: auto; object-fit: cover; }
 /* Cursos de Legacy: resumen al inicio con horas de teoría y práctica, y qué incluye */
@@ -6714,7 +6714,7 @@ html:not(#s1):not(#s2):not(#s3):not(#s4):not(#s5):not(#s6):not(#s7):not(#s8):not
 #redcafe-curso .redcafe-curso-incluye li { color: #3b1a0c; font-size: .95rem; line-height: 1.45; }
 #redcafe-curso .redcafe-curso-incluye li::before { color: #2f6b45; content: "✓ "; font-weight: 700; }
 @media (max-width: 380px) { #redcafe-curso .redcafe-curso-horas { grid-template-columns: 1fr; } }
-/* Servicio abierto desde la vista previa de la portada (v20261127j) */
+/* Servicio abierto desde la vista previa de la portada (v20261130a) */
 article.rc-resaltado { outline: 3px solid #8c3604; outline-offset: 3px; scroll-margin-top: 6rem; animation: rc-resaltar 2.4s ease-out 1; }
 @keyframes rc-resaltar { 0%, 60% { box-shadow: 0 0 0 8px rgba(247, 208, 138, .9); } 100% { box-shadow: none; } }
 @media (prefers-reduced-motion: reduce) { article.rc-resaltado { animation: none; } }
@@ -6726,3 +6726,104 @@ a.card:is(:hover, :focus-visible) .rc-receta-foto { transform: scale(1.04); }
 .rc-receta-portada { display: block; width: 100%; height: auto; aspect-ratio: 16 / 7; object-fit: cover; background: #f6ece1; }
 @media (max-width: 640px) { .rc-receta-portada { aspect-ratio: 16 / 9; } }
 @media (prefers-reduced-motion: reduce) { .rc-receta-foto { transition: none; } }
+
+/* ===== PROPUESTA 28-nov-2026 · Portada con video y franja de Comunidad ===== */
+#portada-hero.rc-hero-video { position: relative; overflow: hidden; min-height: min(88vh, 860px); display: flex; align-items: flex-end; }
+#portada-hero.rc-hero-video > .vapor { display: none; }
+#portada-hero.rc-hero-video > div.mx-auto { position: relative; z-index: 2; width: 100%; grid-template-columns: minmax(0, 1fr) !important; padding-bottom: 9vh; }
+#portada-hero.rc-hero-video > div.mx-auto > div:nth-child(2) > .overflow-hidden { display: none; }
+#portada-hero.rc-hero-video .badge { display: none; }
+.rc-hero-fondo { position: absolute; inset: 0; z-index: 1; }
+.rc-hero-fondo img, .rc-hero-fondo video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rc-hero-fondo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20,8,2,.74), rgba(20,8,2,.3) 60%, rgba(20,8,2,.12)), linear-gradient(transparent 50%, rgba(20,8,2,.62)); }
+.rc-hero-velo { position: absolute; inset: 0; z-index: 1; -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px); transition: opacity .6s ease-out .3s; }
+#portada-hero.rc-visible .rc-hero-velo { opacity: 0; }
+html body #portada-hero.rc-hero-video h1, html body #portada-hero.rc-hero-video h1 + p, html body #portada-hero.rc-hero-video .rc-sube { color: #fff8ee; }
+#portada-hero.rc-hero-video h1 { font-size: clamp(2.6rem, 6.2vw, 5.6rem); line-height: 1.04; letter-spacing: -.02em; max-width: 15ch; text-shadow: 0 2px 24px rgba(0,0,0,.25); }
+.rc-p-palabra { display: inline-block; white-space: nowrap; }
+.rc-p-recorte { display: inline-block; overflow: hidden; line-height: 1.14; vertical-align: top; }
+.rc-p-recorte > span { display: inline-block; transform: translateX(-105%); opacity: 0; transition: transform 1.4s cubic-bezier(.16,1,.3,1), opacity .9s; transition-delay: var(--d); }
+#portada-hero.rc-visible .rc-p-recorte > span { transform: none; opacity: 1; }
+html body #portada-hero .rc-p-oro { color: #ffcf7a; }
+.rc-sube { opacity: 0; transform: translateY(18px); transition: opacity .6s ease-out, transform .6s ease-out; transition-delay: var(--d); }
+#portada-hero.rc-visible .rc-sube { opacity: 1; transform: none; }
+.rc-hero-pausa { position: absolute; right: 4vw; top: 1.2rem; z-index: 3; background: rgba(0,0,0,.5); color: #fff; border: 0; border-radius: 999px; padding: .45rem .9rem; font-size: .75rem; font-weight: 700; cursor: pointer; }
+.rc-hero-pausa:focus-visible { outline: 2px solid #ffcf7a; outline-offset: 2px; }
+.rc-com { max-width: 72rem; margin: 0 auto; padding: 1.6rem 1rem 1.2rem; }
+.rc-com-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: .7rem; }
+.rc-com-cab h2 { font-size: 1.25rem; font-weight: 800; color: #3b1d0c; margin: 0; }
+.rc-com-ver { font-size: .85rem; font-weight: 700; color: #7a3410; text-decoration: underline; }
+.rc-com-carril { display: flex; gap: .7rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: .2rem .1rem .8rem; scrollbar-width: thin; }
+.rc-com-mini { flex: 0 0 13.5rem; scroll-snap-align: start; background: #fff; border-radius: .7rem; overflow: hidden; box-shadow: 0 2px 10px rgba(60,30,10,.08); text-decoration: none; color: #2b1d14; display: flex; flex-direction: column; }
+.rc-com-mini img, .rc-com-sinfoto { width: 100%; height: 6.6rem; object-fit: cover; display: block; }
+.rc-com-sinfoto { display: grid; place-items: center; font-size: 2rem; background: #f1e4d2; }
+.rc-com-c { padding: .6rem .7rem .7rem; display: flex; flex-direction: column; gap: .2rem; }
+.rc-com-q { font-weight: 700; font-size: .85rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rc-com-m { font-size: .72rem; color: #6d5a4b; }
+@media (max-width: 767px) { #portada-hero.rc-hero-video { min-height: 82vh; } .rc-com-mini { flex-basis: 11.5rem; } }
+@media (prefers-reduced-motion: reduce) { .rc-p-recorte > span, .rc-sube, .rc-hero-velo { transition: none !important; transform: none !important; opacity: 1 !important; } .rc-hero-velo { opacity: 0 !important; } }
+
+/* ===== PROPUESTA 30-nov-2026 · Banda de publicidad en el pie ===== */
+.rc-pub { display: flex; align-items: center; gap: .6rem; max-width: 72rem; margin: 0 auto; padding: .7rem 1rem; border-bottom: 1px solid rgba(255,252,247,.14); }
+.rc-pub-rotulo { flex: none; font-size: .75rem; }
+.rc-pub-pausa { flex: none; }
+.rc-pub-ventana { flex: 1 1 0; min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent); mask-image: linear-gradient(90deg, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent); }
+.rc-pub-cinta { display: flex; width: max-content; animation: rc-pub-mover 36s linear infinite; }
+.rc-pub-grupo { display: flex; flex: none; justify-content: space-around; gap: .7rem; min-width: 66rem; margin: 0; padding: 0 .7rem 0 0; list-style: none; }
+.rc-pub-item { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 .9rem; border: 1px solid rgba(255,252,247,.22); border-radius: 999px; white-space: nowrap; text-decoration: none; font-size: .875rem; }
+.rc-pub-item i { font-style: normal; }
+.rc-pub-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.rc-pub-ventana:hover .rc-pub-cinta, .rc-pub-ventana:focus-within .rc-pub-cinta, .rc-quieta .rc-pub-cinta { animation-play-state: paused; }
+@keyframes rc-pub-mover { to { transform: translateX(-50%); } }
+html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body #rc-publicidad .rc-pub-item, html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body #rc-publicidad .rc-pub-item span, html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body #rc-publicidad .rc-pub-rotulo { color: #f3e9dc !important; }
+html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body #rc-publicidad .rc-pub-item :is(b, i) { color: #ffcf7a !important; }
+html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body #rc-publicidad .rc-pub-item:is(:hover, :focus-visible) { border-color: #ffcf7a; background: rgba(255,207,122,.1); }
+html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body #rc-publicidad :is(.rc-pub-item, .rc-pub-pausa):focus-visible { outline: 2px solid #ffcf7a !important; outline-offset: -2px; }
+html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body #rc-publicidad .rc-pub-pausa { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0 !important; border: 1px solid rgba(255,252,247,.22) !important; background: transparent !important; color: #f3e9dc !important; font-size: .75rem !important; box-shadow: none !important; cursor: pointer; }
+html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body #rc-publicidad .rc-pub-item { min-height: 44px !important; }
+@media (prefers-reduced-motion: reduce) {
+  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body #rc-publicidad .rc-pub-ventana { -webkit-mask-image: none; mask-image: none; }
+  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body #rc-publicidad .rc-pub-cinta { animation: none !important; width: 100%; }
+  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body #rc-publicidad .rc-pub-grupo { min-width: 0; width: 100%; flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-start; padding: 0; }
+  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body #rc-publicidad .rc-pub-grupo li { max-width: 100%; }
+  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body #rc-publicidad .rc-pub-item { max-width: 100%; box-sizing: border-box; white-space: normal !important; flex-wrap: wrap; gap: .1rem .5rem; padding-block: .4rem; }
+  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body #rc-publicidad :is(.rc-pub-grupo[aria-hidden], .rc-pub-pausa) { display: none !important; }
+}
+
+/* ===== PROPUESTA 30-nov-2026 · Editor de textos de los cursos ===== */
+.redcafe-editor { display: grid; gap: .8rem; margin: 1rem 0; padding: 1rem; background: #fff; border: 1px solid rgba(140,54,4,.2); border-radius: 10px; }
+.redcafe-editor-campo { display: grid; gap: .25rem; margin-top: .4rem; min-width: 0; font-size: .85rem; font-weight: 600; color: #4a4740; }
+.redcafe-editor-campo :is(input, textarea) { width: 100%; box-sizing: border-box; min-height: 44px; padding: .55rem .7rem; border: 1px solid rgba(140,54,4,.3); border-radius: 8px; background: #fff; color: #2b1d14; font: inherit; font-weight: 400; font-size: 1rem; line-height: 1.5; }
+.redcafe-editor-campo textarea { resize: vertical; }
+.redcafe-editor-modulo { border: 1px solid rgba(140,54,4,.2); border-radius: 8px; padding: .3rem .8rem .8rem; min-width: 0; }
+.redcafe-editor-modulo summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: #8c3604; }
+.redcafe-editor-leccion { min-width: 0; margin: .9rem 0 0; padding: .4rem .8rem .8rem; border: 1px solid rgba(140,54,4,.15); border-radius: 8px; }
+.redcafe-editor-leccion legend { padding: 0 .4rem; font-size: .8rem; font-weight: 700; color: #8c3604; }
+.redcafe-editor-guardar { justify-self: start; min-height: 44px; }
+
+/* ===== 30-nov-2026 · Ajuste en todos los tamaños ===== */
+/* La franja es hija de un contenedor flexible: sin esto las tarjetas estiraban toda la página en móvil. */
+#rc-comunidad-previa { width: 100%; min-width: 0; box-sizing: border-box; }
+/* Con sesión, la campana no cabía en el menú entre 1024 y 1179 px. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body header > div:has(> .redcafe-nav-extra) > nav { gap: .25rem !important; min-width: 0; }
+  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body header > div:has(> .redcafe-nav-extra) > nav :is(a, button) { padding-inline: .4rem !important; font-size: .75rem !important; }
+  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body .redcafe-nav-extra { gap: .25rem; margin-left: .25rem; }
+  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body .redcafe-nav-extra > *:not(.redcafe-avisos-boton) { display: none !important; }
+}
+/* La burbuja tapaba el último enlace del pie. */
+@media (max-width: 1439px) { html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body footer.bg-cafe > div:last-child { padding-bottom: 6.5rem !important; } }
+@media (max-width: 767px) {
+  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body footer.bg-cafe > div:last-child { padding-bottom: 9.5rem !important; }
+}
+/* Móvil en horizontal: lo importante de la portada entra antes, sin tapar el título con la barra. */
+@media (max-height: 500px) and (orientation: landscape) {
+  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body #portada-hero.rc-hero-video { min-height: 0; align-items: flex-start; }
+  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body #portada-hero.rc-hero-video > div.mx-auto { padding-top: .6rem !important; padding-bottom: 5.5rem !important; }
+  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body #portada-hero.rc-hero-video h1 { max-width: calc(100% - 8rem); margin-top: 0 !important; }
+  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body #portada-hero.rc-hero-video h1 + p { margin-block: .4rem !important; }
+}
+/* Botones de 44 px en pantallas táctiles. */
+@media (pointer: coarse) {
+  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6) body :is(.redcafe-autor-filtro, .redcafe-autor-btn, .redcafe-pub-toggle, .redcafe-pub-guardar, .redcafe-foto-subir) { min-height: 44px !important; }
+}

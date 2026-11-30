@@ -9,6 +9,8 @@ import {
 import { emailValido, largo, nowIso, str, textoEntrada } from "../lib/util.js";
 import { cupo } from "../lib/seguridad.js";
 import { paisValido } from "../lib/paises.js";
+import { conservarLoNoTocado } from "../lib/perfil-base.js";
+import { WHATSAPP_LEGACY, idCuentaLegacy } from "../lib/legacy-aliado.js";
 import { datosDeMiembro } from "../lib/borrado.js";
 import { extraCon, verificarPass } from "./auth.js";
 
@@ -75,11 +77,12 @@ const acciones: Modulo["acciones"] = {
 
   async update(ctx) {
     const u = await requiereUsuario(ctx);
-    const i = ctx.in;
+    const i = conservarLoNoTocado(ctx.in, u);
     const nombre = textoEntrada(i.nombre, 101);
     const email = textoEntrada(i.email, 254).toLowerCase();
     const telefono = textoEntrada(i.telefono, 31);
-    const whatsapp = textoEntrada(i.whatsapp, 31);
+    // Legacy usa siempre el WhatsApp de sus cursos.
+    const whatsapp = (await idCuentaLegacy()) === u.id ? WHATSAPP_LEGACY : textoEntrada(i.whatsapp, 31);
     const provincia = textoEntrada(i.provincia, 81);
     if (largo(nombre) < 2 || largo(nombre) > 100) fail("Nombre inválido.", 422);
     if (!emailValido(email)) fail("Correo electrónico inválido.", 422);

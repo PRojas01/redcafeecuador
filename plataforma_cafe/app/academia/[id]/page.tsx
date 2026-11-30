@@ -9,6 +9,7 @@ import { guardarBitacora, leerBitacora, leerSesion, type Sesion } from "@/lib/se
 import { CamasSecado, CerezaMadura, FincaTerrazas, SacoExportacion } from "@/components/Lamina";
 import { ClaseDemoCurso, VisorCurso } from "@/components/VisorCurso";
 import { CLASE_DEMO } from "@/lib/claseDemo";
+import { WHATSAPP_LEGACY } from "@/lib/legacyOferta";
 import { FOTOS_CURSOS } from "@/lib/fotos";
 
 const categoriaNombres: Record<string, string> = {
@@ -24,7 +25,7 @@ const categoriaNombres: Record<string, string> = {
  *  El mensaje lleva el origen redcafeecuador.com para que Legacy sepa de dónde
  *  llega la persona y la Red pueda seguir la pista de cada matrícula. */
 const waLegacy = (titulo: string) =>
-	`https://wa.me/593963291887?text=${encodeURIComponent(
+	`https://wa.me/${WHATSAPP_LEGACY}?text=${encodeURIComponent(
 		`Hola Legacy, vengo de redcafeecuador.com. Me interesa el curso «${titulo}». ¿Me informan de fechas disponibles, promociones, condiciones y formas de pago?`
 	)}`;
 

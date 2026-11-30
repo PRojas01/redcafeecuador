@@ -193,6 +193,7 @@
       '<div class="redcafe-autor-barra-acciones">' +
         '<div class="redcafe-autor-filtros">' + filtros + '</div>' +
         '<div class="redcafe-autor-curso-botones">' +
+          (c.puede_gestionar_asociados ? '<button type="button" class="redcafe-autor-btn es-ok" data-autor-editar aria-expanded="false">Editar textos</button>' : '') +
           '<a class="redcafe-autor-btn" href="/api/cursos.php?action=exportar&amp;curso=' + esc(c.curso) + (enAdmin() ? '&amp;todos=1' : '') + '">Exportar CSV</a>' +
           (c.puede_gestionar_asociados ? '<button type="button" class="redcafe-autor-btn es-avisar" data-autor-avisar="' + esc(c.curso) + '">Avisar a los inactivos (30 días)</button>' : '') +
         '</div>' +
@@ -254,6 +255,156 @@
     });
   }
 
+  /* ── Editor de textos del curso ─────────────────────────────────────────
+     Solo cambia textos: fotos, videos, enlaces y materiales se conservan tal
+     cual. Envía únicamente lo que cambió y la versión que se abrió; si el curso
+     cambió mientras tanto, el servidor no guarda nada y lo avisa. */
+  function nodo(tag, clase, texto) {
+    var e = document.createElement(tag);
+    if (clase) e.className = clase;
+    if (texto !== undefined) e.textContent = texto;
+    return e;
+  }
+  function campoTexto(padre, etiqueta, valor, max, filas) {
+    var l = nodo("label", "redcafe-editor-campo");
+    l.appendChild(nodo("span", "", etiqueta));
+    var c = nodo(filas ? "textarea" : "input");
+    if (filas) c.rows = filas; else c.type = "text";
+    c.maxLength = max; c.value = valor || "";
+    l.appendChild(c); padre.appendChild(l);
+    return c;
+  }
+  function abrirEditor(cont, boton) {
+    var previo = cont.querySelector(".redcafe-editor");
+    if (previo) {
+      if (previo.__cambios && previo.__cambios() && !window.confirm("Hay cambios sin guardar. ¿Cerrar el editor?")) return;
+      previo.remove(); boton.textContent = "Editar textos"; boton.setAttribute("aria-expanded", "false"); return;
+    }
+    var id = cont.getAttribute("data-curso");
+    boton.disabled = true;
+    json("/api/cursos.php?action=get&id=" + encodeURIComponent(id)).then(function (r) {
+      boton.disabled = false;
+      if (cont.querySelector(".redcafe-editor")) return;
+      var ed = nodo("div", "redcafe-editor");
+      boton.closest(".redcafe-autor-barra-acciones").after(ed);
+      if (!r || !r.ok || !r.data || !r.data.curso || !r.data.puede_editar) {
+        ed.appendChild(nodo("p", "redcafe-autor-estado is-error", (r && r.error) || "No se pudo abrir el curso.")); return;
+      }
+      boton.textContent = "Cerrar editor"; boton.setAttribute("aria-expanded", "true");
+      var curso = r.data.curso;
+      var base = curso.updated_at || "";
+      var simples = {
+        titulo: campoTexto(ed, "Título", curso.titulo, 140),
+        descripcion: campoTexto(ed, "Descripción corta", curso.descripcion, 600, 3),
+        duracion: campoTexto(ed, "Duración", curso.duracion, 40),
+        introduccion: campoTexto(ed, "Introducción", curso.introduccion, 1200, 5)
+      };
+      var objetivos = campoTexto(ed, "Objetivos (uno por línea)", (curso.objetivos || []).join("\n"), 3700, 5);
+      var modulos = (curso.modulos || []).map(function (m, i) {
+        var d = nodo("details", "redcafe-editor-modulo");
+        d.appendChild(nodo("summary", "", "Módulo " + (i + 1) + ": " + (m.titulo || "")));
+        var x = { titulo: campoTexto(d, "Título del módulo", m.titulo, 140), resumen: campoTexto(d, "Resumen", m.resumen, 800, 3) };
+        if (m.ejercicio) x.ejercicio = campoTexto(d, "Ejercicio", m.ejercicio, 1500, 3);
+        x.lecciones = (m.lecciones || []).map(function (l, k) {
+          var f = nodo("fieldset", "redcafe-editor-leccion");
+          f.appendChild(nodo("legend", "", "Lección " + (k + 1)));
+          var y = { titulo: campoTexto(f, "Título", l.titulo, 140), contenido: campoTexto(f, "Texto", l.contenido, 6000, 5), bloques: [] };
+          (l.bloques || []).forEach(function (b, n) {
+            if (b.tipo === "texto") y.bloques.push({ n: n, c: campoTexto(f, b.titulo || "Texto adicional", b.texto, 8000, 4) });
+          });
+          d.appendChild(f);
+          return y;
+        });
+        ed.appendChild(d);
+        return x;
+      });
+      simples.cierre = campoTexto(ed, "Cierre", curso.cierre, 1200, 3);
+      var der = nodo("label", "redcafe-derechos");
+      var ok = nodo("input"); ok.type = "checkbox";
+      der.appendChild(ok);
+      der.appendChild(document.createTextNode(" Declaro que tengo los derechos sobre este contenido y asumo la responsabilidad ante cualquier reclamo de terceros."));
+      ed.appendChild(der);
+      var g = nodo("button", "redcafe-autor-btn es-ok redcafe-editor-guardar", "Guardar textos"); g.type = "button"; g.disabled = true;
+      ok.addEventListener("change", function () { g.disabled = !ok.checked; });
+      ed.appendChild(g);
+      var st = nodo("span", "redcafe-autor-estado"); st.setAttribute("role", "status"); st.setAttribute("aria-live", "polite");
+      ed.appendChild(st);
+
+      function lineas(v) { return v.split("\n").map(function (s) { return s.trim(); }).filter(Boolean); }
+      function cambios() {
+        var c = {}, hay = false;
+        Object.keys(simples).forEach(function (k) { if (simples[k].value !== (curso[k] || "")) { c[k] = simples[k].value; hay = true; } });
+        var o = lineas(objetivos.value);
+        if (JSON.stringify(o) !== JSON.stringify(lineas((curso.objetivos || []).join("\n")))) { c.objetivos = o; hay = true; }
+        var copia = JSON.parse(JSON.stringify(curso.modulos || [])), mod = false;
+        function poner(obj, k, campo) { if (campo && campo.value !== (obj[k] || "")) { obj[k] = campo.value; mod = true; } }
+        modulos.forEach(function (x, i) {
+          poner(copia[i], "titulo", x.titulo); poner(copia[i], "resumen", x.resumen); poner(copia[i], "ejercicio", x.ejercicio);
+          x.lecciones.forEach(function (y, k) {
+            var l = copia[i].lecciones[k];
+            poner(l, "titulo", y.titulo); poner(l, "contenido", y.contenido);
+            y.bloques.forEach(function (b) { poner(l.bloques[b.n], "texto", b.c); });
+          });
+        });
+        if (mod) { c.modulos = copia; hay = true; }
+        return hay ? c : null;
+      }
+      ed.__cambios = cambios;
+      function aviso(texto, clase) { st.textContent = texto; st.className = "redcafe-autor-estado" + (clase ? " " + clase : ""); }
+      g.addEventListener("click", function () {
+        var c = cambios();
+        if (!c) { aviso("No hay cambios por guardar."); return; }
+        // Un título vacío borraría el módulo o la lección: se pide completarlo.
+        var sinTitulo = !simples.titulo.value.trim() || modulos.some(function (x) {
+          return !x.titulo.value.trim() || x.lecciones.some(function (y) { return !y.titulo.value.trim(); });
+        });
+        if (sinTitulo) { aviso("El curso, los módulos y las lecciones necesitan título.", "is-error"); return; }
+        c.id = id; c.base_updated_at = base; c.acepta_derechos = true;
+        g.disabled = true; aviso("Guardando…");
+        json("/api/cursos.php?action=update", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(c)
+        }).then(function (res) {
+          g.disabled = !ok.checked;
+          if (res && res.ok && res.data && res.data.curso) {
+            var n = res.data.curso;
+            base = n.updated_at || "";
+            Object.keys(c).forEach(function (k) { if (k in n) curso[k] = n[k]; });
+            Object.keys(simples).forEach(function (k) { if (k in c) simples[k].value = curso[k] || ""; });
+            cont.querySelector(".redcafe-autor-titulo").textContent = n.titulo;
+            aviso("Textos guardados. Ya se ven en la ficha del curso.", "is-ok");
+          } else aviso((res && res.error) || "No se pudo guardar.", "is-error");
+        });
+      });
+    });
+  }
+
+  /* Solo en /admin/: pasa los cursos y servicios de Legacy a su cuenta. */
+  function bloqueLegacy() {
+    var d = nodo("div", "redcafe-autor-curso redcafe-legacy-asignar");
+    d.appendChild(nodo("h3", "redcafe-autor-titulo", "Cuenta de Legacy"));
+    d.appendChild(nodo("p", "", "Comprueba que la cuenta sea de Legacy. Recibirá sus cursos y sus dos asesorías, y podrá editarlos. Su WhatsApp será el mismo de los cursos. No verá los contactos de quienes ya estaban matriculados."));
+    var i = campoTexto(d, "Correo de la cuenta", "", 254); i.type = "email";
+    var b = nodo("button", "redcafe-autor-btn es-ok", "Asignar a Legacy"); b.type = "button"; d.appendChild(b);
+    var st = nodo("span", "redcafe-autor-estado"); st.setAttribute("role", "status"); d.appendChild(st);
+    b.addEventListener("click", function () {
+      var v = i.value.trim();
+      if (!v) { st.textContent = "Escribe el correo."; st.className = "redcafe-autor-estado is-error"; return; }
+      if (!window.confirm("¿Asignar los cursos y servicios de Legacy a " + v + "?")) return;
+      b.disabled = true;
+      json("/api/cursos.php?action=asignar_legacy", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ miembro: v })
+      }).then(function (r) {
+        b.disabled = false;
+        var ok = r && r.ok;
+        st.className = "redcafe-autor-estado " + (ok ? "is-ok" : "is-error");
+        st.textContent = !ok ? (r && r.error) || "No se pudo asignar."
+          : "Listo: " + r.data.cursos.length + " cursos y " + r.data.servicios.length + " servicios asignados a " + r.data.miembro + "." +
+            (r.data.cursos_de_otros.length ? " No se tocaron (ya tienen otro autor): " + r.data.cursos_de_otros.join(", ") + "." : "");
+      });
+    });
+    return d;
+  }
+
   function montar() {
     if (!enPanel() && !enAdmin()) return;
     var main = document.getElementById("redcafe-capa") || document.querySelector("main");
@@ -277,6 +428,7 @@
         seccion.setAttribute("data-redcafe-propio", "1");
         pintar(seccion, datos);
         main.appendChild(seccion);
+        if (enAdmin()) seccion.querySelector(".redcafe-pub-wrap").appendChild(bloqueLegacy());
 
         // Referencia viva para refrescar cada curso tras resolver acceso.
         datos.cursos.forEach(function (c) {
@@ -287,6 +439,9 @@
         seccion.addEventListener("click", function (ev) {
           var t = ev.target;
           if (!t || !t.closest) return;
+
+          var editar = t.closest("[data-autor-editar]");
+          if (editar) { abrirEditor(editar.closest(".redcafe-autor-curso"), editar); return; }
 
           var resolver = t.closest("[data-decision]");
           if (resolver) {
