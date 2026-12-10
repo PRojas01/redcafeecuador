@@ -11,7 +11,7 @@
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { CONFIG } from "@/lib/config";
-import { CLASE_DEMO, proximaClase, type ClaseDemo } from "@/lib/claseDemo";
+import { CLASE_DEMO, type ClaseDemo } from "@/lib/claseDemo";
 import { CONDICIONES_LEGACY, MOSTRAR_DESCUENTOS, OFERTA_LEGACY, WHATSAPP_LEGACY, hoyEcuador } from "@/lib/legacyOferta";
 import { FOTOS_CURSOS } from "@/lib/fotos";
 
@@ -328,13 +328,13 @@ function BarraAvance({ hechas, total }: { hechas: number; total: number }) {
 
 /* Aviso de la clase demostrativa al inicio del curso; la burbuja enlaza aquí. */
 export function ClaseDemoCurso({ clase }: { clase: ClaseDemo }) {
-  // La fecha se calcula tras hidratar: el HTML estático no la trae (cambia sola).
+  // El aviso de fecha se pinta tras hidratar: el HTML estático publicado no lo trae.
   const [fecha, setFecha] = useState("");
-  useEffect(() => { setFecha(proximaClase()); }, []);
+  useEffect(() => { setFecha(clase.fecha); }, [clase.fecha]);
   return (
     <aside id="clase-demostrativa" className="redcafe-clase-demo-curso" aria-label="Clase demostrativa de barismo">
       <p className="redcafe-clase-demo-rotulo">{clase.rotulo}</p>
-      {fecha ? <p className="redcafe-clase-demo-fecha">📅 Próxima clase: <strong>{fecha}</strong></p> : null}
+      {fecha ? <p className="redcafe-clase-demo-fecha">📅 <strong>{fecha}</strong></p> : null}
       <p className="redcafe-clase-demo-modalidad">{clase.modalidad}</p>
       {clase.parrafos.map((t, i) => <p key={i} className={i === 0 ? "es-saludo" : undefined}>{t}</p>)}
       <p>{clase.antesDelBoton}</p>
