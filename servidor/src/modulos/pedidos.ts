@@ -246,11 +246,14 @@ const acciones: Modulo["acciones"] = {
     const terceros = pideServicios ? await listar("servicios-terceros") : [];
     const oficiales = pideServicios ? await listar("servicios") : [];
     const lineas: Linea[] = [];
+    const waPedidos = new Map<string, string>();
     for (const it of pedidasMap.values()) {
       if (it.tipo === "lote") {
         const l = lotes.find((x) => str(x.id) === it.id);
         if (!l || l.oculto || !visible(l)) fail("Un café del carrito ya no está disponible: quítalo y vuelve a intentarlo.", 404);
         lineas.push(lineaLote(l, it.cantidad, u));
+        // Número de pedidos propio del lote (catálogo de Legacy): manda sobre el WhatsApp del perfil.
+        if (str(l.whatsapp_pedidos)) waPedidos.set(lineas[lineas.length - 1].vendedor_id, whatsappDigitos(str(l.whatsapp_pedidos)));
         continue;
       }
       const cantidad = Math.max(1, Math.min(1000, Math.round(it.cantidad)));
@@ -284,6 +287,7 @@ const acciones: Modulo["acciones"] = {
     const contactos = new Map<string, Awaited<ReturnType<typeof contactoVendedor>>>();
     for (const [vid, items] of grupos) {
       const contacto = await contactoVendedor(vid);
+      if (waPedidos.get(vid)) contacto.wa = waPedidos.get(vid)!;
       contactos.set(vid, contacto);
       const total = Math.round(items.reduce((t, i) => t + i.subtotal, 0) * 100) / 100;
       const conLotes = items.some((i) => i.tipo === "lote");
