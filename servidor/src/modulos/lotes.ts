@@ -159,6 +159,7 @@ const ownerId = (l: Doc) => str(l.published_by ?? l.productor_id);
 const CAMPOS_SOLO_REGISTRADOS = [
   "documentos", "estado", "humedad", "zaranda", "defectos", "rendimiento", "empaque", "cosecha", "cantidadKg", "entrega",
   "muestraDisponible", "notasTaza", "observaciones", "trazabilidad", "canton", "registroSanitario", "fechaTueste", "perfilTaza", "marca", "molienda",
+  "whatsapp_pedidos",
 ];
 
 function recortarVisitante(l: Doc): Doc {
@@ -201,7 +202,8 @@ function conContactoYMapa(l: Doc, miembros: Map<string, Doc>, haySesion = true):
   if (owner) {
     const m = miembros.get(owner);
     if (m) {
-      const wa = m.whatsapp || m.telefono || "";
+      // Un lote puede llevar su propio número de pedidos (catálogo de Legacy: el contacto de su perfil, no el de los cursos).
+      const wa = l.whatsapp_pedidos || m.whatsapp || m.telefono || "";
       l.contacto = { nombre: m.nombre ?? l.productor ?? "", verificado: !!m.verificado };
       if (haySesion) Object.assign(l.contacto, { whatsapp: whatsappDisplay(wa), whatsapp_link: whatsappDigitos(wa), email: m.email ?? "" });
     }
