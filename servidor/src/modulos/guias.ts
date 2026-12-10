@@ -67,20 +67,31 @@ async function avisarFermentacion(uidM: string) {
 
 async function uidDe(ctx: Ctx) { return (await requiereUsuario(ctx)).id as string; }
 
+/** La guía de finca es solo para productores; la de negocio, para todos los perfiles. */
+const REGISTROS_FINCA = ["terreno", "suelo", "cosecha", "fermentacion", "secado"];
+function guiasDe(user: Doc): string[] {
+  return miembroRoles(user).includes("productor") ? [...GUIAS] : GUIAS.filter((g) => g !== "finca");
+}
+async function usuarioConGuias(ctx: Ctx) {
+  const user = await requiereUsuario(ctx);
+  return { u: user.id as string, permitidas: guiasDe(user) };
+}
+
 export const guias: Modulo = {
   acciones: {
     async estado(ctx) {
-      const u = await uidDe(ctx);
-      await avisarFermentacion(u);
+      const { u, permitidas } = await usuarioConGuias(ctx);
+      if (permitidas.includes("finca")) await avisarFermentacion(u);
       const { _avisos, ...mio } = await avance(u);
       void _avisos;
       const regs = await registros(u);
-      return { avance: mio, registros: Object.fromEntries(TIPOS.map((t) => [t, (regs[t] ?? []).length])) };
+      return { guias: permitidas, avance: mio, registros: Object.fromEntries(TIPOS.map((t) => [t, (regs[t] ?? []).length])) };
     },
     async paso(ctx) {
-      const u = await uidDe(ctx);
+      const { u, permitidas } = await usuarioConGuias(ctx);
       const guia = str(ctx.in.guia).trim(), paso = str(ctx.in.paso).trim();
       if (!GUIAS.includes(guia)) fail("Guía no válida.", 422);
+      if (!permitidas.includes(guia)) fail("La guía de finca es para perfiles de productor.", 403);
       if (!/^[a-z0-9-]{1,60}$/.test(paso)) fail("Paso no válido.", 422);
       const hecho = "hecho" in ctx.in ? bool(ctx.in.hecho) : true;
       const nota = cortar(str(ctx.in.nota).trim(), MAX_NOTA);
@@ -94,9 +105,10 @@ export const guias: Modulo = {
       return { paso, estado: guardado };
     },
     async registro(ctx) {
-      const u = await uidDe(ctx);
+      const { u, permitidas } = await usuarioConGuias(ctx);
       const tipo = str(ctx.in.tipo).trim();
       if (!TIPOS.includes(tipo)) fail("Tipo de registro no válido.", 422);
+      if (REGISTROS_FINCA.includes(tipo) && !permitidas.includes("finca")) fail("La guía de finca es para perfiles de productor.", 403);
       const datos = ctx.in.datos && typeof ctx.in.datos === "object" ? (ctx.in.datos as Doc) : {};
       const fila: Doc = { id: uid(), creado: nowIso() };
       for (const [campo, clase] of Object.entries(CAMPOS[tipo])) fila[campo] = valor(clase, datos[campo] ?? "");
