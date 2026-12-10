@@ -103,7 +103,9 @@
       unidad: terminado ? (peso ? "unidad de " + peso : "unidad") : siembra ? (s(l.estado).toLowerCase() === "semilla" ? "semilla" : "planta") : porQuintal ? "quintal" : "saco",
       vendedor_id: s(l.productor_id || l.published_by || "redcafe"),
       vendedor: s((l.contacto && l.contacto.nombre) || l.productor || l.finca),
-      max: max > 0 ? max : 0, cantidad: 1
+      max: max > 0 ? max : 0, cantidad: 1,
+      // Envío aparte, incluido desde este monto del pedido al vendedor (p. ej. Legacy: 100 USD).
+      envio: num(l.envio_gratis_desde) > 0 ? num(l.envio_gratis_desde) : 0
     };
   }
   function lineaDeServicio(sv) {
@@ -170,6 +172,7 @@
       ".rc-carrito-cant .rc-quitar{width:auto;margin-left:auto;padding:0 10px;border-color:transparent;background:transparent;color:#8C3604;font-size:13px;text-decoration:underline}" +
       ".rc-carrito-subgrupo{margin:6px 0 0;text-align:right;font-weight:700}" +
       ".rc-carrito-pie{padding:14px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #ead8c6;background:#fff}" +
+      ".rc-carrito-envio{margin:4px 0 0;font-size:13px;color:#5b4636}" +
       ".rc-carrito-total{display:flex;justify-content:space-between;margin:0 0 6px;font-size:18px;font-weight:800}" +
       ".rc-carrito-nota-txt{margin:0 0 10px;font-size:13px;color:#5b4636}" +
       ".rc-carrito-pie label{display:block;margin:0 0 4px;font-size:13px;font-weight:700}" +
@@ -264,7 +267,7 @@
           ? cat.lotes.filter(function (l) { return s(l.id) === x.id; }).map(lineaDeLote)[0]
           : cat.servicios.filter(function (v) { return s(v.id) === x.id; }).map(lineaDeServicio)[0];
         if (!fuente) { if (!x.noDisponible) { x.noDisponible = true; cambio = true; } return; }
-        ["titulo", "detalle", "precio", "unidad", "vendedor_id", "vendedor", "max", "gratis"].forEach(function (k) {
+        ["titulo", "detalle", "precio", "unidad", "vendedor_id", "vendedor", "max", "gratis", "envio"].forEach(function (k) {
           if (s(x[k]) !== s(fuente[k])) { x[k] = fuente[k]; cambio = true; }
         });
         if (x.noDisponible) { delete x.noDisponible; cambio = true; }
@@ -342,6 +345,10 @@
         sub += subtotal(x); if (!(x.precio > 0) && !x.gratis) aConvenir = true;
       });
       caja.appendChild(el("p", "rc-carrito-subgrupo", "Subtotal: " + plata(sub)));
+      var desde = g.items.reduce(function (m, x) { return Math.max(m, x.tipo === "lote" ? num(x.envio) : 0); }, 0);
+      if (desde > 0) caja.appendChild(el("p", "rc-carrito-envio", sub >= desde
+        ? "Envío incluido (pedido desde " + plata(desde) + ")."
+        : "Envío aparte, a coordinar con el vendedor. Desde " + plata(desde) + " va incluido: te faltan " + plata(Math.round((desde - sub) * 100) / 100) + "."));
       total += sub;
       cuerpo.appendChild(caja);
     });
