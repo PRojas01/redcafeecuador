@@ -97,3 +97,11 @@ export const fechaMs = (s: unknown): number => {
 
 /** sha1 hex (los ids de sala de chat del PHP usan sha1: se conservan). */
 export const sha1 = (s: string): string => createHash("sha1").update(s).digest("hex");
+
+/** Celda de CSV con «;» (Excel en español): sin fórmulas inyectadas y con comillas si hace falta. */
+export function celdaCsv(v: string): string {
+  v = v.trim();
+  if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;
+  if (/[;\n"]/.test(v)) v = '"' + v.replace(/"/g, '""') + '"';
+  return v;
+}
