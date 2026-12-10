@@ -46,7 +46,8 @@ export const LINEAS_LEGACY: Linea[] = [
     precios: { 400: 15 }, granelKilo: 22.5,
   },
 ];
-const FOTO_BOLSAS = "legacy-bolsas.jpg";
+/** Fotos de las bolsas del catálogo (Pedro: la foto principal es el paquete de cada presentación). */
+const FOTO_BOLSA_400G = "legacy-bolsa-400g.jpg", FOTO_BOLSA_GRANEL = "legacy-bolsa-granel.jpg";
 /** Existencias iniciales: el Marketplace marca «agotado» un café tostado sin unidades. Legacy las ajusta. */
 const UNIDADES_INICIALES = 50;
 
@@ -62,13 +63,13 @@ export function productosLegacy(): Doc[] {
         id: `legacy-${l.id}-${g}g`, variedad: l.nombre, pesoGramos: Number(g), precioUnidad: precio,
         descripcion: `${l.texto} Presentación de ${peso(Number(g))}, tostado por ${MARCA}. Se vende desde un paquete. ${DESCUENTOS}`,
         ventaMinima: "1 paquete",
-        imagenes: [urlFoto(l.foto), urlFoto(FOTO_BOLSAS)],
+        imagenes: [urlFoto(FOTO_BOLSA_400G), urlFoto(l.foto)],
       });
     }
     out.push({
       id: `legacy-${l.id}-granel`, variedad: `${l.nombre} a granel`, pesoGramos: 1000, precioUnidad: l.granelKilo,
       descripcion: `${l.texto} Café a granel, precio por kilo, para cafeterías y negocios. ${DESCUENTOS}`,
-      imagenes: [urlFoto(l.foto)], ventaMinima: "1 kg",
+      imagenes: [urlFoto(FOTO_BOLSA_GRANEL), urlFoto(l.foto)], ventaMinima: "1 kg",
     });
   }
   return out;
@@ -77,7 +78,7 @@ export function productosLegacy(): Doc[] {
 /** Copia las fotos del catálogo a /uploads (y a la base, para que sobrevivan a cada despliegue). */
 async function copiarFotos() {
   const dir = fileURLToPath(new URL("../datos/legacy-catalogo/", import.meta.url));
-  for (const f of [...LINEAS_LEGACY.map((l) => l.foto), FOTO_BOLSAS]) {
+  for (const f of [...LINEAS_LEGACY.map((l) => l.foto), FOTO_BOLSA_400G, FOTO_BOLSA_GRANEL]) {
     const destino = path.join(config.uploads, "user-content", f);
     if (fs.existsSync(destino)) continue;
     await guardarSubida(destino, fs.readFileSync(path.join(dir, f)));
