@@ -21,26 +21,29 @@ import { publicarAvisoComunidad } from "./avisos.js";
 import { str } from "./util.js";
 
 const MARCA = "Legacy Coffee";
+/** Los pedidos de café van al contacto del perfil de Legacy (Pedro, 10-dic-2026), no al WhatsApp de los cursos. */
+export const WHATSAPP_PEDIDOS_LEGACY = "593998569355";
 const DESCUENTOS = "¿Compras por volumen? Escríbele a Legacy por WhatsApp y te informa los descuentos.";
 
 type Linea = { id: string; nombre: string; foto: string; texto: string; precios: Record<number, number>; granelKilo: number };
 
-/** Textos del catálogo de Legacy; precios = PVP por presentación (gramos → USD). */
+/** Textos del catálogo de Legacy; precios = PVP por presentación (gramos → USD).
+ *  Pedro (10-dic-2026): de los paquetes, solo la presentación resaltada en su lista, la de 400 g. */
 export const LINEAS_LEGACY: Linea[] = [
   {
     id: "specialty", nombre: "Specialty", foto: "legacy-specialty.jpg",
     texto: "Cafés exóticos de origen ecuatoriano, con balance neutro de acidez y amargor, un secado y tueste que resaltan el dulzor en taza para una experiencia suave y con gran aroma.",
-    precios: { 250: 17, 400: 22, 1000: 44, 2000: 88 }, granelKilo: 37,
+    precios: { 400: 22 }, granelKilo: 37,
   },
   {
     id: "balanceado", nombre: "Balanceado", foto: "legacy-balanceado.jpg",
     texto: "Un blend de granos seleccionados y tostados para dar un sabor y aroma con excelente balance entre amargor, acidez y dulzor en taza. Muy adaptable a todos los gustos y tipos de extracción.",
-    precios: { 250: 17, 400: 22, 1000: 44, 2000: 88 }, granelKilo: 37,
+    precios: { 400: 22 }, granelKilo: 37,
   },
   {
     id: "clasico", nombre: "Clásico", foto: "legacy-clasico.jpg",
     texto: "Un café con aroma y sabor fuertes y marcados; el amargor y el dulzor lo caracterizan, con cuerpo alto y una presencia fuerte en taza.",
-    precios: { 250: 11.5, 400: 15, 1000: 28, 2000: 56 }, granelKilo: 22.5,
+    precios: { 400: 15 }, granelKilo: 22.5,
   },
 ];
 const FOTO_BOLSAS = "legacy-bolsas.jpg";
@@ -93,7 +96,7 @@ export async function publicarCatalogoLegacy(): Promise<string[]> {
   if (!fila || !fila.activo || fila.estado !== "activo") return [];
 
   await copiarFotos();
-  // Orden del catálogo en el Marketplace (más reciente primero): Specialty 250 g … Clásico a granel.
+  // Orden del catálogo en el Marketplace (más reciente primero): Specialty 400 g … Clásico a granel.
   const t0 = Date.now(), orden = productosLegacy().map((p) => p.id);
   const ahora = new Date(t0).toISOString(), creados: string[] = [];
   await mutar("lotes", (items) => {
@@ -107,7 +110,7 @@ export async function publicarCatalogoLegacy(): Promise<string[]> {
         unidades: UNIDADES_INICIALES, certificacion: "", emoji: "☕", ventaMinima: p.ventaMinima ?? "",
         visibilidad: "publico", verificado: false, ejemplo: false, oculto: false,
         lat: -0.2004, lng: -78.4329, // Cumbayá (La Tejedora), dirección pública del catálogo
-        catalogo_legacy: true, created_at: new Date(t0 - 1000 * orden.indexOf(p.id)).toISOString(), creado_por: "admin",
+        catalogo_legacy: true, whatsapp_pedidos: WHATSAPP_PEDIDOS_LEGACY, created_at: new Date(t0 - 1000 * orden.indexOf(p.id)).toISOString(), creado_por: "admin",
       });
       creados.push(str(p.id));
     }
