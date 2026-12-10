@@ -246,14 +246,14 @@ const acciones: Modulo["acciones"] = {
     const terceros = pideServicios ? await listar("servicios-terceros") : [];
     const oficiales = pideServicios ? await listar("servicios") : [];
     const lineas: Linea[] = [];
-    const waPedidos = new Map<string, string>();
+    // Número de pedidos propio de un café o servicio (Legacy: cafés y tueste a un número, cursos a otro).
+    const waLinea = new Map<Linea, string>();
     for (const it of pedidasMap.values()) {
       if (it.tipo === "lote") {
         const l = lotes.find((x) => str(x.id) === it.id);
         if (!l || l.oculto || !visible(l)) fail("Un café del carrito ya no está disponible: quítalo y vuelve a intentarlo.", 404);
         lineas.push(lineaLote(l, it.cantidad, u));
-        // Número de pedidos propio del lote (catálogo de Legacy): manda sobre el WhatsApp del perfil.
-        if (str(l.whatsapp_pedidos)) waPedidos.set(lineas[lineas.length - 1].vendedor_id, whatsappDigitos(str(l.whatsapp_pedidos)));
+        if (str(l.whatsapp_pedidos)) waLinea.set(lineas[lineas.length - 1], whatsappDigitos(str(l.whatsapp_pedidos)));
         continue;
       }
       const cantidad = Math.max(1, Math.min(1000, Math.round(it.cantidad)));
@@ -266,6 +266,7 @@ const acciones: Modulo["acciones"] = {
         lineas.push({ tipo: "servicio", id: it.id, titulo: cortar(str(tercero.titulo), 120), detalle: "", cantidad,
           unidad: cortar(str(tercero.unidad), 40) || "servicio", precio, subtotal: precio > 0 ? Math.round(precio * cantidad * 100) / 100 : 0,
           vendedor_id: vid || "redcafe", vendedor: cortar(str(tercero.proveedor), 200), ...(gratis ? { gratis: true } : {}) });
+        if (str(tercero.whatsapp_pedidos)) waLinea.set(lineas[lineas.length - 1], whatsappDigitos(str(tercero.whatsapp_pedidos)));
         continue;
       }
       const oficial = oficiales.find((s) => str(s.id) === it.id) ?? (it.id === str(INTERMEDIACION.id) ? INTERMEDIACION : undefined);
@@ -278,17 +279,21 @@ const acciones: Modulo["acciones"] = {
     }
 
     // Un pedido por vendedor, con todas sus líneas.
+    // Un pedido por vendedor y número de WhatsApp: el número propio de una línea manda sobre el del perfil.
     const grupos = new Map<string, Linea[]>();
-    for (const l of lineas) grupos.set(l.vendedor_id, [...(grupos.get(l.vendedor_id) ?? []), l]);
+    for (const l of lineas) { const k = l.vendedor_id + "|" + (waLinea.get(l) ?? ""); grupos.set(k, [...(grupos.get(k) ?? []), l]); }
     const carritoId = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     let origenRol = "comprador";
     for (const r of ["vendedor", "bar", "barista"]) if (tieneRol(ctx, u, r)) { origenRol = r; break; }
     const nuevos: Doc[] = [];
     const contactos = new Map<string, Awaited<ReturnType<typeof contactoVendedor>>>();
-    for (const [vid, items] of grupos) {
-      const contacto = await contactoVendedor(vid);
-      if (waPedidos.get(vid)) contacto.wa = waPedidos.get(vid)!;
-      contactos.set(vid, contacto);
+    const clavesNuevos: string[] = [];
+    for (const [clave, items] of grupos) {
+      const vid = items[0].vendedor_id, waPropio = waLinea.get(items[0]) ?? "";
+      const contacto = { ...(await contactoVendedor(vid)) };
+      if (waPropio) contacto.wa = waPropio;
+      contactos.set(clave, contacto);
+      clavesNuevos.push(clave);
       const total = Math.round(items.reduce((t, i) => t + i.subtotal, 0) * 100) / 100;
       const conLotes = items.some((i) => i.tipo === "lote");
       const conServ = items.some((i) => i.tipo === "servicio");
@@ -314,19 +319,19 @@ const acciones: Modulo["acciones"] = {
     if (idsLotes.size) await mutar("lotes", (ls) => ls.map((l) => (idsLotes.has(str(l.id)) ? { ...l, confirmacion_pendiente: true, ultimo_contacto: nowIso() } : l)));
 
     const respuesta: Doc[] = [];
-    for (const p of nuevos) {
-      const vid = str(p.vendedor_id);
+    for (const [n, p] of nuevos.entries()) {
+      const vid = str(p.vendedor_id), clave = clavesNuevos[n];
       const items = p.items as Linea[];
       const texto = items.map((i) => unidadTxt(i.cantidad, i.unidad) + " de " + i.titulo).join("; ") + (num(p.total) > 0 ? ` · $${plata(num(p.total))}` : " · precio a convenir");
       if (RED_IDS.includes(vid)) await notificarAdmins("pedido", `Nuevo pedido #${p.nro} de ${u.nombre}`, cortar(texto, 400), "/admin/");
       else {
         await notificar(vid, "pedido", `Nuevo pedido #${p.nro} de ${u.nombre}`, cortar(texto, 400) + ". Revísalo en tu panel.", "/panel/");
         await notificarAdmins("pedido", `Nuevo pedido #${p.nro} (carrito)`, `${u.nombre} → ${str(p.vendedor)}: ${cortar(texto, 300)}`, "/admin/", [u.id, vid]);
-        const c = contactos.get(vid)!;
+        const c = contactos.get(clave)!;
         if (c.email) await enviarCorreo("pedido", c.email, { nombre: c.nombre, nro: String(p.nro), cliente: u.nombre, total: num(p.total) > 0 ? "$" + plata(num(p.total)) : "A convenir" });
       }
       await registrarActividad(ctx, "pedido-creado", { objeto_tipo: "pedido", objeto_id: String(p.nro), ref: "#" + p.nro, detalle: cortar(texto, 200), monto: p.total, contraparte: str(p.vendedor) });
-      const c = contactos.get(vid)!;
+      const c = contactos.get(clave)!;
       respuesta.push({ nro: p.nro, vendedor: p.vendedor, total: p.total, precio_a_convenir: p.precio_a_convenir, items: p.items, whatsapp_link: c.wa, mensaje: mensajeCarrito(p, str(u.nombre)) });
     }
     const nros = nuevos.map((p) => "#" + p.nro).join(", ");

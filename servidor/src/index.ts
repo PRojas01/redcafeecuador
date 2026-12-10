@@ -12,7 +12,7 @@ import { programarRespaldos } from "./modulos/respaldo.js";
 import { programarSalud } from "./lib/salud.js";
 import { restablecerPassAdminDesdeEntorno } from "./lib/admin.js";
 import { actualizarSolicitudesCata } from "./lib/cata-legacy.js";
-import { publicarCatalogoLegacy } from "./lib/legacy-catalogo.js";
+import { publicarCatalogoLegacy, publicarServiciosLegacy } from "./lib/legacy-catalogo.js";
 
 const app = crearApp();
 
@@ -28,6 +28,7 @@ void asegurarEsquema()
   .then(() => actualizarSolicitudesCata().then((n) => n && console.log(`[cata] ${n} solicitudes de cata pasadas al servicio de Legacy.`), (e) => console.error("[cata]", e?.message ?? e)))
   // Catálogo de cafés de Legacy en su cuenta (cada producto una sola vez).
   .then(() => publicarCatalogoLegacy().then((ids) => ids.length && console.log(`[legacy] ${ids.length} cafés del catálogo publicados.`), (e) => console.error("[legacy]", e?.message ?? e)))
+  .then(() => publicarServiciosLegacy().then((ids) => ids.length && console.log(`[legacy] ${ids.length} servicios publicados.`), (e) => console.error("[legacy]", e?.message ?? e)))
   .then(() => respaldarSubidasEnBase().then((n) => n && console.log(`[archivos] ${n} fotos/documentos copiados a la base.`), (e) => console.error("[archivos] Respaldo en la base:", e?.message ?? e))).catch((e) => console.error("[esquema] No se pudieron crear las tablas:", e?.message ?? e));
 
 serve({ fetch: app.fetch, port: config.puerto, // Si la plataforma fija PORT (GoDaddy, Render…), hay que escuchar en todas las interfaces.

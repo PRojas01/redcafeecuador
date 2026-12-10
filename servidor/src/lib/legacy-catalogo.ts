@@ -18,7 +18,8 @@ import { config } from "./config.js";
 import { listar, mutar, type Doc } from "./docs.js";
 import { guardarSubida } from "./archivos.js";
 import { publicarAvisoComunidad } from "./avisos.js";
-import { str } from "./util.js";
+import { str, whatsappDigitos, whatsappDisplay } from "./util.js";
+import { miembroRoles, aDoc } from "./usuarios.js";
 
 const MARCA = "Legacy Coffee";
 /** Los pedidos de café van al contacto del perfil de Legacy (Pedro, 10-dic-2026), no al WhatsApp de los cursos. */
@@ -123,5 +124,56 @@ export async function publicarCatalogoLegacy(): Promise<string[]> {
     const p = productosLegacy().find((x) => x.id === "legacy-specialty-400g")!;
     await publicarAvisoComunidad("lote", { ...p, categoria: "terminado", estado: "tostado", finca: MARCA, productor: "Legacy", provincia: "Pichincha", created_at: ahora });
   }
+  return creados;
+}
+
+/* ── Servicios del perfil de Legacy (tueste, maquila y cursos de pago) ── */
+
+/** WhatsApp de los cursos de Legacy (el mismo de plataforma_cafe/lib/legacyOferta.ts). */
+const WHATSAPP_CURSOS = "593963291887";
+
+type ServicioCat = { id: string; titulo: string; descripcion: string; categoria: string; precio: number; unidad: string; wa: string; curso?: string };
+
+/** Sin precio inventado: 0 = «A convenir». Cursos al precio normal de legacyOferta.ts, sin descuentos. */
+export const SERVICIOS_CATALOGO_LEGACY: ServicioCat[] = [
+  { id: "legacy-tueste", titulo: "Servicio de tueste de café", categoria: "otro", precio: 0, unidad: "según volumen", wa: WHATSAPP_PEDIDOS_LEGACY,
+    descripcion: "Legacy tuesta tu café verde con el perfil que buscas, en Cumbayá (Quito). Volumen mínimo, perfil de tueste, fechas y precio se acuerdan directamente con Legacy." },
+  { id: "legacy-maquila-marca-propia", titulo: "Maquila de café: crea tu propia marca", categoria: "otro", precio: 0, unidad: "según volumen", wa: WHATSAPP_PEDIDOS_LEGACY,
+    descripcion: "Legacy produce tu café con tu propia marca: selección del grano, tueste, molienda y empaque. Volumen mínimo, presentación, fechas y precio se acuerdan directamente con Legacy." },
+  { id: "legacy-curso-barismo-profesional", curso: "legacy-barismo-profesional", titulo: "Curso Barismo Profesional (Legacy)", categoria: "capacitacion", precio: 399, unidad: "persona", wa: WHATSAPP_CURSOS,
+    descripcion: "El curso completo de barismo: 25 h presenciales y práctica en barra en la cafetería de Legacy. Programa, fechas y lo que incluye en la ficha del curso en la Academia." },
+  { id: "legacy-curso-barista-en-casa", curso: "legacy-barista-en-casa", titulo: "Curso Barista en Casa (Legacy)", categoria: "capacitacion", precio: 159, unidad: "persona (grupal)", wa: WHATSAPP_CURSOS,
+    descripcion: "Tu inicio en el mundo del café: 8 horas presenciales para preparar buen café en casa. Programa y fechas en la ficha del curso en la Academia." },
+  { id: "legacy-curso-barista-avanzado", curso: "legacy-barista-avanzado", titulo: "Curso Barista Avanzado (Legacy)", categoria: "capacitacion", precio: 599, unidad: "persona", wa: WHATSAPP_CURSOS,
+    descripcion: "Cafeología aplicada: 27 horas y prácticas en tostadora. Programa, requisitos y fechas en la ficha del curso en la Academia." },
+];
+
+/** Crea en la cuenta de Legacy los servicios que aún no se crearon (una sola vez cada uno). */
+export async function publicarServiciosLegacy(): Promise<string[]> {
+  const aliado = (await listar("aliados")).find((a) => a.id === "legacy");
+  const uid = str(aliado?.usuario_id);
+  if (!uid) return [];
+  const yaCreados: string[] = Array.isArray(aliado!.servicios_catalogo_creados) ? aliado!.servicios_catalogo_creados : [];
+  const pendientes = SERVICIOS_CATALOGO_LEGACY.filter((x) => !yaCreados.includes(x.id));
+  if (!pendientes.length) return [];
+  const fila = await db.usuario.findUnique({ where: { id: uid } });
+  if (!fila || !fila.activo || fila.estado !== "activo") return [];
+  const u = aDoc(fila), t0 = Date.now(), creados: string[] = [];
+  await mutar("servicios-terceros", (items) => {
+    pendientes.forEach((x, n) => {
+      creados.push(x.id);
+      if (items.some((y) => y.id === x.id)) return;
+      items.push({
+        id: x.id, titulo: x.titulo, descripcion: x.descripcion, categoria: x.categoria, precio: x.precio, unidad: x.unidad,
+        provincia: "Pichincha", cobertura: "Ecuador", imagenes: [], ...(x.curso ? { curso: x.curso, enlace: `/academia/${x.curso}/` } : {}),
+        proveedor: "Legacy", proveedor_id: uid, proveedor_rol: u.rol, proveedor_roles: miembroRoles(u),
+        whatsapp: whatsappDisplay(x.wa), whatsapp_link: whatsappDigitos(x.wa), whatsapp_pedidos: x.wa, email: "",
+        visibilidad: "publico", verificado: false, oculto: false, catalogo_legacy: true,
+        created_at: new Date(t0 - 1000 * n).toISOString(), creado_por: "admin",
+      });
+    });
+    return items;
+  });
+  await mutar("aliados", (l) => l.map((a) => (a.id === "legacy" ? { ...a, servicios_catalogo_creados: [...new Set([...yaCreados, ...creados])] } : a)));
   return creados;
 }

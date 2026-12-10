@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../src/lib/db.js", () => ({ db: {}, Prisma: {} }));
-const { productosLegacy, WHATSAPP_PEDIDOS_LEGACY } = await import("../src/lib/legacy-catalogo.js");
+const { productosLegacy, WHATSAPP_PEDIDOS_LEGACY, SERVICIOS_CATALOGO_LEGACY } = await import("../src/lib/legacy-catalogo.js");
 
 describe("catálogo de cafés de Legacy", () => {
   const p = Object.fromEntries(productosLegacy().map((x) => [x.id, x]));
@@ -26,5 +26,15 @@ describe("catálogo de cafés de Legacy", () => {
   });
   it("no publica cifras de descuento", () => {
     for (const x of Object.values(p)) expect(String(x.descripcion)).not.toMatch(/\d+\s*%|dscto/i);
+  });
+
+  it("servicios: tueste y maquila a convenir al número de pedidos; cursos al precio normal, con enlace y al WhatsApp de cursos", async () => {
+    const { WHATSAPP_LEGACY } = await import("../src/lib/legacy-aliado.js");
+    const sv = Object.fromEntries(SERVICIOS_CATALOGO_LEGACY.map((x) => [x.id, x]));
+    expect(sv["legacy-tueste"]).toMatchObject({ precio: 0, wa: WHATSAPP_PEDIDOS_LEGACY });
+    expect(sv["legacy-maquila-marca-propia"]).toMatchObject({ precio: 0, wa: WHATSAPP_PEDIDOS_LEGACY });
+    expect(sv["legacy-curso-barismo-profesional"]).toMatchObject({ precio: 399, wa: WHATSAPP_LEGACY, curso: "legacy-barismo-profesional" });
+    expect(sv["legacy-curso-barista-en-casa"].precio).toBe(159);
+    expect(sv["legacy-curso-barista-avanzado"].precio).toBe(599);
   });
 });
