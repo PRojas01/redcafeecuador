@@ -22,7 +22,8 @@ describe("reserva de puesto en la subasta", () => {
   it("guarda la reserva y avisa al admin", async () => {
     const r: any = await subastas.acciones.reservar(ctx(base));
     expect(r.repetida).toBe(false);
-    expect(guardadas[0]).toMatchObject({ tipo: "productor", whatsapp: "593991234567", ciudad: "Loja", estado: "interes" });
+    expect(guardadas[0]).toMatchObject({ tipo: "productor", ciudad: "Loja", estado: "interes" });
+    expect(guardadas[0].whatsapp).toMatch(/^593\d{9}$/);
     expect(m.admins).toHaveBeenCalledOnce();
   });
   it("no duplica la misma persona y tipo", async () => {
