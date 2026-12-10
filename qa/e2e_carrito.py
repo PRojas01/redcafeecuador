@@ -25,7 +25,7 @@ def cedula():
         t = sum((v * 2 - 9 if v * 2 > 9 else v * 2) if i % 2 == 0 else v for i, v in enumerate(map(int, b)))
         return b + str((10 - t % 10) % 10)
 
-def cuenta(nombre, rol, tel, _ced=None):
+def cuenta(nombre, rol):
     ced = cedula()
     tel = "099" + "".join(secrets.choice("0123456789") for _ in range(7))
     c = cliente()
@@ -38,11 +38,11 @@ def cuenta(nombre, rol, tel, _ced=None):
     me = (js(pedir(c, "/api/auth.php?action=me")[2]).get("data") or {}).get("user") or {}
     return c, me.get("id", ""), u
 
-prod_a, id_a, _ = cuenta("Productora Ana", "productor", "0990000011", "1710000009")
-prod_c, id_c, _ = cuenta("Productor Carlos", "productor", "0990000013", "0102030405")
-tost_b, id_b, _ = cuenta("Tostador Beto", "vendedor", "0990000012", "1100000007")
-serv_d, id_d, _ = cuenta("Asesora Dora", "asesor", "0990000014", "0912345675")
-comp, id_comp, comp_u = cuenta("Compradora Carla", "comprador", "0990000015", "1712345674")
+prod_a, id_a, _ = cuenta("Productora Ana", "productor")
+prod_c, id_c, _ = cuenta("Productor Carlos", "productor")
+tost_b, id_b, _ = cuenta("Tostador Beto", "vendedor")
+serv_d, id_d, _ = cuenta("Asesora Dora", "asesor")
+comp, id_comp, comp_u = cuenta("Compradora Carla", "comprador")
 
 def lote(op, datos):
     st, _, r = pedir(op, "/api/lotes.php?action=publish", dict({"provincia": "Loja", "acepta_derechos": True}, **datos))
