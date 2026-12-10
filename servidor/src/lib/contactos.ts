@@ -38,7 +38,7 @@ export function seDioDeBaja(m: Doc): boolean {
 }
 
 const fechaCorta = (v: unknown) => str(v).slice(0, 10);
-/** «593 991234567»: con el espacio Excel lo deja como texto (no lo pasa a 5,9E+11 ni quita ceros). */
+/** Código de país, espacio y número: con el espacio Excel lo deja como texto (no lo pasa a 5,9E+11 ni quita ceros). */
 const tel = (d: string) => (d ? `${d.slice(0, 3)} ${d.slice(3)}` : "");
 
 export async function contactosFiltrados(f: FiltrosContactos, miembros?: Doc[]) {
