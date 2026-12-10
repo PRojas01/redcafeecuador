@@ -46,13 +46,13 @@ function conNumero(todos: Doc[], p: Doc): Doc[] {
    (título, precio, existencias y vendedor salen del catálogo) y crea UN
    pedido por vendedor, con sus líneas en «items». Así cada propietario ve
    solo lo suyo en su panel y recibe su propio mensaje de WhatsApp. */
-const MAX_LINEAS = 30;
+const MAX_LINEAS = 100;
 const RED_WA = process.env.REDCAFE_WHATSAPP || "593968641376";
 const RED_IDS = ["redcafe", "redcafe_admin", "admin"];
 
 type Linea = {
   tipo: "lote" | "servicio"; id: string; titulo: string; detalle: string; cantidad: number; unidad: string;
-  precio: number; subtotal: number; vendedor_id: string; vendedor: string;
+  precio: number; subtotal: number; vendedor_id: string; vendedor: string; gratis?: boolean;
 };
 
 /** «3 sacos», «2 fundas 340 g», «1 muestra»: plural en la primera palabra. */
@@ -73,11 +73,16 @@ function lineaLote(l: Doc, cantidad: number, u: Doc): Linea {
   const finca = cortar(str(l.finca || l.productor).trim(), 200) || "Lote";
   if (str(l.disponibilidad).toLowerCase() === "agotado" || existencias <= 0) fail(`El café de ${finca} está agotado: quítalo del carrito.`, 409);
   if (cantidad > existencias) fail(`De ${finca} solo hay ${existencias} ${porUnidad ? "unidades" : "sacos"}.`, 422);
-  const precio = porUnidad ? num(l.precioUnidad) : num(l.precioSaco);
+  // Café verde: por saco; si solo tiene precio por quintal, por quintal (como la tarjeta).
+  const porQuintal = !porUnidad && !(num(l.precioSaco) > 0) && num(l.precioQuintal) > 0;
+  const precio = porUnidad ? num(l.precioUnidad) : porQuintal ? num(l.precioQuintal) : num(l.precioSaco);
   const titulo = cortar((terminado
     ? [str(l.variedad) || "Café", str(l.tueste) ? "tueste " + str(l.tueste) : ""]
     : [str(l.variedad) || "Café", str(l.proceso)]).filter(Boolean).join(" · "), 120);
-  const unidad = terminado ? cortar(str(l.presentacion), 40) || "unidad" : esSiembra(l) ? (str(l.estado) === "semilla" ? "semilla" : "planta") : "saco";
+  // Tostado: «unidad de 340 g» (el peso es la presentación que muestra la tarjeta).
+  const g = num(l.pesoGramos);
+  const peso = g > 0 ? (g >= 1000 ? (g / 1000).toFixed(g % 1000 ? 1 : 0) + " kg" : g + " g") : "";
+  const unidad = terminado ? (peso ? "unidad de " + peso : "unidad") : esSiembra(l) ? (str(l.estado).trim().toLowerCase() === "semilla" ? "semilla" : "planta") : porQuintal ? "quintal" : "saco";
   return {
     tipo: "lote", id: str(l.id), titulo, detalle: finca, cantidad, unidad, precio: precio > 0 ? precio : 0,
     subtotal: precio > 0 ? Math.round(precio * cantidad * 100) / 100 : 0, vendedor_id: vendedorId || "redcafe",
@@ -94,7 +99,7 @@ async function contactoVendedor(id: string): Promise<{ nombre: string; email: st
 export function mensajeCarrito(p: Doc, comprador: string): string {
   const items = (p.items as Linea[]) ?? [];
   const lineas = items.map((it) => `• ${unidadTxt(it.cantidad, it.unidad)} de ${it.titulo}${it.tipo === "lote" ? " (" + it.detalle + ")" : ""}` +
-    (it.subtotal > 0 ? ` — $${plata(it.subtotal)}` : " — precio a convenir"));
+    (it.subtotal > 0 ? ` — $${plata(it.subtotal)}` : it.gratis ? " — gratis" : " — precio a convenir"));
   return [
     `Hola ${str(p.vendedor)}, soy ${comprador}. Te hice el pedido #${p.nro} en Red Café Ecuador:`,
     ...lineas,
@@ -253,18 +258,20 @@ const acciones: Modulo["acciones"] = {
       if (tercero) {
         const vid = str(tercero.proveedor_id ?? tercero.owner_id);
         if (vid === u.id) fail("No puedes solicitar tu propio servicio: quítalo del carrito.", 422);
-        const precio = tercero.gratis ? 0 : num(tercero.precio);
+        const gratis = !!tercero.gratis || tercero.plan === "gratis" || tercero.tipo_plan === "gratis";
+        const precio = gratis ? 0 : num(tercero.precio);
         lineas.push({ tipo: "servicio", id: it.id, titulo: cortar(str(tercero.titulo), 120), detalle: "", cantidad,
           unidad: cortar(str(tercero.unidad), 40) || "servicio", precio, subtotal: precio > 0 ? Math.round(precio * cantidad * 100) / 100 : 0,
-          vendedor_id: vid, vendedor: cortar(str(tercero.proveedor), 200) });
+          vendedor_id: vid || "redcafe", vendedor: cortar(str(tercero.proveedor), 200), ...(gratis ? { gratis: true } : {}) });
         continue;
       }
       const oficial = oficiales.find((s) => str(s.id) === it.id) ?? (it.id === str(INTERMEDIACION.id) ? INTERMEDIACION : undefined);
       if (!oficial || oficial.oculto || !visible(oficial)) fail("Un servicio del carrito ya no está disponible: quítalo y vuelve a intentarlo.", 404);
-      const precio = num(oficial.precio);
+      const gratis = !!oficial.gratis || (num(oficial.precio) <= 0 && /gratis/i.test(str(oficial.unidad)));
+      const precio = gratis ? 0 : num(oficial.precio);
       lineas.push({ tipo: "servicio", id: it.id, titulo: cortar(str(oficial.nombre ?? oficial.titulo), 120), detalle: "Red Café Ecuador", cantidad,
         unidad: cortar(str(oficial.unidad), 40) || "servicio", precio, subtotal: precio > 0 ? Math.round(precio * cantidad * 100) / 100 : 0,
-        vendedor_id: "redcafe", vendedor: "Red Café Ecuador" });
+        vendedor_id: "redcafe", vendedor: "Red Café Ecuador", ...(gratis ? { gratis: true } : {}) });
     }
 
     // Un pedido por vendedor, con todas sus líneas.
@@ -290,7 +297,7 @@ const acciones: Modulo["acciones"] = {
         ...(conServ ? { proveedor_id: vid, proveedor: vendedor } : {}),
         sacos: items.filter((i) => i.tipo === "lote").reduce((t, i) => t + i.cantidad, 0),
         cantidad: items.reduce((t, i) => t + i.cantidad, 0),
-        total, precio_a_convenir: items.some((i) => i.subtotal <= 0), nota,
+        total, precio_a_convenir: items.some((i) => i.subtotal <= 0 && !i.gratis), nota,
         estado: "Solicitado", fecha: today(), origenRol, solicitante: u.nombre, solicitante_id: u.id, created_at: nowIso(), ...aviso(ctx.in),
       });
     }

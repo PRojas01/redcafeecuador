@@ -16,7 +16,7 @@
   window.__redcafeCarrito = true;
 
   var CLAVE = "redcafe-carrito-v1";
-  var MAX_LINEAS = 30;
+  var MAX_LINEAS = 100;
   var ruta = location.pathname;
   var enMarketplace = /^\/marketplace\//.test(ruta);
   var enServicios = /^\/servicios\/?$/.test(ruta);
@@ -89,27 +89,31 @@
     var terminado = s(l.categoria) === "terminado";
     var siembra = !!l.siembra || /^(semilla|plantula)$/.test(s(l.estado).toLowerCase());
     var porUnidad = terminado || siembra;
-    var precio = porUnidad ? num(l.precioUnidad) : num(l.precioSaco);
+    // Café verde: por saco; si solo hay precio por quintal, por quintal (como la tarjeta).
+    var porQuintal = !porUnidad && !(num(l.precioSaco) > 0) && num(l.precioQuintal) > 0;
+    var precio = porUnidad ? num(l.precioUnidad) : porQuintal ? num(l.precioQuintal) : num(l.precioSaco);
     var titulo = (terminado ? [l.variedad || "Café", l.tueste ? "tueste " + l.tueste : ""] : [l.variedad || "Café", l.proceso || ""])
       .filter(Boolean).join(" · ");
+    var g = num(l.pesoGramos);
+    var peso = g > 0 ? (g >= 1000 ? (g / 1000).toFixed(g % 1000 ? 1 : 0) + " kg" : g + " g") : "";
     var max = porUnidad ? num(l.unidades) : num(l.stockSacos) + num(l.stockQuintales);
     return {
       tipo: "lote", id: s(l.id), titulo: titulo, detalle: s(l.finca || l.productor || "Lote"),
       precio: precio > 0 ? precio : 0,
-      unidad: terminado ? (s(l.presentacion) || "unidad") : siembra ? (s(l.estado) === "semilla" ? "semilla" : "planta") : "saco",
+      unidad: terminado ? (peso ? "unidad de " + peso : "unidad") : siembra ? (s(l.estado).toLowerCase() === "semilla" ? "semilla" : "planta") : porQuintal ? "quintal" : "saco",
       vendedor_id: s(l.productor_id || l.published_by || "redcafe"),
       vendedor: s((l.contacto && l.contacto.nombre) || l.productor || l.finca),
       max: max > 0 ? max : 0, cantidad: 1
     };
   }
   function lineaDeServicio(sv) {
-    var gratis = sv.gratis === true || sv.plan === "gratis";
+    var gratis = sv.gratis === true || sv.plan === "gratis" || sv.tipo_plan === "gratis";
     var precio = gratis ? 0 : num(sv.precio);
     return {
       tipo: "servicio", id: s(sv.id), titulo: s(sv.titulo || sv.nombre || "Servicio"),
       detalle: "", precio: precio, unidad: s(sv.unidad) || "servicio",
       vendedor_id: s(sv.proveedor_id || sv.owner_id || "redcafe"), vendedor: s(sv.proveedor || "Red Café Ecuador"),
-      max: 1000, cantidad: 1
+      gratis: gratis, max: 1000, cantidad: 1
     };
   }
 
@@ -260,7 +264,7 @@
           ? cat.lotes.filter(function (l) { return s(l.id) === x.id; }).map(lineaDeLote)[0]
           : cat.servicios.filter(function (v) { return s(v.id) === x.id; }).map(lineaDeServicio)[0];
         if (!fuente) { if (!x.noDisponible) { x.noDisponible = true; cambio = true; } return; }
-        ["titulo", "detalle", "precio", "unidad", "vendedor_id", "vendedor", "max"].forEach(function (k) {
+        ["titulo", "detalle", "precio", "unidad", "vendedor_id", "vendedor", "max", "gratis"].forEach(function (k) {
           if (s(x[k]) !== s(fuente[k])) { x[k] = fuente[k]; cambio = true; }
         });
         if (x.noDisponible) { delete x.noDisponible; cambio = true; }
@@ -310,10 +314,10 @@
         var fila = el("div", "rc-carrito-linea");
         var info = el("div");
         info.appendChild(el("h3", "", x.titulo));
-        info.appendChild(el("p", "", [x.detalle, x.precio > 0 ? plata(x.precio) + " / " + x.unidad : "Precio a convenir"].filter(Boolean).join(" · ")));
+        info.appendChild(el("p", "", [x.detalle, x.precio > 0 ? plata(x.precio) + " / " + x.unidad : x.gratis ? "Gratis" : "Precio a convenir"].filter(Boolean).join(" · ")));
         if (x.noDisponible) info.appendChild(el("p", "rc-carrito-error", "Ya no está disponible: quítalo para enviar."));
         fila.appendChild(info);
-        fila.appendChild(el("span", "rc-carrito-sub", x.precio > 0 ? plata(subtotal(x)) : "A convenir"));
+        fila.appendChild(el("span", "rc-carrito-sub", x.precio > 0 ? plata(subtotal(x)) : x.gratis ? "Gratis" : "A convenir"));
         var cant = el("div", "rc-carrito-cant");
         var menos = el("button", "", "−"); menos.type = "button"; menos.setAttribute("aria-label", "Uno menos de " + x.titulo);
         var campo = el("input"); campo.type = "number"; campo.min = "1"; if (x.max) campo.max = String(x.max);
@@ -335,7 +339,7 @@
         cant.appendChild(menos); cant.appendChild(campo); cant.appendChild(mas); cant.appendChild(el("span", "", cuanto(x.cantidad, x.unidad).replace(/^\S+ /, ""))); cant.appendChild(quitar);
         fila.appendChild(cant);
         caja.appendChild(fila);
-        sub += subtotal(x); if (!(x.precio > 0)) aConvenir = true;
+        sub += subtotal(x); if (!(x.precio > 0) && !x.gratis) aConvenir = true;
       });
       caja.appendChild(el("p", "rc-carrito-subgrupo", "Subtotal: " + plata(sub)));
       total += sub;
@@ -411,7 +415,7 @@
       var ul = el("ul");
       ul.style.cssText = "margin:0;padding:0 0 0 18px";
       (p.items || []).forEach(function (it) {
-        ul.appendChild(el("li", "", cuanto(it.cantidad, it.unidad) + " · " + it.titulo + (it.subtotal > 0 ? " — " + plata(it.subtotal) : " — a convenir")));
+        ul.appendChild(el("li", "", cuanto(it.cantidad, it.unidad) + " · " + it.titulo + (it.subtotal > 0 ? " — " + plata(it.subtotal) : it.gratis ? " — gratis" : " — a convenir")));
       });
       caja.appendChild(ul);
       caja.appendChild(el("p", "rc-carrito-subgrupo", "Total: " + (num(p.total) > 0 ? plata(p.total) : "a convenir") + (num(p.total) > 0 && p.precio_a_convenir ? " + a convenir" : "")));
@@ -516,6 +520,17 @@
       if (ultimo && ultimo.parentNode === art) { b.style.marginLeft = "8px"; art.insertBefore(b, ultimo.nextSibling); }
       else art.appendChild(b);
     })(arts[j].closest("article"));
+    // «Solicitar servicio» fuera de tarjetas (intermediación en /servicios/).
+    var sueltos = document.querySelectorAll("[data-solicitar-servicio]:not([data-rc-carrito])");
+    for (var k = 0; k < sueltos.length; k++) (function (a) {
+      a.setAttribute("data-rc-carrito", "1");
+      var art = a.closest("article");
+      if (art && art.querySelector(".redcafe-service-plan-badge")) return; // ya lo atiende el bucle anterior
+      var id = a.getAttribute("data-solicitar-servicio");
+      var b = crearBotonAnadir(function () { return servicioDe(id, ""); });
+      b.setAttribute("data-rc-tipo", "servicio"); b.setAttribute("data-rc-id", id);
+      a.parentNode.insertBefore(b, a.nextSibling);
+    })(sueltos[k]);
     marcarBotones();
   }
 
@@ -545,7 +560,7 @@
         caja.appendChild(el("p", "", vendo ? "Pedido de " + s(p.solicitante) + ":" : "Vende " + s(p.vendedor) + ":"));
         var ul = el("ul");
         p.items.forEach(function (it) {
-          ul.appendChild(el("li", "", cuanto(it.cantidad, it.unidad) + " · " + it.titulo + (it.tipo === "lote" ? " (" + it.detalle + ")" : "") + (it.subtotal > 0 ? " — " + plata(it.subtotal) : " — a convenir")));
+          ul.appendChild(el("li", "", cuanto(it.cantidad, it.unidad) + " · " + it.titulo + (it.tipo === "lote" ? " (" + it.detalle + ")" : "") + (it.subtotal > 0 ? " — " + plata(it.subtotal) : it.gratis ? " — gratis" : " — a convenir")));
         });
         caja.appendChild(ul);
         caja.appendChild(el("p", "", "Total: " + (num(p.total) > 0 ? plata(p.total) : "a convenir") + (num(p.total) > 0 && p.precio_a_convenir ? " + a convenir" : "")));
