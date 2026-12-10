@@ -8,7 +8,8 @@
 // si Legacy lo edita, se respetan sus cambios; si lo borra, no vuelve a aparecer.
 //
 // Regla de Pedro: en la web solo el precio normal (PVP). Los descuentos por
-// volumen se mencionan sin cifras; Legacy los informa por WhatsApp.
+// volumen se mencionan sin cifras; Legacy los informa por WhatsApp. Pedido mínimo: un paquete
+// (o 1 kg a granel).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,7 +57,8 @@ export function productosLegacy(): Doc[] {
     for (const [g, precio] of Object.entries(l.precios)) {
       out.push({
         id: `legacy-${l.id}-${g}g`, variedad: l.nombre, pesoGramos: Number(g), precioUnidad: precio,
-        descripcion: `${l.texto} Presentación de ${peso(Number(g))}, tostado por ${MARCA}. ${DESCUENTOS}`,
+        descripcion: `${l.texto} Presentación de ${peso(Number(g))}, tostado por ${MARCA}. Se vende desde un paquete. ${DESCUENTOS}`,
+        ventaMinima: "1 paquete",
         imagenes: [urlFoto(l.foto), urlFoto(FOTO_BOLSAS)],
       });
     }
