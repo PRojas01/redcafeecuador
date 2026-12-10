@@ -30,7 +30,7 @@ beforeEach(() => {
   m.lotes.mockResolvedValue(LOTES);
   m.listar.mockImplementation(async (col: string) => col === "servicios-terceros" ? [{ id: "s1", titulo: "Catación", proveedor: "Beto", proveedor_id: "beto", precio: 40, unidad: "muestra" }] : []);
   m.mutar.mockImplementation(async (col: string, fn: any) => { if (col === "pedidos") guardados = fn(guardados); return []; });
-  m.findUnique.mockImplementation(async ({ where }: any) => ({ ana: { nombre: "Ana P.", email: "ana@x.test", whatsapp: "0991234567", telefono: "" }, beto: { nombre: "Beto T.", email: "", whatsapp: "", telefono: "+593 98 765 4321" } } as any)[where.id] ?? null);
+  m.findUnique.mockImplementation(async ({ where }: any) => ({ ana: { nombre: "Ana P.", email: "ana@ejemplo.test", whatsapp: "0991234567", telefono: "" }, beto: { nombre: "Beto T.", email: "", whatsapp: "", telefono: "+593 98 765 4321" } } as any)[where.id] ?? null);
 });
 
 describe("carrito", () => {
