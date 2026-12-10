@@ -9,6 +9,7 @@ import { fail } from "./http.js";
 import { publicarAvisoComunidad, retirarAvisosComunidad } from "./avisos.js";
 import { aDoc, miembroRoles } from "./usuarios.js";
 import { nowIso, str, whatsappDigitos, whatsappDisplay } from "./util.js";
+import { publicarCatalogoLegacy } from "./legacy-catalogo.js";
 
 /** El mismo WhatsApp de los cursos (plataforma_cafe/lib/legacyOferta.ts). test/legacy-aliado.test.ts comprueba que coincidan. */
 export const WHATSAPP_LEGACY = "593963291887";
@@ -95,5 +96,6 @@ export async function asignarLegacy(ident: string) {
       if (creados.includes(s.id)) await publicarAvisoComunidad("servicio", { ...s, categoria: "asesoria", provincia: str(u.provincia), proveedor: NOMBRE_LEGACY, created_at: ahora });
     }
   }
-  return { miembro: u.nombre, cursos: asignados, cursos_de_otros: deOtros, servicios: creados, contactos_ocultos: contactosOcultos };
+  const cafes = await publicarCatalogoLegacy();
+  return { miembro: u.nombre, cafes, cursos: asignados, cursos_de_otros: deOtros, servicios: creados, contactos_ocultos: contactosOcultos };
 }

@@ -1,0 +1,121 @@
+// Catálogo de cafés de Legacy Coffee (catálogo 2026 y lista de PVP que dio Pedro, 10-dic-2026).
+//
+// Se publica en el Marketplace como café tostado de la cuenta de Legacy, la que
+// la administración eligió en /admin/ (cursos → asignar_legacy). Mientras no haya
+// cuenta asignada no se publica nada.
+//
+// Cada producto se crea una sola vez (queda anotado en aliados.legacy.lotes_creados):
+// si Legacy lo edita, se respetan sus cambios; si lo borra, no vuelve a aparecer.
+//
+// Regla de Pedro: en la web solo el precio normal (PVP). Los descuentos por
+// volumen se mencionan sin cifras; Legacy los informa por WhatsApp.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { db } from "./db.js";
+import { config } from "./config.js";
+import { listar, mutar, type Doc } from "./docs.js";
+import { guardarSubida } from "./archivos.js";
+import { publicarAvisoComunidad } from "./avisos.js";
+import { str } from "./util.js";
+
+const MARCA = "Legacy Coffee";
+const DESCUENTOS = "¿Compras por volumen? Escríbele a Legacy por WhatsApp y te informa los descuentos.";
+
+type Linea = { id: string; nombre: string; foto: string; texto: string; precios: Record<number, number>; granelKilo: number };
+
+/** Textos del catálogo de Legacy; precios = PVP por presentación (gramos → USD). */
+export const LINEAS_LEGACY: Linea[] = [
+  {
+    id: "specialty", nombre: "Specialty", foto: "legacy-specialty.jpg",
+    texto: "Cafés exóticos de origen ecuatoriano, con balance neutro de acidez y amargor, un secado y tueste que resaltan el dulzor en taza para una experiencia suave y con gran aroma.",
+    precios: { 250: 17, 400: 22, 1000: 44, 2000: 88 }, granelKilo: 37,
+  },
+  {
+    id: "balanceado", nombre: "Balanceado", foto: "legacy-balanceado.jpg",
+    texto: "Un blend de granos seleccionados y tostados para dar un sabor y aroma con excelente balance entre amargor, acidez y dulzor en taza. Muy adaptable a todos los gustos y tipos de extracción.",
+    precios: { 250: 17, 400: 22, 1000: 44, 2000: 88 }, granelKilo: 37,
+  },
+  {
+    id: "clasico", nombre: "Clásico", foto: "legacy-clasico.jpg",
+    texto: "Un café con aroma y sabor fuertes y marcados; el amargor y el dulzor lo caracterizan, con cuerpo alto y una presencia fuerte en taza.",
+    precios: { 250: 11.5, 400: 15, 1000: 28, 2000: 56 }, granelKilo: 22.5,
+  },
+];
+const FOTO_BOLSAS = "legacy-bolsas.jpg";
+/** Existencias iniciales: el Marketplace marca «agotado» un café tostado sin unidades. Legacy las ajusta. */
+const UNIDADES_INICIALES = 50;
+
+const peso = (g: number) => (g >= 1000 ? `${g / 1000} kg` : `${g} g`);
+const urlFoto = (f: string) => `/uploads/user-content/${f}`;
+
+/** Los productos del catálogo, sin dueño todavía (id estable por producto). */
+export function productosLegacy(): Doc[] {
+  const out: Doc[] = [];
+  for (const l of LINEAS_LEGACY) {
+    for (const [g, precio] of Object.entries(l.precios)) {
+      out.push({
+        id: `legacy-${l.id}-${g}g`, variedad: l.nombre, pesoGramos: Number(g), precioUnidad: precio,
+        descripcion: `${l.texto} Presentación de ${peso(Number(g))}, tostado por ${MARCA}. ${DESCUENTOS}`,
+        imagenes: [urlFoto(l.foto), urlFoto(FOTO_BOLSAS)],
+      });
+    }
+    out.push({
+      id: `legacy-${l.id}-granel`, variedad: `${l.nombre} a granel`, pesoGramos: 1000, precioUnidad: l.granelKilo,
+      descripcion: `${l.texto} Café a granel, precio por kilo, para cafeterías y negocios. ${DESCUENTOS}`,
+      imagenes: [urlFoto(l.foto)], ventaMinima: "1 kg",
+    });
+  }
+  return out;
+}
+
+/** Copia las fotos del catálogo a /uploads (y a la base, para que sobrevivan a cada despliegue). */
+async function copiarFotos() {
+  const dir = fileURLToPath(new URL("../datos/legacy-catalogo/", import.meta.url));
+  for (const f of [...LINEAS_LEGACY.map((l) => l.foto), FOTO_BOLSAS]) {
+    const destino = path.join(config.uploads, "user-content", f);
+    if (fs.existsSync(destino)) continue;
+    await guardarSubida(destino, fs.readFileSync(path.join(dir, f)));
+  }
+}
+
+/** Publica en la cuenta de Legacy los productos que aún no se crearon. Devuelve los ids creados. */
+export async function publicarCatalogoLegacy(): Promise<string[]> {
+  const aliado = (await listar("aliados")).find((a) => a.id === "legacy");
+  const uid = str(aliado?.usuario_id);
+  if (!uid) return [];
+  const yaCreados: string[] = Array.isArray(aliado!.lotes_creados) ? aliado!.lotes_creados : [];
+  const pendientes = productosLegacy().filter((p) => !yaCreados.includes(str(p.id)));
+  if (!pendientes.length) return [];
+  const fila = await db.usuario.findUnique({ where: { id: uid } });
+  if (!fila || !fila.activo || fila.estado !== "activo") return [];
+
+  await copiarFotos();
+  // Orden del catálogo en el Marketplace (más reciente primero): Specialty 250 g … Clásico a granel.
+  const t0 = Date.now(), orden = productosLegacy().map((p) => p.id);
+  const ahora = new Date(t0).toISOString(), creados: string[] = [];
+  await mutar("lotes", (items) => {
+    for (const p of pendientes) {
+      if (items.some((x) => x.id === p.id)) { creados.push(str(p.id)); continue; }
+      items.push({
+        ...p, categoria: "terminado", estado: "tostado", finca: MARCA, marca: MARCA,
+        productor: "Legacy", productor_id: uid, published_by: uid,
+        provincia: "Pichincha", canton: "Quito", proceso: "", altura: null, score: null,
+        precioSaco: 0, precioQuintal: 0, pesoSacoLb: null, stockSacos: 0, stockQuintales: 0,
+        unidades: UNIDADES_INICIALES, certificacion: "", emoji: "☕", ventaMinima: p.ventaMinima ?? "",
+        visibilidad: "publico", verificado: false, ejemplo: false, oculto: false,
+        lat: -0.2004, lng: -78.4329, // Cumbayá (La Tejedora), dirección pública del catálogo
+        catalogo_legacy: true, created_at: new Date(t0 - 1000 * orden.indexOf(p.id)).toISOString(), creado_por: "admin",
+      });
+      creados.push(str(p.id));
+    }
+    return items;
+  });
+  await mutar("aliados", (l) => l.map((a) => (a.id === "legacy" ? { ...a, lotes_creados: [...new Set([...yaCreados, ...creados])] } : a)));
+  // Un solo aviso en las novedades de la Red, no uno por presentación.
+  if (!yaCreados.length) {
+    const p = productosLegacy().find((x) => x.id === "legacy-specialty-400g")!;
+    await publicarAvisoComunidad("lote", { ...p, categoria: "terminado", estado: "tostado", finca: MARCA, productor: "Legacy", provincia: "Pichincha", created_at: ahora });
+  }
+  return creados;
+}
