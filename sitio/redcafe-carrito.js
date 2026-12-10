@@ -519,6 +519,15 @@
       var ultimo = sol || art.querySelector("a.btn-primary");
       if (ultimo && ultimo.parentNode === art) { b.style.marginLeft = "8px"; art.insertBefore(b, ultimo.nextSibling); }
       else art.appendChild(b);
+      // Servicios que enlazan a su ficha (cursos de pago de Legacy → Academia).
+      cargarCatalogo().then(function (cat) {
+        var v = cat.servicios.filter(function (x) { return id ? s(x.id) === id : s(x.titulo || x.nombre).trim() === titulo; })[0];
+        var enlace = v ? s(v.enlace) : "";
+        if (!/^\/academia\/[a-z0-9-]+\/$/.test(enlace) || art.querySelector(".rc-ver-ficha")) return;
+        var a = el("a", "btn-ghost !px-4 !py-2 text-sm rc-ver-ficha", "Ver curso");
+        a.href = enlace; a.style.marginTop = "10px"; a.style.marginLeft = "8px";
+        art.insertBefore(a, b.nextSibling);
+      }, function () {});
     })(arts[j].closest("article"));
     // «Solicitar servicio» fuera de tarjetas (intermediación en /servicios/).
     var sueltos = document.querySelectorAll("[data-solicitar-servicio]:not([data-rc-carrito])");
