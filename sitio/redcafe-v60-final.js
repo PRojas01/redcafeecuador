@@ -13,7 +13,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
 (function () {
   "use strict";
 
-  var VERSION = "20261130d";
+  var VERSION = "20261210a";
   var WAPP = "593968641376";
   var path = normalizePath(location.pathname);
   var homeAuthChecking = false;
@@ -547,7 +547,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    propia al final de <body>, después de hidratar. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var URL_SELLO = "/img/sello-redcafe.svg?v=20261130d";
+  var URL_SELLO = "/img/sello-redcafe.svg?v=20261210a";
   var capa = null, temporizador = 0, ultimaFirma = "";
   var BANDA = 120;
 
@@ -915,7 +915,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
   })();
 })();
 
-/* ===== v20261130d · Registro más atractivo =====
+/* ===== v20261210a · Registro más atractivo =====
    Cifras de la Red siempre en vivo (/api/metricas.php?action=cifras), nunca escritas a mano:
    · Portada: línea corta bajo los botones (miembros y provincias) y título sobre las tarjetas.
    · Comunidad: la franja completa «La Red hoy», bajo el subtítulo.
@@ -1214,8 +1214,8 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    <style> propio que pisa la del CSS. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var SELLO = 'url("/img/sello-redcafe.svg?v=20261130d")';
-  var FONDO = 'url("/img/textura-saco.webp?v=20261130d"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
+  var SELLO = 'url("/img/sello-redcafe.svg?v=20261210a")';
+  var FONDO = 'url("/img/textura-saco.webp?v=20261210a"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
   var NOTS = ""; for (var i = 1; i <= 22; i++) NOTS += ":not(#hs" + i + ")";
   var estilo = null, temporizador = 0;
 
@@ -1523,4 +1523,17 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
     if (!(window.__redcafeReactListo && window.__redcafeReactListo())) { if (++n < 60) setTimeout(iniciar, 200); return; }
     try { poner(); } catch (e) { /* el pie sigue como estaba */ }
   })();
+})();
+
+/* ===== v20261210a · Carrito del Marketplace =====
+   Tienda con carrito (varios cafés y servicios, un pedido por vendedor).
+   El código vive en redcafe-carrito.js; aquí solo se carga, en todas las
+   páginas, para que el botón del carrito siga a la persona por el sitio. */
+(function () {
+  "use strict";
+  if (document.querySelector('script[src^="/redcafe-carrito.js"]')) return;
+  var s = document.createElement("script");
+  s.src = "/redcafe-carrito.js?v=20261210a";
+  s.defer = true;
+  document.head.appendChild(s);
 })();

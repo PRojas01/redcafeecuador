@@ -7,7 +7,7 @@ import { filtroVisible, requiereUsuario, tieneRol, usuarioActual } from "../lib/
 import { AVISO_PAGOS_VERSION, nombreMiembro, notificar, notificarAdmins, registrarActividad } from "../lib/avisos.js";
 import { enviarCorreo } from "../lib/correo.js";
 import { db } from "../lib/db.js";
-import { bool, cortar, int, num, nowIso, str, textoEntrada, today } from "../lib/util.js";
+import { bool, cortar, int, num, nowIso, str, textoEntrada, today, whatsappDigitos } from "../lib/util.js";
 import { esSiembra, lotesTodos } from "./lotes.js";
 import { INTERMEDIACION } from "./marketplace-servicios.js";
 
@@ -41,12 +41,75 @@ function conNumero(todos: Doc[], p: Doc): Doc[] {
   return [...todos, p];
 }
 
+/* ── Carrito ───────────────────────────────────────────────────────
+   Varios lotes y servicios en un solo envío. El servidor recalcula todo
+   (título, precio, existencias y vendedor salen del catálogo) y crea UN
+   pedido por vendedor, con sus líneas en «items». Así cada propietario ve
+   solo lo suyo en su panel y recibe su propio mensaje de WhatsApp. */
+const MAX_LINEAS = 30;
+const RED_WA = process.env.REDCAFE_WHATSAPP || "593968641376";
+const RED_IDS = ["redcafe", "redcafe_admin", "admin"];
+
+type Linea = {
+  tipo: "lote" | "servicio"; id: string; titulo: string; detalle: string; cantidad: number; unidad: string;
+  precio: number; subtotal: number; vendedor_id: string; vendedor: string;
+};
+
+/** «3 sacos», «2 fundas 340 g», «1 muestra»: plural en la primera palabra. */
+function unidadTxt(n: number, u: string): string {
+  if (n === 1) return `${n} ${u}`;
+  const [w, ...resto] = u.split(" ");
+  const pl = w.endsWith("s") ? w : /[aeiou]$/i.test(w) ? w + "s" : w + "es";
+  return [n, pl, ...resto].join(" ");
+}
+
+function lineaLote(l: Doc, cantidad: number, u: Doc): Linea {
+  if (l.ejemplo || l.demo) fail(`«${str(l.finca) || "Lote"}» es un lote de demostración: quítalo del carrito.`, 422);
+  const vendedorId = str(l.productor_id) || str(l.published_by);
+  if (vendedorId && vendedorId === u.id) fail("No puedes pedir tu propio lote: quítalo del carrito.", 422);
+  const terminado = str(l.categoria ?? "verde") === "terminado";
+  const porUnidad = terminado || esSiembra(l);
+  const existencias = porUnidad ? num(l.unidades) : num(l.stockSacos) + num(l.stockQuintales);
+  const finca = cortar(str(l.finca || l.productor).trim(), 200) || "Lote";
+  if (str(l.disponibilidad).toLowerCase() === "agotado" || existencias <= 0) fail(`El café de ${finca} está agotado: quítalo del carrito.`, 409);
+  if (cantidad > existencias) fail(`De ${finca} solo hay ${existencias} ${porUnidad ? "unidades" : "sacos"}.`, 422);
+  const precio = porUnidad ? num(l.precioUnidad) : num(l.precioSaco);
+  const titulo = cortar((terminado
+    ? [str(l.variedad) || "Café", str(l.tueste) ? "tueste " + str(l.tueste) : ""]
+    : [str(l.variedad) || "Café", str(l.proceso)]).filter(Boolean).join(" · "), 120);
+  const unidad = terminado ? cortar(str(l.presentacion), 40) || "unidad" : esSiembra(l) ? (str(l.estado) === "semilla" ? "semilla" : "planta") : "saco";
+  return {
+    tipo: "lote", id: str(l.id), titulo, detalle: finca, cantidad, unidad, precio: precio > 0 ? precio : 0,
+    subtotal: precio > 0 ? Math.round(precio * cantidad * 100) / 100 : 0, vendedor_id: vendedorId || "redcafe",
+    vendedor: cortar(str(l.productor).trim(), 200) || finca,
+  };
+}
+
+async function contactoVendedor(id: string): Promise<{ nombre: string; email: string; wa: string }> {
+  if (RED_IDS.includes(id)) return { nombre: "Red Café Ecuador", email: "", wa: whatsappDigitos(RED_WA) };
+  const d = await db.usuario.findUnique({ where: { id }, select: { nombre: true, email: true, whatsapp: true, telefono: true } });
+  return { nombre: d?.nombre ?? "", email: d?.email ?? "", wa: d ? whatsappDigitos(d.whatsapp || d.telefono) : "" };
+}
+
+export function mensajeCarrito(p: Doc, comprador: string): string {
+  const items = (p.items as Linea[]) ?? [];
+  const lineas = items.map((it) => `• ${unidadTxt(it.cantidad, it.unidad)} de ${it.titulo}${it.tipo === "lote" ? " (" + it.detalle + ")" : ""}` +
+    (it.subtotal > 0 ? ` — $${plata(it.subtotal)}` : " — precio a convenir"));
+  return [
+    `Hola ${str(p.vendedor)}, soy ${comprador}. Te hice el pedido #${p.nro} en Red Café Ecuador:`,
+    ...lineas,
+    num(p.total) > 0 ? `Total: $${plata(num(p.total))}${p.precio_a_convenir ? " + lo que quede a convenir" : ""}` : "Total: a convenir",
+    p.nota ? `Nota: ${str(p.nota)}` : "",
+    "Lo tienes también en tu panel: https://redcafeecuador.com/panel/",
+  ].filter(Boolean).join("\n");
+}
+
 const acciones: Modulo["acciones"] = {
   async list(ctx) {
     const u = await usuarioOAdmin(ctx);
     const todos = await listar("pedidos");
     if (tieneRol(ctx, u, "admin")) return { pedidos: [...todos].reverse() };
-    const mios = todos.filter((p) => [p.solicitante_id, p.productor_id, p.proveedor_id].includes(u.id));
+    const mios = todos.filter((p) => [p.solicitante_id, p.productor_id, p.proveedor_id, p.vendedor_id].includes(u.id));
     return { pedidos: mios.reverse() };
   },
 
@@ -146,6 +209,119 @@ const acciones: Modulo["acciones"] = {
     }
     await registrarActividad(ctx, "servicio-solicitado", { objeto_tipo: "pedido", objeto_id: String(p.nro), ref: "#" + p.nro, detalle: titulo, monto: total, contraparte: proveedor });
     return { pedido: p };
+  },
+
+  /** Carrito: varios lotes y servicios; un pedido por vendedor. */
+  async create_carrito(ctx) {
+    const u = await requiereUsuario(ctx);
+    if (!(await cupo(ctx, "pedido_carrito", 15, 3600))) fail("Demasiados pedidos seguidos. Vuelve a intentarlo en una hora.", 429);
+    const entrada = Array.isArray(ctx.in.items) ? (ctx.in.items as unknown[]) : [];
+    if (entrada.length === 0) fail("Tu carrito está vacío.", 422);
+    if (entrada.length > MAX_LINEAS) fail(`Máximo ${MAX_LINEAS} productos por pedido.`, 422);
+    const nota = textoEntrada(ctx.in.nota, 500, true).trim();
+
+    // Una línea por producto: si llega repetido se suman las cantidades.
+    const pedidasMap = new Map<string, { tipo: "lote" | "servicio"; id: string; cantidad: number }>();
+    for (const bruto of entrada) {
+      const x = (bruto && typeof bruto === "object" ? bruto : {}) as Doc;
+      const tipo = str(x.tipo) === "servicio" ? "servicio" : str(x.tipo) === "lote" ? "lote" : "";
+      const id = textoEntrada(x.id, 120);
+      const cantidad = num(x.cantidad);
+      if (!tipo || !id) fail("Hay un producto inválido en el carrito.", 422);
+      if (!(cantidad > 0) || cantidad > 10000) fail("Cantidad inválida en el carrito.", 422);
+      const k = tipo + ":" + id;
+      const prev = pedidasMap.get(k);
+      pedidasMap.set(k, { tipo: tipo as "lote" | "servicio", id, cantidad: (prev?.cantidad ?? 0) + cantidad });
+    }
+
+    const visible = await filtroVisible(ctx);
+    const pideLotes = [...pedidasMap.values()].some((x) => x.tipo === "lote");
+    const pideServicios = [...pedidasMap.values()].some((x) => x.tipo === "servicio");
+    const lotes = pideLotes ? await lotesTodos() : [];
+    const terceros = pideServicios ? await listar("servicios-terceros") : [];
+    const oficiales = pideServicios ? await listar("servicios") : [];
+    const lineas: Linea[] = [];
+    for (const it of pedidasMap.values()) {
+      if (it.tipo === "lote") {
+        const l = lotes.find((x) => str(x.id) === it.id);
+        if (!l || l.oculto || !visible(l)) fail("Un café del carrito ya no está disponible: quítalo y vuelve a intentarlo.", 404);
+        lineas.push(lineaLote(l, it.cantidad, u));
+        continue;
+      }
+      const cantidad = Math.max(1, Math.min(1000, Math.round(it.cantidad)));
+      const tercero = terceros.find((s) => str(s.id) === it.id && !s.oculto && visible(s));
+      if (tercero) {
+        const vid = str(tercero.proveedor_id ?? tercero.owner_id);
+        if (vid === u.id) fail("No puedes solicitar tu propio servicio: quítalo del carrito.", 422);
+        const precio = tercero.gratis ? 0 : num(tercero.precio);
+        lineas.push({ tipo: "servicio", id: it.id, titulo: cortar(str(tercero.titulo), 120), detalle: "", cantidad,
+          unidad: cortar(str(tercero.unidad), 40) || "servicio", precio, subtotal: precio > 0 ? Math.round(precio * cantidad * 100) / 100 : 0,
+          vendedor_id: vid, vendedor: cortar(str(tercero.proveedor), 200) });
+        continue;
+      }
+      const oficial = oficiales.find((s) => str(s.id) === it.id) ?? (it.id === str(INTERMEDIACION.id) ? INTERMEDIACION : undefined);
+      if (!oficial || oficial.oculto || !visible(oficial)) fail("Un servicio del carrito ya no está disponible: quítalo y vuelve a intentarlo.", 404);
+      const precio = num(oficial.precio);
+      lineas.push({ tipo: "servicio", id: it.id, titulo: cortar(str(oficial.nombre ?? oficial.titulo), 120), detalle: "Red Café Ecuador", cantidad,
+        unidad: cortar(str(oficial.unidad), 40) || "servicio", precio, subtotal: precio > 0 ? Math.round(precio * cantidad * 100) / 100 : 0,
+        vendedor_id: "redcafe", vendedor: "Red Café Ecuador" });
+    }
+
+    // Un pedido por vendedor, con todas sus líneas.
+    const grupos = new Map<string, Linea[]>();
+    for (const l of lineas) grupos.set(l.vendedor_id, [...(grupos.get(l.vendedor_id) ?? []), l]);
+    const carritoId = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    let origenRol = "comprador";
+    for (const r of ["vendedor", "bar", "barista"]) if (tieneRol(ctx, u, r)) { origenRol = r; break; }
+    const nuevos: Doc[] = [];
+    const contactos = new Map<string, Awaited<ReturnType<typeof contactoVendedor>>>();
+    for (const [vid, items] of grupos) {
+      const contacto = await contactoVendedor(vid);
+      contactos.set(vid, contacto);
+      const total = Math.round(items.reduce((t, i) => t + i.subtotal, 0) * 100) / 100;
+      const conLotes = items.some((i) => i.tipo === "lote");
+      const conServ = items.some((i) => i.tipo === "servicio");
+      const vendedor = contacto.nombre || items[0].vendedor;
+      const resumen = items.length === 1 ? items[0].titulo + (items[0].tipo === "lote" ? " · " + items[0].detalle : "") : `${items.length} productos: ` + items.map((i) => i.titulo).join(", ");
+      nuevos.push({
+        nro: 0, tipo: "carrito", carrito_id: carritoId, items, vendedor, vendedor_id: vid,
+        finca: cortar(resumen, 200),
+        ...(conLotes ? { productor_id: vid, productor: vendedor, loteId: items.find((i) => i.tipo === "lote")!.id } : {}),
+        ...(conServ ? { proveedor_id: vid, proveedor: vendedor } : {}),
+        sacos: items.filter((i) => i.tipo === "lote").reduce((t, i) => t + i.cantidad, 0),
+        cantidad: items.reduce((t, i) => t + i.cantidad, 0),
+        total, precio_a_convenir: items.some((i) => i.subtotal <= 0), nota,
+        estado: "Solicitado", fecha: today(), origenRol, solicitante: u.nombre, solicitante_id: u.id, created_at: nowIso(), ...aviso(ctx.in),
+      });
+    }
+    await mutar("pedidos", (todos) => {
+      let lista = todos;
+      for (const p of nuevos) lista = conNumero(lista, p);
+      return lista;
+    });
+    const idsLotes = new Set(lineas.filter((l) => l.tipo === "lote").map((l) => l.id));
+    if (idsLotes.size) await mutar("lotes", (ls) => ls.map((l) => (idsLotes.has(str(l.id)) ? { ...l, confirmacion_pendiente: true, ultimo_contacto: nowIso() } : l)));
+
+    const respuesta: Doc[] = [];
+    for (const p of nuevos) {
+      const vid = str(p.vendedor_id);
+      const items = p.items as Linea[];
+      const texto = items.map((i) => unidadTxt(i.cantidad, i.unidad) + " de " + i.titulo).join("; ") + (num(p.total) > 0 ? ` · $${plata(num(p.total))}` : " · precio a convenir");
+      if (RED_IDS.includes(vid)) await notificarAdmins("pedido", `Nuevo pedido #${p.nro} de ${u.nombre}`, cortar(texto, 400), "/admin/");
+      else {
+        await notificar(vid, "pedido", `Nuevo pedido #${p.nro} de ${u.nombre}`, cortar(texto, 400) + ". Revísalo en tu panel.", "/panel/");
+        await notificarAdmins("pedido", `Nuevo pedido #${p.nro} (carrito)`, `${u.nombre} → ${str(p.vendedor)}: ${cortar(texto, 300)}`, "/admin/", [u.id, vid]);
+        const c = contactos.get(vid)!;
+        if (c.email) await enviarCorreo("pedido", c.email, { nombre: c.nombre, nro: String(p.nro), cliente: u.nombre, total: num(p.total) > 0 ? "$" + plata(num(p.total)) : "A convenir" });
+      }
+      await registrarActividad(ctx, "pedido-creado", { objeto_tipo: "pedido", objeto_id: String(p.nro), ref: "#" + p.nro, detalle: cortar(texto, 200), monto: p.total, contraparte: str(p.vendedor) });
+      const c = contactos.get(vid)!;
+      respuesta.push({ nro: p.nro, vendedor: p.vendedor, total: p.total, precio_a_convenir: p.precio_a_convenir, items: p.items, whatsapp_link: c.wa, mensaje: mensajeCarrito(p, str(u.nombre)) });
+    }
+    const nros = nuevos.map((p) => "#" + p.nro).join(", ");
+    await notificar(u.id, "pedido", nuevos.length === 1 ? `Tu pedido ${nros} quedó enviado` : `Tus pedidos ${nros} quedaron enviados`,
+      nuevos.length === 1 ? "El vendedor lo revisará; sigue su estado en tu panel." : `Se dividió en ${nuevos.length} pedidos, uno por vendedor. Sigue cada uno en tu panel.`, "/panel/");
+    return { carrito_id: carritoId, pedidos: respuesta };
   },
 
   async advance(ctx) {

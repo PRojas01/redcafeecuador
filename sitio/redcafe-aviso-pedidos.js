@@ -14,7 +14,7 @@
   "use strict";
 
   var VERSION_AVISO = "2026-10-23";
-  var RUTA = /\/api\/pedidos\.php\?action=create(_service)?/;
+  var RUTA = /\/api\/pedidos\.php\?action=create(_service|_carrito)?/;
   var CLAVE = "redcafe-aviso-pedidos";
   var aceptadoEnSesion = false;
 
