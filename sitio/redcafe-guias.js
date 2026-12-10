@@ -121,7 +121,7 @@
     }
   };
 
-  var estado = { avance: {}, registros: {}, guia: "finca", abierta: {}, montado: false };
+  var estado = { avance: {}, registros: {}, guia: "finca", permitidas: null, abierta: {}, montado: false };
   var intentos = 0;
 
   function esc(v) {
@@ -144,8 +144,16 @@
     });
   }
 
-  function guiaPorId(id) {
+  /* La guía de finca es solo para perfiles de productor: el servidor dice
+     cuáles corresponden al miembro (estado.permitidas). */
+  function guiasVisibles() {
     var todas = (window.REDCAFE_GUIAS && window.REDCAFE_GUIAS.guias) || [];
+    if (!estado.permitidas) return todas.filter(function (g) { return g.id !== "finca"; });
+    return todas.filter(function (g) { return estado.permitidas.indexOf(g.id) !== -1; });
+  }
+
+  function guiaPorId(id) {
+    var todas = guiasVisibles();
     for (var i = 0; i < todas.length; i++) if (todas[i].id === id) return todas[i];
     return null;
   }
@@ -278,10 +286,11 @@
   }
 
   function cuerpoHtml() {
-    var guia = guiaPorId(estado.guia);
+    var todas = guiasVisibles();
+    var guia = guiaPorId(estado.guia) || todas[0] || null;
     if (!guia) return '<p class="redcafe-guia-vacio">No se pudo cargar el contenido de las guías.</p>';
+    estado.guia = guia.id;
     var av = avanceGuia(guia);
-    var todas = (window.REDCAFE_GUIAS && window.REDCAFE_GUIAS.guias) || [];
     return '<div class="redcafe-guia-tabs" role="tablist">' +
         todas.map(function (g) {
           return '<button type="button" role="tab" class="redcafe-guia-tab' + (g.id === estado.guia ? " es-activa" : "") +
@@ -293,7 +302,7 @@
       '<div class="redcafe-guia-avance-general">' +
         '<strong>' + av.pct + ' %</strong><span>' + av.hechos + ' de ' + av.total + ' pasos</span>' + barra(av.pct) +
         '<span class="redcafe-guia-acciones">' +
-          '<button type="button" class="redcafe-guia-ficha">Descargar mi ficha de finca</button>' +
+          (guia.id === "finca" ? '<button type="button" class="redcafe-guia-ficha">Descargar mi ficha de finca</button>' : '') +
           '<button type="button" class="redcafe-guia-ia-abrir" aria-expanded="false">Llevar a la IA</button>' +
         '</span>' +
       '</div>' +
@@ -587,7 +596,7 @@
       '<p class="redcafe-pub-rotulo">Guías</p>' +
       '<h3 class="redcafe-pub-titulo">Guías paso a paso</h3>' +
       '<button type="button" class="redcafe-col-boton" aria-expanded="false">' +
-        '<span><span class="redcafe-col-texto">Abrir mis guías de finca y de negocio</span></span>' +
+        '<span><span class="redcafe-col-texto">' + (guiasVisibles().length > 1 ? 'Abrir mis guías de finca y de negocio' : 'Abrir mi guía de negocio') + '</span></span>' +
         '<span class="redcafe-col-flecha" aria-hidden="true">▾</span>' +
       '</button>' +
       '<div class="redcafe-col-cuerpo redcafe-guia-cuerpo" hidden></div>' +
@@ -617,6 +626,7 @@
     ]).then(function (res) {
       if (!res[0] || !res[0].ok) return false;
       estado.avance = (res[0].data && res[0].data.avance) || {};
+      estado.permitidas = (res[0].data && res[0].data.guias) || ["negocio"];
       estado.registros = (res[1] && res[1].ok && res[1].data && res[1].data.registros) || {};
       return true;
     });
