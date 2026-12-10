@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Primera Subasta Nacional de RedCaféEcuador · 2027</title>
+<meta name="description" content="Próximamente, en 2027: la Primera Subasta Nacional de RedCaféEcuador. Lotes de café ecuatoriano seleccionados por cata, para productores, compradores, aliados y auspiciantes. Reserva tu puesto.">
+<link rel="canonical" href="https://redcafeecuador.com/subastas/">
+<meta property="og:title" content="Primera Subasta Nacional de RedCaféEcuador · 2027">
+<meta property="og:description" content="Próximamente: la primera subasta nacional de café ecuatoriano de RedCaféEcuador. Reserva tu puesto.">
+<meta property="og:image" content="https://redcafeecuador.com/og-image.svg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+  @font-face { font-family: "Figtree"; src: url("/fonts/figtree-latin-600.woff2") format("woff2"); font-weight: 500 650; font-display: swap; }
+  @font-face { font-family: "Figtree"; src: url("/fonts/figtree-latin-700.woff2") format("woff2"); font-weight: 651 900; font-display: swap; }
+  :root { --cafe: #3b1a0c; --rojo: #8c3604; --ambar: #f7d08a; --texto: #2b1a12; --suave: #5c4636; --fondo: #fbf6f0; --borde: #e6d9c8; --verde: #2f6b45; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo) url("/img/textura-saco.webp?v=20261210e") repeat; background-size: 240px 240px; color: var(--texto); font: 17px/1.6 "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--rojo); }
+  .barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: var(--cafe); }
+  .barra a { color: #fff; text-decoration: none; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .barra .volver { font-weight: 600; font-size: .95rem; opacity: .95; }
+  .hero { background: linear-gradient(160deg, #3b1a0c 0%, #6b2a08 100%); color: #fff; padding: 56px 18px 64px; text-align: center; }
+  .hero .etiqueta { display: inline-block; background: var(--ambar); color: var(--cafe); font-weight: 700; font-size: .85rem; letter-spacing: .04em; text-transform: uppercase; padding: 5px 12px; border-radius: 4px; }
+  .hero h1 { font-size: clamp(1.9rem, 5vw, 3rem); line-height: 1.15; margin: 18px auto 12px; max-width: 760px; }
+  .hero p { max-width: 620px; margin: 0 auto 26px; color: #f6ece1; font-size: 1.08rem; }
+  .boton { display: inline-block; background: var(--ambar); color: var(--cafe); font-weight: 700; text-decoration: none; padding: 13px 22px; border-radius: 4px; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+  .boton:hover, .boton:focus-visible { background: #fff; }
+  main { max-width: 960px; margin: 0 auto; padding: 40px 18px 56px; }
+  h2 { font-size: 1.5rem; color: var(--cafe); margin: 0 0 12px; }
+  .caja { background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: 22px; margin: 0 0 22px; }
+  .rejilla { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 8px; }
+  .rejilla .caja { margin: 0; }
+  .rejilla h3 { margin: 0 0 6px; color: var(--rojo); font-size: 1.1rem; }
+  .rejilla p { margin: 0; color: var(--suave); }
+  .nota { color: var(--suave); font-size: .92rem; }
+  form { display: grid; gap: 12px; max-width: 520px; }
+  label { font-weight: 600; display: grid; gap: 4px; }
+  label { min-width: 0; }
+  input, select { width: 100%; max-width: 100%; font: inherit; padding: 11px 12px; border: 1px solid #c9b6a0; border-radius: 4px; background: #fff; color: var(--texto); }
+  form .boton { background: var(--verde); color: #fff; justify-self: start; }
+  form .boton:hover, form .boton:focus-visible { background: #24553a; }
+  #resultado { font-weight: 600; min-height: 1.4em; margin: 0; }
+  #resultado.ok { color: var(--verde); } #resultado.error { color: #a20e00; }
+  label.check { font-weight: 400; font-size: .95rem; }
+  label.check input { width: 18px; max-width: 18px; padding: 0; height: 18px; margin: 0 6px 0 0; vertical-align: -3px; }
+  footer { text-align: center; padding: 24px 18px 40px; color: var(--suave); font-size: .9rem; }
+</style>
+</head>
+<body>
+<header class="barra">
+  <a href="/">Red Café Ecuador</a>
+  <a class="volver" href="/">← Volver al inicio</a>
+</header>
+
+<section class="hero">
+  <span class="etiqueta">Próximamente · 2027</span>
+  <h1>Primera Subasta Nacional de RedCaféEcuador</h1>
+  <p>Una subasta de lotes de café ecuatoriano seleccionados por cata, para que los mejores cafés de cada finca lleguen directo a quienes los valoran.</p>
+  <a class="boton" href="#reservar">Reservar mi puesto</a>
+</section>
+
+<main>
+  <div class="caja">
+    <h2>¿Qué es?</h2>
+    <p>Es el primer evento de <strong>Subastas Red Café Ecuador</strong>, el servicio de la Red para vender café ecuatoriano por subasta. Los productores presentan sus lotes, un panel de cata los evalúa y los lotes seleccionados se ofrecen a compradores que pujan por ellos.</p>
+    <p class="nota">La fecha, la sede y las condiciones de participación se anunciarán en esta página. Por ahora puedes reservar tu puesto; la inscripción de lotes y de compradores se abrirá más adelante.</p>
+  </div>
+
+  <h2>¿Cómo puedes participar?</h2>
+  <div class="rejilla">
+    <div class="caja"><h3>Productores</h3><p>Presenta un lote de tu finca para la cata de selección y llega a compradores de todo el país.</p></div>
+    <div class="caja"><h3>Compradores</h3><p>Tostadores, cafeterías, exportadoras y comercios: conoce los lotes seleccionados y puja por ellos.</p></div>
+    <div class="caja"><h3>Profesionales del café</h3><p>Catadores, baristas, tostadores y técnicos que quieran conocer los lotes y la cata.</p></div>
+    <div class="caja"><h3>Público</h3><p>Amantes del café que quieran vivir la subasta y probar los cafés de Ecuador.</p></div>
+    <div class="caja"><h3>Negocios de la feria</h3><p>Cafeterías, tostadoras y pequeños vendedores que quieran un espacio para mostrar sus productos.</p></div>
+    <div class="caja"><h3>Aliados y auspiciantes</h3><p>Instituciones, asociaciones y empresas que quieran impulsar el café ecuatoriano y acompañar el evento.</p></div>
+  </div>
+
+  <div class="caja" id="reservar" style="margin-top:28px">
+    <h2>Reserva tu puesto</h2>
+    <p>Es gratis y no te compromete: nos dice cuántas personas esperar y te avisamos primero cuando anunciemos fecha, sede y condiciones. No incluye entrada ni pago, y el cupo se confirmará cuando haya sede.</p>
+    <form id="form-subasta" novalidate>
+      <label>Asistiría como
+        <select name="tipo" required>
+          <option value="">Elige una opción</option>
+          <option value="productor">Productor (presentar un lote)</option>
+          <option value="comprador">Comprador (tostador, cafetería, exportadora…)</option>
+          <option value="profesional">Profesional del café (catador, barista…)</option>
+          <option value="publico">Público</option>
+          <option value="feria">Negocio en la feria</option>
+          <option value="aliado">Aliado</option>
+          <option value="auspiciante">Auspiciante</option>
+        </select>
+      </label>
+      <label>Nombre<input name="nombre" autocomplete="name" required maxlength="100"></label>
+      <label>Finca o empresa (opcional)<input name="empresa" autocomplete="organization" maxlength="120"></label>
+      <label>WhatsApp<input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="09…"></label>
+      <label>Correo electrónico<input name="email" type="email" autocomplete="email"></label>
+      <p class="nota" style="margin:-6px 0 0">Basta con uno de los dos: WhatsApp o correo.</p>
+      <label>Ciudad<input name="ciudad" autocomplete="address-level2" required maxlength="80"></label>
+      <label class="check"><span><input type="checkbox" name="consentimiento" required> Autorizo a Red Café Ecuador a guardar estos datos para contactarme sobre la subasta. Puedo pedir que los borren cuando quiera (<a href="/politica-de-privacidad/">política de privacidad</a>).</span></label>
+      <button class="boton" type="submit">Reservar mi puesto</button>
+      <p id="resultado" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</main>
+
+<footer>© Red Café Ecuador · <a href="/">redcafeecuador.com</a></footer>
+
+<script>
+(function () {
+  var f = document.getElementById("form-subasta"), r = document.getElementById("resultado");
+  function aviso(c, t, campo) { r.className = c; r.textContent = t; if (campo) campo.focus(); }
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var d = { tipo: f.tipo.value, nombre: f.nombre.value.trim(), empresa: f.empresa.value.trim(), whatsapp: f.whatsapp.value.trim(),
+      email: f.email.value.trim(), ciudad: f.ciudad.value.trim(), consentimiento: f.consentimiento.checked,
+      origen: (new URLSearchParams(location.search).get("utm_source") || "").slice(0, 60) };
+    if (!d.tipo) return aviso("error", "Elige cómo asistirías.", f.tipo);
+    if (d.nombre.length < 2) return aviso("error", "Escribe tu nombre.", f.nombre);
+    if (!d.whatsapp && !d.email) return aviso("error", "Deja tu WhatsApp o tu correo.", f.whatsapp);
+    if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return aviso("error", "Revisa tu correo electrónico.", f.email);
+    if (d.ciudad.length < 2) return aviso("error", "Escribe tu ciudad.", f.ciudad);
+    if (!d.consentimiento) return aviso("error", "Marca la autorización para guardar tus datos.", f.consentimiento);
+    var b = f.querySelector("button"); b.disabled = true; aviso("", "Enviando…");
+    fetch("/api/subastas.php?action=reservar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) })
+      .then(function (x) { return x.json().catch(function () { return { ok: false }; }); })
+      .then(function (j) {
+        if (j && j.ok) { aviso("ok", j.data && j.data.repetida ? "Ya tenías tu puesto reservado. Te avisaremos." : "¡Puesto reservado! Te avisaremos primero cuando anunciemos fecha y sede."); if (!(j.data && j.data.repetida)) f.reset(); }
+        else aviso("error", (j && j.error) || "No se pudo enviar. Inténtalo de nuevo.");
+      })
+      .catch(function () { aviso("error", "Sin conexión. Inténtalo de nuevo."); })
+      .then(function () { b.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>

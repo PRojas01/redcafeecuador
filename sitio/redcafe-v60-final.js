@@ -13,7 +13,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
 (function () {
   "use strict";
 
-  var VERSION = "20261210d";
+  var VERSION = "20261210e";
   var WAPP = "593968641376";
   var path = normalizePath(location.pathname);
   var homeAuthChecking = false;
@@ -547,7 +547,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    propia al final de <body>, después de hidratar. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var URL_SELLO = "/img/sello-redcafe.svg?v=20261210d";
+  var URL_SELLO = "/img/sello-redcafe.svg?v=20261210e";
   var capa = null, temporizador = 0, ultimaFirma = "";
   var BANDA = 120;
 
@@ -1214,8 +1214,8 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    <style> propio que pisa la del CSS. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var SELLO = 'url("/img/sello-redcafe.svg?v=20261210d")';
-  var FONDO = 'url("/img/textura-saco.webp?v=20261210d"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
+  var SELLO = 'url("/img/sello-redcafe.svg?v=20261210e")';
+  var FONDO = 'url("/img/textura-saco.webp?v=20261210e"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
   var NOTS = ""; for (var i = 1; i <= 22; i++) NOTS += ":not(#hs" + i + ")";
   var estilo = null, temporizador = 0;
 
@@ -1533,7 +1533,42 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
   "use strict";
   if (document.querySelector('script[src^="/redcafe-carrito.js"]')) return;
   var s = document.createElement("script");
-  s.src = "/redcafe-carrito.js?v=20261210d";
+  s.src = "/redcafe-carrito.js?v=20261210e";
   s.defer = true;
   document.head.appendChild(s);
+})();
+
+/* ===== v20261210e · Subastas Red Café Ecuador =====
+   1) Portada: cinta fina «Próximamente» sobre el hero, con un solo enlace a
+      /subastas/ (landing con la reserva de puesto). Se pone tras hidratar.
+   2) Admin: carga redcafe-admin-subastas.js (resumen y descarga en CSV). */
+(function () {
+  "use strict";
+  var p = location.pathname;
+  if (p.indexOf("/admin") === 0) {
+    if (document.querySelector('script[src^="/redcafe-admin-subastas.js"]')) return;
+    var s = document.createElement("script");
+    s.src = "/redcafe-admin-subastas.js?v=20261210e"; s.defer = true;
+    document.head.appendChild(s);
+    return;
+  }
+  if (p !== "/" && p !== "/index.html") return;
+  function poner() {
+    var h = document.getElementById("portada-hero");
+    if (!h || !h.parentNode || document.getElementById("rc-cinta-subasta")) return;
+    var a = document.createElement("a");
+    a.id = "rc-cinta-subasta"; a.className = "rc-cinta-subasta"; a.href = "/subastas/";
+    a.setAttribute("data-redcafe-propio", "");
+    a.innerHTML = '<span class="rc-cs-etq">Próximamente</span>' +
+      '<span class="rc-cs-txt">Primera Subasta Nacional de RedCaféEcuador · 2027</span>' +
+      '<span class="rc-cs-ir">Reserva tu puesto →</span>';
+    h.parentNode.insertBefore(a, h);
+  }
+  var n = 0;
+  (function iniciar() {
+    if (!(window.__redcafeReactListo && window.__redcafeReactListo())) { if (++n < 60) setTimeout(iniciar, 200); return; }
+    try { poner(); } catch (e) { /* la portada sigue como estaba */ }
+    // React puede repintar la portada al cargar: se vuelve a poner unas veces.
+    var v = 0, t = setInterval(function () { poner(); if (++v >= 10) clearInterval(t); }, 1500);
+  })();
 })();

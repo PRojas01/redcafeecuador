@@ -41,6 +41,7 @@ import { admin } from "./admin.js";
 import { respaldo } from "./respaldo.js";
 import { cursos } from "./cursos.js";
 import { waitlist } from "./waitlist.js";
+import { subastas } from "./subastas.js";
 import { agregarCursos } from "./agregar-cursos.js";
 import { importacion } from "./importacion.js";
 
@@ -87,6 +88,7 @@ export const modulos: Record<string, Modulo> = {
   respaldo,
   cursos,
   "enviar-waitlist": waitlist,
+  subastas,
   "agregar-cursos": agregarCursos,
   importacion,
 };
