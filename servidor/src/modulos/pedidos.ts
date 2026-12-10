@@ -96,6 +96,11 @@ async function contactoVendedor(id: string): Promise<{ nombre: string; email: st
   return { nombre: d?.nombre ?? "", email: d?.email ?? "", wa: d ? whatsappDigitos(d.whatsapp || d.telefono) : "" };
 }
 
+/** «Envío incluido» desde el monto; si no, aparte y a coordinar (sin tarifa inventada). */
+export function textoEnvio(total: number, desde: number): string {
+  return total >= desde ? `incluido (pedido desde $${plata(desde)})` : `aparte, a coordinar con el vendedor (incluido desde $${plata(desde)})`;
+}
+
 export function mensajeCarrito(p: Doc, comprador: string): string {
   const items = (p.items as Linea[]) ?? [];
   const lineas = items.map((it) => `• ${unidadTxt(it.cantidad, it.unidad)} de ${it.titulo}${it.tipo === "lote" ? " (" + it.detalle + ")" : ""}` +
@@ -104,6 +109,7 @@ export function mensajeCarrito(p: Doc, comprador: string): string {
     `Hola ${str(p.vendedor)}, soy ${comprador}. Te hice el pedido #${p.nro} en Red Café Ecuador:`,
     ...lineas,
     num(p.total) > 0 ? `Total: $${plata(num(p.total))}${p.precio_a_convenir ? " + lo que quede a convenir" : ""}` : "Total: a convenir",
+    p.envio ? `Envío: ${str(p.envio)}` : "",
     p.nota ? `Nota: ${str(p.nota)}` : "",
     "Lo tienes también en tu panel: https://redcafeecuador.com/panel/",
   ].filter(Boolean).join("\n");
@@ -248,12 +254,15 @@ const acciones: Modulo["acciones"] = {
     const lineas: Linea[] = [];
     // Número de pedidos propio de un café o servicio (Legacy: cafés y tueste a un número, cursos a otro).
     const waLinea = new Map<Linea, string>();
+    // Envío aparte e incluido desde un monto (cafés de Legacy: 100 USD).
+    const envioLinea = new Map<Linea, number>();
     for (const it of pedidasMap.values()) {
       if (it.tipo === "lote") {
         const l = lotes.find((x) => str(x.id) === it.id);
         if (!l || l.oculto || !visible(l)) fail("Un café del carrito ya no está disponible: quítalo y vuelve a intentarlo.", 404);
         lineas.push(lineaLote(l, it.cantidad, u));
         if (str(l.whatsapp_pedidos)) waLinea.set(lineas[lineas.length - 1], whatsappDigitos(str(l.whatsapp_pedidos)));
+        if (num(l.envio_gratis_desde) > 0) envioLinea.set(lineas[lineas.length - 1], num(l.envio_gratis_desde));
         continue;
       }
       const cantidad = Math.max(1, Math.min(1000, Math.round(it.cantidad)));
@@ -295,6 +304,7 @@ const acciones: Modulo["acciones"] = {
       contactos.set(clave, contacto);
       clavesNuevos.push(clave);
       const total = Math.round(items.reduce((t, i) => t + i.subtotal, 0) * 100) / 100;
+      const envioDesde = Math.max(0, ...items.map((i) => envioLinea.get(i) ?? 0));
       const conLotes = items.some((i) => i.tipo === "lote");
       const conServ = items.some((i) => i.tipo === "servicio");
       const vendedor = contacto.nombre || items[0].vendedor;
@@ -307,6 +317,7 @@ const acciones: Modulo["acciones"] = {
         sacos: items.filter((i) => i.tipo === "lote").reduce((t, i) => t + i.cantidad, 0),
         cantidad: items.reduce((t, i) => t + i.cantidad, 0),
         total, precio_a_convenir: items.some((i) => i.subtotal <= 0 && !i.gratis), nota,
+        ...(envioDesde > 0 ? { envio: textoEnvio(total, envioDesde) } : {}),
         estado: "Solicitado", fecha: today(), origenRol, solicitante: u.nombre, solicitante_id: u.id, created_at: nowIso(), ...aviso(ctx.in),
       });
     }
