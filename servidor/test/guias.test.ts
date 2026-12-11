@@ -45,24 +45,23 @@ describe("guías: registros del terreno", () => {
   });
 });
 
-describe("guías: la de finca solo para productores", () => {
+describe("guías: solo para productores", () => {
   it("al productor le ofrece finca y negocio", async () => {
     const r: any = await guias.acciones.estado(ctx({}));
     expect(r.guias).toEqual(["finca", "negocio"]);
   });
 
-  it("a otros perfiles solo la de negocio, y no deja guardar pasos ni registros de finca", async () => {
-    m.roles = ["comprador", "barista"];
+  it("a otros perfiles no les ofrece guías ni deja guardar pasos o registros", async () => {
+    m.roles = ["comprador", "barista", "vendedor"];
     const r: any = await guias.acciones.estado(ctx({}));
-    expect(r.guias).toEqual(["negocio"]);
+    expect(r.guias).toEqual([]);
     await expect(guias.acciones.paso(ctx({ guia: "finca", paso: "ubicacion" }))).rejects.toThrow();
+    await expect(guias.acciones.paso(ctx({ guia: "negocio", paso: "ruc" }))).rejects.toThrow();
     await expect(guias.acciones.registro(ctx({ tipo: "suelo", datos: {} }))).rejects.toThrow();
-    await guias.acciones.paso(ctx({ guia: "negocio", paso: "ruc" }));
-    await guias.acciones.registro(ctx({ tipo: "costos", datos: { monto: "10" } }));
-    expect(m.cols["guias-registros"].yo1.costos).toHaveLength(1);
+    await expect(guias.acciones.registro(ctx({ tipo: "costos", datos: { monto: "10" } }))).rejects.toThrow();
   });
 
-  it("si el perfil tiene productor entre varios roles, ve la de finca", async () => {
+  it("si el perfil tiene productor entre varios roles, ve las guías", async () => {
     m.roles = ["comprador", "productor"];
     const r: any = await guias.acciones.estado(ctx({}));
     expect(r.guias).toEqual(["finca", "negocio"]);
