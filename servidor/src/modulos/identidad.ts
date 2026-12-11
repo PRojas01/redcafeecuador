@@ -94,7 +94,7 @@ export const identidad: Modulo = { acciones: {
     await mutar(COL, async (items, tx) => {
       const s = items.find(s => s.id === ctx.in.id);
       if (!s || s.estado !== "pendiente") fail("La solicitud no está pendiente.", 422);
-      if (decision === "aprobar" && !(await verificarMiembro(s.uid, true, a, "", tx))) fail("Miembro no encontrado.", 404);
+      if (decision === "aprobar" && !(await verificarMiembro(s.uid, true, a, "", tx))) fail("Usuario no encontrado.", 404);
       for (const n of Object.values(s.archivos ?? {})) fs.rmSync(ruta(n), { force: true });
       delete s.archivos;
       Object.assign(s, { estado: decision === "aprobar" ? "aprobada" : "rechazada", decidido: nowIso(), decidido_por: a.id, motivo });

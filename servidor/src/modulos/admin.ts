@@ -96,7 +96,7 @@ const acciones: Modulo["acciones"] = {
   async create(ctx) {
     const r = recursoDe(ctx), i: Doc = { ...ctx.in };
     delete i.action; delete i.recurso;
-    if (r === "members") fail("Los miembros se crean con el registro (auth.php?action=register).", 422);
+    if (r === "members") fail("Los usuarios se crean con el registro (auth.php?action=register).", 422);
     if (r === "consents") fail("Los consentimientos solo se registran al aceptar.", 422);
     if (esRecurso(r) || DATOS.includes(r)) {
       if (i.id === undefined || i.id === null || i.id === "") fail("id requerido.");

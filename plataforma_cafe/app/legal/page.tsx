@@ -53,7 +53,7 @@ export default function LegalPage() {
  </ul>
  <p className="mt-2">
  Cada cláusula entrará en vigor cuando la función correspondiente se active y se anuncie a
- los miembros.
+ los usuarios.
  </p>
  </div>
 

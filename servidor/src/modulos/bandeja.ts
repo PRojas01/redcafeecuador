@@ -23,7 +23,7 @@ async function conversaciones(yo: string): Promise<Doc[]> {
     const ultimo = msgs[msgs.length - 1] ?? null;
     const sinLeer = msgs.filter((m) => m.from !== yo && !m.read_by?.[yo]).length;
     out.push({
-      clase: "mensaje", id: c.id, con: otro === ADMIN_ID ? "Administración de Red Café" : nombres.get(otro) ?? "Miembro de la Red", con_id: otro, relacion,
+      clase: "mensaje", id: c.id, con: otro === ADMIN_ID ? "Administración de Red Café" : nombres.get(otro) ?? "Usuario de la Red", con_id: otro, relacion,
       ultimo: ultimo ? cortar(str(ultimo.text), 160) : "", ultimo_mio: ultimo ? ultimo.from === yo : false,
       fecha: ultimo?.ts ?? c.created_at ?? "", sin_leer: sinLeer, pendiente: sinLeer > 0,
     });
@@ -40,7 +40,7 @@ async function pedidos(yo: string): Promise<Doc[]> {
     const soyVendedor = vendedor === yo;
     out.push({
       clase: "pedido", id: str(p.nro), titulo: str(p.servicio ?? p.finca ?? "Pedido"),
-      contraparte: soyVendedor ? str(p.solicitante || "Un miembro") : str(p.productor ?? p.proveedor ?? "Red Café Ecuador"),
+      contraparte: soyVendedor ? str(p.solicitante || "Un usuario") : str(p.productor ?? p.proveedor ?? "Red Café Ecuador"),
       papel: soyVendedor ? "recibido" : "enviado", estado, total: p.total ?? null, fecha: str(p.created_at ?? p.fecha),
       pendiente: soyVendedor && estado === "Solicitado", abierto: ABIERTOS.includes(estado),
     });

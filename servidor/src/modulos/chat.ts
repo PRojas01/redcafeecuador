@@ -87,9 +87,9 @@ const acciones: Modulo["acciones"] = {
     if (!otro) fail("Falta user.", 422);
     if (otro === u.id) fail("No puedes abrir un chat contigo mismo.", 422);
     const existe = otro === ADMIN_CHAT_ID || !!(await db.usuario.findFirst({ where: { id: otro, NOT: { estado: "inactivo" } }, select: { id: true } }));
-    if (!existe) fail("Miembro no encontrado.", 404);
+    if (!existe) fail("Usuario no encontrado.", 404);
     const relacion = await relacionComercial(u.id, otro);
-    if (!relacion) fail("Para abrir un chat debe existir antes un pedido o una cotización entre los miembros.", 403);
+    if (!relacion) fail("Para abrir un chat debe existir antes un pedido o una cotización entre los usuarios.", 403);
     const rid = roomId(u.id, otro);
     await mutar("chats", (chats) => (chats.some((c) => c.id === rid) ? chats : [...chats, { id: rid, users: [u.id, otro], relacion, created_at: nowIso() }]));
     return { room: rid };
@@ -134,11 +134,11 @@ const acciones: Modulo["acciones"] = {
         if (u.id === ADMIN_CHAT_ID) continue;
         const enlace = "/chat/?room=" + encodeURIComponent(rid);
         const reciente = (await buscarPor("notificaciones", "uid", AVISOS_ADMIN_UID)).some((a) => a.tipo === "mensaje" && a.enlace === enlace && Date.now() - fechaMs(a.ts) < 600_000);
-        if (!reciente) await notificar(AVISOS_ADMIN_UID, "mensaje", `Mensaje de ${u.nombre || "un miembro"} para administración`, cortar(text, 120), enlace);
+        if (!reciente) await notificar(AVISOS_ADMIN_UID, "mensaje", `Mensaje de ${u.nombre || "un usuario"} para administración`, cortar(text, 120), enlace);
         continue;
       }
       const ya = (await buscarPor("notificaciones", "uid", otro)).some((a) => a.tipo === "mensaje" && !a.leido && a.enlace === "/chat/");
-      if (!ya) await notificar(otro, "mensaje", `Tienes un mensaje de ${u.nombre || "un miembro"}`, cortar(text, 120), "/chat/");
+      if (!ya) await notificar(otro, "mensaje", `Tienes un mensaje de ${u.nombre || "un usuario"}`, cortar(text, 120), "/chat/");
     }
     return { message: m };
   },

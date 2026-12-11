@@ -351,7 +351,7 @@ function Ficha({ lote, sesion }: { lote: LoteApi; sesion: boolean }) {
       {!!lote.observaciones && <p className="redcafe-lote-desc">{s(lote.observaciones)}</p>}
       {lote.ficha_restringida && (
         <div className="redcafe-lote-registro">
-          <h2>La ficha completa y el contacto son para miembros</h2>
+          <h2>La ficha completa y el contacto son para usuarios</h2>
           <p>
             El análisis de laboratorio, el informe de catación, los certificados y el resto de la ficha técnica los publica el productor para quien tiene cuenta en
             la Red. Con tu perfil puedes escribir al vendedor, hacer pedidos y dar seguimiento desde tu panel: el productor sabe quién le está comprando.
@@ -389,7 +389,7 @@ function Ficha({ lote, sesion }: { lote: LoteApi; sesion: boolean }) {
         ))}
       <div className="redcafe-lote-vendedor">
         <h2>Quién vende</h2>
-        <p className="redcafe-lote-vendedor-nombre">{contacto.nombre || lote.productor || "Miembro de la Red"}</p>
+        <p className="redcafe-lote-vendedor-nombre">{contacto.nombre || lote.productor || "Usuario de la Red"}</p>
         <p>{partes.join(" · ")}.</p>
         {lote.ubicacion_aproximada && (
           <p className="redcafe-lote-nota">

@@ -2,7 +2,7 @@
    ------------------------------------------------------------------
    El panel mostraba los pedidos vivos, pero no había forma de revisar lo que
    ha pasado: qué se pidió, a quién, por cuánto y cómo terminó. Esta sección
-   es el registro: cada miembro ve su historial completo con la traza de cada
+   es el registro: cada usuario ve su historial completo con la traza de cada
    operación, y la administración ve el de toda la Red.
 
    Se monta en un contenedor propio dentro del <main> del panel. No toca ni
@@ -178,7 +178,7 @@
     wrap.appendChild(el("h3", { className: "redcafe-pub-titulo" }, "Historial de pedidos y solicitudes"));
     wrap.appendChild(el("p", { className: "redcafe-pub-intro" },
       "Cada operación con su traza completa: quién la pidió, a quién, por cuánto y por qué estados pasó. " +
-      "Nadie ve el historial de otro miembro; la administración ve el de toda la Red."));
+      "Nadie ve el historial de otro usuario; la administración ve el de toda la Red."));
 
     var barra = el("div", { className: "redcafe-reg-barra" });
     var etiqueta = el("label", { className: "redcafe-reg-etiqueta" });

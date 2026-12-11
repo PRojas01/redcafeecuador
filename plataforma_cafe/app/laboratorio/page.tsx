@@ -161,7 +161,7 @@ function LaboratorioContent() {
  <p className="font-semibold text-cafe"> Precios de referencia (demo)</p>
  <p className="mt-1 text-pizarra/70">
  Los precios mostrados son valores de referencia para probar el flujo de
- compra. En la versión productiva, cada miembro publica su propio catálogo
+ compra. En la versión productiva, cada usuario publica su propio catálogo
  con precios reales.
  </p>
  </div>
@@ -208,7 +208,7 @@ function LaboratorioContent() {
  </div>
  <p className="mt-4 rounded-xl bg-latte/15 p-3 text-sm text-pizarra/70">
  <strong>Así funciona:</strong> esta cafetería muestra el flujo de la
- suscripción "Café del mes" para miembros compradores.
+ suscripción "Café del mes" para usuarios compradores.
  </p>
  </div>
  <div className="rounded-2xl border border-cafe/10 bg-white p-6">

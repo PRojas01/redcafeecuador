@@ -44,7 +44,7 @@ const KEY = "redcafe_certificados";
 
 export const TITULOS_TIPO: Record<TipoCertificado, string> = {
   eudr: "Dossier de Trazabilidad EUDR",
-  verificacion: "Verificación de miembro de la Red",
+  verificacion: "Verificación de usuario de la Red",
   catacion: "Informe de Catación",
   trazabilidad: "Informe de Trazabilidad de Lote",
 };

@@ -41,12 +41,12 @@ const acciones: Modulo["acciones"] = {
     const reportadoId = str(ctx.in.reportado_id).trim();
     let reportadoNombre = "";
     if (SOBRE_PERSONA.includes(categoria) && categoria !== "contacto-sospechoso" && !reportadoId) {
-      fail("Indica a qué miembro reportas (usa el botón «Reportar» de su publicación o perfil).", 422);
+      fail("Indica a qué usuario reportas (usa el botón «Reportar» de su publicación o perfil).", 422);
     }
     if (reportadoId) {
       if (reportadoId === u.id) fail("No puedes reportarte a ti mismo.", 422);
       reportadoNombre = (await db.usuario.findUnique({ where: { id: reportadoId }, select: { nombre: true } }))?.nombre ?? "";
-      if (!reportadoNombre) fail("No encontramos al miembro que quieres reportar.", 404);
+      if (!reportadoNombre) fail("No encontramos al usuario que quieres reportar.", 404);
     }
     if (!(await cupo(ctx, "reporte", 5, 600))) fail("Demasiados reportes. Espera unos minutos.", 429);
     const reporte = {
@@ -54,7 +54,7 @@ const acciones: Modulo["acciones"] = {
       reportado_id: reportadoId, reportado_nombre: reportadoNombre, estado: "abierto", historial: [],
     };
     await mutar("reportes", (r) => [...r, reporte]);
-    await notificarAdmins("reporte", (reportadoId ? "Reporte sobre un miembro: " : "Nuevo reporte: ") + asunto, cortar(detalle, 400), "/admin/");
+    await notificarAdmins("reporte", (reportadoId ? "Reporte sobre un usuario: " : "Nuevo reporte: ") + asunto, cortar(detalle, 400), "/admin/");
     await registrarActividad(ctx, "reporte-creado", { actor_id: u.id, actor: u.nombre, rol: u.rol, objeto_tipo: "reporte", objeto_id: reporte.id, ref: categoria, detalle: asunto });
     return { reporte };
   },

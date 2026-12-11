@@ -76,13 +76,13 @@ export default function UsoDeDatosPage() {
  </p>
  </Section>
 
- <Section titulo="7. Datos compartidos entre miembros">
- <p>Además de los encargados del tratamiento, algunos de tus datos se muestran a otros miembros de la Red cuando es necesario para prestar el servicio que pediste. Esto no es una cesión a terceros externos: ocurre dentro de la plataforma, entre personas que ya están interactuando entre sí, y solo con el alcance necesario:</p>
+ <Section titulo="7. Datos compartidos entre usuarios">
+ <p>Además de los encargados del tratamiento, algunos de tus datos se muestran a otros usuarios de la Red cuando es necesario para prestar el servicio que pediste. Esto no es una cesión a terceros externos: ocurre dentro de la plataforma, entre personas que ya están interactuando entre sí, y solo con el alcance necesario:</p>
  <ul>
  <li><strong>Marketplace:</strong> al publicar un lote o contactar a un vendedor, tu nombre y tus datos de contacto quedan visibles para la otra parte de la operación.</li>
  <li><strong>Servicios:</strong> al contratar o publicar un servicio, tus datos de contacto se comparten con la contraparte para poder coordinar y prestar el servicio.</li>
- <li><strong>Academia:</strong> al matricularte en un curso, quien lo creó ve tu nombre, tu avance y tus datos de contacto, únicamente mientras estés matriculado y para gestionar tu participación en ese curso. Si quien creó el curso se asocia con otros miembros para dictarlo (por ejemplo, un cocreador o coautor), esos mismos datos de matrícula también quedan visibles para las personas asociadas al curso, con el mismo alcance y la misma finalidad. Esto se te avisa también en el momento de matricularte.</li>
- <li><strong>Chat y comunidad:</strong> los mensajes que envías a otro miembro son visibles para esa persona; las publicaciones en Comunidad son visibles para el resto de la Red.</li>
+ <li><strong>Academia:</strong> al matricularte en un curso, quien lo creó ve tu nombre, tu avance y tus datos de contacto, únicamente mientras estés matriculado y para gestionar tu participación en ese curso. Si quien creó el curso se asocia con otros usuarios para dictarlo (por ejemplo, un cocreador o coautor), esos mismos datos de matrícula también quedan visibles para las personas asociadas al curso, con el mismo alcance y la misma finalidad. Esto se te avisa también en el momento de matricularte.</li>
+ <li><strong>Chat y comunidad:</strong> los mensajes que envías a otro usuario son visibles para esa persona; las publicaciones en Comunidad son visibles para el resto de la Red.</li>
  </ul>
  <p>Algunos de estos datos (como el teléfono) solo se muestran si tu configuración de contacto lo permite. Puedes reportar un contacto sospechoso o un uso indebido de tus datos desde la opción de reportes de la plataforma.</p>
  </Section>

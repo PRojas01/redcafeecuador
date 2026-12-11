@@ -25,7 +25,7 @@
 
   function enPanel() { return location.pathname.indexOf("/panel") === 0; }
   // En /admin/ la administración revisa las matrículas de todos los cursos
-  // (todos=1). En el panel cada miembro ve solo las de sus propios cursos.
+  // (todos=1). En el panel cada usuario ve solo las de sus propios cursos.
   function enAdmin() { return location.pathname.indexOf("/admin") === 0 && location.pathname.indexOf("/admin/importar") !== 0; }
   function todosQ() { return enAdmin() ? "&todos=1" : ""; }
 
@@ -134,7 +134,7 @@
     // ahí no hay selector, no se toca su modo por accidente.
     if (!c.autor_id || !c.puede_gestionar_asociados) return "";
     var opciones = [
-      ["abierto", "Abierto a cualquier miembro"],
+      ["abierto", "Abierto a cualquier usuario"],
       ["aprobacion", "Con aprobación del autor"]
     ].map(function (o) {
       return '<option value="' + o[0] + '"' + (c.acceso === o[0] ? " selected" : "") + '>' + esc(o[1]) + '</option>';
@@ -510,7 +510,7 @@
             var estadoA = cursoElA.querySelector(".redcafe-autor-estado");
             var valor = input ? input.value.trim() : "";
             if (!valor) {
-              if (estadoA) { estadoA.textContent = "Escribe el correo del miembro."; estadoA.className = "redcafe-autor-estado is-error"; }
+              if (estadoA) { estadoA.textContent = "Escribe el correo del usuario."; estadoA.className = "redcafe-autor-estado is-error"; }
               return;
             }
             agregarAsociado.disabled = true;
@@ -595,7 +595,7 @@
               var datos = cont.estadoDatos;
               if (datos) datos.acceso = sel.value;
               if (st) st.textContent = sel.value === "abierto"
-                ? "Ahora cualquier miembro puede matricularte."
+                ? "Ahora cualquier usuario puede matricularte."
                 : "Ahora hay que aprobar cada matrícula.";
             } else if (st) {
               st.textContent = (r && r.error) || "No se pudo cambiar el acceso.";

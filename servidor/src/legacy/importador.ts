@@ -65,12 +65,12 @@ export async function importar(F: Fuente, opciones: { aplicar: boolean; fechas?:
     for (const m of lista as Doc[]) {
       const email = String(m?.email ?? "").trim().toLowerCase();
       const id = String(m?.id ?? "").trim();
-      if (!id || !email) { malos++; avisos.push(`Miembro sin id o correo (${id || email || "?"}): omitido.`); continue; }
+      if (!id || !email) { malos++; avisos.push(`Usuario sin id o correo (${id || email || "?"}): omitido.`); continue; }
       if (vistos.has(email)) { malos++; avisos.push(`Correo repetido en members.json (${email}): se importa solo el primero.`); continue; }
       vistos.add(email);
       const existente = await db.usuario.findFirst({ where: { OR: [{ id }, { email }] }, select: { id: true, email: true } });
       if (existente && !SINCRONIZAR) { ya++; continue; }
-      if (existente && existente.id !== id) { malos++; avisos.push(`Miembro ${id}: su correo ya lo usa otra cuenta (${existente.id}); no se toca.`); continue; }
+      if (existente && existente.id !== id) { malos++; avisos.push(`Usuario ${id}: su correo ya lo usa otra cuenta (${existente.id}); no se toca.`); continue; }
       if (existente) actualizados++; else nuevos++;
       if (!APLICAR) continue;
       let passHash = String(m.pass ?? "");
@@ -83,7 +83,7 @@ export async function importar(F: Fuente, opciones: { aplicar: boolean; fechas?:
         // Sin hash válido: cuenta sin contraseña utilizable; entrará con «olvidé mi contraseña».
         passHash = await bcrypt.hash(cryptoAleatorio(), 10);
         extra.requiere_nueva_pass = true;
-        avisos.push(`Miembro ${id} sin hash bcrypt: deberá recuperar su contraseña.`);
+        avisos.push(`Usuario ${id} sin hash bcrypt: deberá recuperar su contraseña.`);
       }
       // Se conservan tal cual (incluido «admin»): validarlos aquí dejaría fuera cuentas reales.
       const roles = [...new Set((Array.isArray(m.roles) && m.roles.length ? m.roles : [m.rol]).map((r: unknown) => String(r ?? "").trim()).filter(Boolean))] as string[];
@@ -114,7 +114,7 @@ export async function importar(F: Fuente, opciones: { aplicar: boolean; fechas?:
       const enPaquete = new Set([...vistos]);
       const todos = await db.usuario.findMany({ select: { email: true } });
       const soloAqui = todos.filter((u) => !enPaquete.has(u.email.toLowerCase())).length;
-      if (soloAqui) avisos.push(`${soloAqui} miembro(s) están en la base pero no en el paquete (altas en la plataforma nueva o bajas en la antigua): no se tocan.`);
+      if (soloAqui) avisos.push(`${soloAqui} usuario(s) están en la base pero no en el paquete (altas en la plataforma nueva o bajas en la antigua): no se tocan.`);
     }
     informe.push({ archivo: "members.json", destino: "Usuario", filas: nuevos + actualizados, accion: SINCRONIZAR ? `${nuevos} nuevos · ${actualizados} actualizados · ${malos} omitidos` : `${nuevos} nuevos · ${ya} ya estaban · ${malos} omitidos` });
   }
@@ -137,7 +137,7 @@ export async function importar(F: Fuente, opciones: { aplicar: boolean; fechas?:
       });
       await anotar(db, "consents.json", legacy, "Consentimiento", fila.id);
     }
-    informe.push({ archivo: "consents.json", destino: "Consentimiento", filas: n, accion: `${n} nuevos · ${ya} ya estaban · ${huerfanos} sin miembro` });
+    informe.push({ archivo: "consents.json", destino: "Consentimiento", filas: n, accion: `${n} nuevos · ${ya} ya estaban · ${huerfanos} sin usuario` });
   }
 
   /* ── Colecciones de documentos ────────────────────────────────────────── */

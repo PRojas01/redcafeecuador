@@ -32,7 +32,7 @@ const PRINCIPIOS = [
   {
     titulo: "Tecnología aplicada al negocio",
     texto:
-      "La plataforma organiza perfiles, publicaciones, servicios, cotizaciones, comunidad y paneles por actividad para que cada miembro use lo que necesita sin cambiar su forma de trabajar de un día para otro.",
+      "La plataforma organiza perfiles, publicaciones, servicios, cotizaciones, comunidad y paneles por actividad para que cada usuario use lo que necesita sin cambiar su forma de trabajar de un día para otro.",
   },
   {
     titulo: "Personas reales, operaciones reales",

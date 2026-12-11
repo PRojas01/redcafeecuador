@@ -165,7 +165,7 @@ export function CerrarMiCuenta() {
       ) : (
         <div className="mt-2 grid gap-3 text-sm">
           <div className="rounded-xl bg-crema p-3 text-pizarra/90">
-            <p><strong>Se elimina:</strong> tu perfil, tus datos de contacto, tus lotes, servicios, requerimientos, ofertas de empleo, publicaciones y avisos. En los comentarios que dejaste en publicaciones ajenas, tu nombre se reemplaza por «Miembro que dejó la Red».</p>
+            <p><strong>Se elimina:</strong> tu perfil, tus datos de contacto, tus lotes, servicios, requerimientos, ofertas de empleo, publicaciones y avisos. En los comentarios que dejaste en publicaciones ajenas, tu nombre se reemplaza por «Usuario que dejó la Red».</p>
             <p className="mt-2"><strong>Se conserva, sin tus datos de contacto:</strong> los pedidos ya cerrados (la otra parte necesita su registro) y el registro de medidas o reportes, solo para atender reclamos (LOPDP art. 18, num. 2 y 4).</p>
             <p className="mt-2">Si tienes pedidos en curso, primero complétalos o cancélalos. Te enviaremos un correo de confirmación.</p>
           </div>

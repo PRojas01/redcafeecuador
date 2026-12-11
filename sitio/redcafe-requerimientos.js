@@ -334,7 +334,7 @@
 
   function ofertaFila(section, o) {
     var row = el("article", { className: "redcafe-req-oferta" });
-    row.appendChild(el("strong", {}, o.oferente || "Miembro"));
+    row.appendChild(el("strong", {}, o.oferente || "Usuario"));
     row.appendChild(el("p", { className: "redcafe-req-meta" },
       (o.oferente_rol || "perfil") + (o.oferente_provincia ? " · " + o.oferente_provincia : "")));
     row.appendChild(el("p", {}, o.mensaje || ""));

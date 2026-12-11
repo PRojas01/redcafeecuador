@@ -115,7 +115,7 @@ export function FichaMiembro({ uid, onCerrar, reporteId }: { uid: string; onCerr
   const quitarNovedades = () => enviar(() => api("/api/notificaciones.php?action=preferencias", { uid, correo: false, whatsapp: false }), "Ya no recibirá novedades por correo ni por WhatsApp.");
   const restablecer = () => enviar(() => api("/api/auth.php?action=password_reset_request", { email: txt(m.email) }), "Se envió a su correo el enlace para crear una contraseña nueva.");
   const guardarValidacion = () => enviar(() => api("/api/members.php?action=set_estado", { id: uid, estado: validacion, motivo: motivoValidacion.trim() }), "Estado de validación guardado.").then((okk) => okk && setMotivoValidacion(""));
-  const guardarNota = () => enviar(() => api("/api/moderacion.php?action=nota", { uid, texto: nota.trim() }), "Nota guardada (el miembro no la ve).").then((okk) => okk && setNota(""));
+  const guardarNota = () => enviar(() => api("/api/moderacion.php?action=nota", { uid, texto: nota.trim() }), "Nota guardada (el usuario no la ve).").then((okk) => okk && setNota(""));
   // Bloquear / suspender abren el formulario de medidas con esa medida
   // preferida: el debido proceso (hechos, norma, proporcionalidad) se mantiene.
   const abrirMedida = (t: string) => { setPreferida(t); setTipo(""); setPanel("sancion"); };
@@ -387,9 +387,9 @@ export function CuentasTab() {
     <div>
       {toast && <Toast {...toast} onCerrar={cerrar} />}
       <h2 className="font-titulo text-xl font-semibold text-cafe">Cuentas y medidas</h2>
-      <p className="mt-1 text-sm text-pizarra/70">Ficha de cada miembro, contacto directo y medidas con debido proceso (hechos, norma, medida proporcional, notificación, apelación y resolución motivada).</p>
+      <p className="mt-1 text-sm text-pizarra/70">Ficha de cada usuario, contacto directo y medidas con debido proceso (hechos, norma, medida proporcional, notificación, apelación y resolución motivada).</p>
       <div className="mt-4 flex flex-wrap gap-2" role="tablist">
-        {([["buscar", "Buscar miembro"], ["medidas", "Medidas"], ["apelaciones", "Apelaciones pendientes"]] as const).map(([v, l]) => (
+        {([["buscar", "Buscar usuario"], ["medidas", "Medidas"], ["apelaciones", "Apelaciones pendientes"]] as const).map(([v, l]) => (
           <button key={v} role="tab" aria-selected={vista === v} onClick={() => setVista(v)} className={`min-h-11 rounded-full px-4 text-sm font-semibold ${vista === v ? "bg-cafe text-crema" : "border border-cafe/20 bg-white text-cafe"}`}>{l}</button>
         ))}
       </div>

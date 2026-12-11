@@ -133,9 +133,9 @@ export default function HomePage() {
           <p className="mt-3 max-w-2xl text-crema/80">La confianza empieza por saber con quién estás tratando.</p>
           <div className="mt-10 grid gap-6 md:grid-cols-3 md:gap-8">
             {[
-              { titulo: "Perfil", texto: "Cada miembro dice claramente quién es y a qué se dedica." },
+              { titulo: "Perfil", texto: "Cada usuario dice claramente quién es y a qué se dedica." },
               { titulo: "Información", texto: "Cada perfil puede mostrar su finca, empresa, productos y servicios." },
-              { titulo: "Contacto", texto: "Los miembros se contactan directo, sin intermediarios." },
+              { titulo: "Contacto", texto: "Los usuarios se contactan directo, sin intermediarios." },
             ].map((item) => (
               <div key={item.titulo} className="rounded-2xl border border-crema/20 bg-cafe/70 p-7 backdrop-blur">
                 <Icono nombre={item.titulo === "Perfil" ? "productor" : item.titulo === "Información" ? "precio" : "comunidad"} className="h-7 w-7 text-latte" />

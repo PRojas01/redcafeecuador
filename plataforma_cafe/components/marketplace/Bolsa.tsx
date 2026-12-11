@@ -302,7 +302,7 @@ function BuscaEmpleo({ b }: { b: Doc }) {
     >
       <p className="text-xs font-bold uppercase tracking-widest text-green-700">{lugar || "Ecuador"}</p>
       <h3 className="mt-2 font-titulo text-xl font-bold text-coffee-900">{s(b.titulo) || "Busca empleo"}</h3>
-      <p className="mt-1 text-sm font-semibold text-text-secondary">{s(b.autor) || "Un miembro de la Red"}</p>
+      <p className="mt-1 text-sm font-semibold text-text-secondary">{s(b.autor) || "Un usuario de la Red"}</p>
       <Etiquetas
         lista={[
           ETIQUETAS_BUSQUEDA.categoria[s(b.categoria)] || s(b.categoria),

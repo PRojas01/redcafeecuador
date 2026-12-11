@@ -15,7 +15,7 @@
  *
  * Fase 1b (diagnóstico del 15 de septiembre, tarde):
  *   5. Portada: el mapa listaba seis provincias de los lotes de MUESTRA; ahora
- *      salen las provincias reales con lotes y miembros.
+ *      salen las provincias reales con lotes y usuarios.
  *   6. Sesión caducada: si el navegador guarda «redcafe_sesion» pero el
  *      servidor ya no tiene sesión, se limpia y no se muestra «Ya eres parte de
  *      la Red» a quien en realidad tiene que entrar o registrarse.

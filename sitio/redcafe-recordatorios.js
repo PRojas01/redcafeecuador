@@ -116,7 +116,7 @@
     if (document.getElementById('rc-admin-recordatorios')) return;
     var section=node('section','',{id:'rc-admin-recordatorios',class:'rc-recordatorios','data-redcafe-propio':'1'});
     section.appendChild(node('h2','Avisos y recordatorios'));
-    section.appendChild(node('p','Avisos internos para los miembros. Se entregan cuando acceden a sus recordatorios; no se envían correos ni avisos push.'));
+    section.appendChild(node('p','Avisos internos para los usuarios. Se entregan cuando acceden a sus recordatorios; no se envían correos ni avisos push.'));
     var form=node('form'), fields={};
     function field(key,label,type,required) {
       var l=node('label',label), input=node(type==='textarea'?'textarea':'input','',{name:key});
@@ -126,7 +126,7 @@
     field('titulo','Título','text',true).maxLength=100;
     field('texto','Mensaje','textarea',true).maxLength=400;
     field('enlace','Enlace interno (opcional)','text',false).placeholder='/marketplace/';
-    var roles=node('fieldset');roles.appendChild(node('legend','Destinatarios (sin seleccionar: todos los miembros)'));
+    var roles=node('fieldset');roles.appendChild(node('legend','Destinatarios (sin seleccionar: todos los usuarios)'));
     ['productor','comprador','vendedor','bar','exportador','barista','amante','asesor','transportista','pilador','certificador','proveedor'].forEach(function (r) {
       var label=node('label',r);label.appendChild(node('input','',{type:'checkbox',name:'rol',value:r}));roles.appendChild(label);
     });form.appendChild(roles);
@@ -151,7 +151,7 @@
       var d=await request('admin-list'); list.replaceChildren();
       d.campanas.forEach(function (c) {
         var a=node('article');a.appendChild(node('h3',c.titulo));a.appendChild(node('p',c.texto));
-        a.appendChild(node('p',(c.activo?'Activo':'Pausado')+' · '+(c.dias?'Cada '+c.dias+' días':'Una vez')+' · '+(c.roles.join(', ')||'Todos los miembros')));
+        a.appendChild(node('p',(c.activo?'Activo':'Pausado')+' · '+(c.dias?'Cada '+c.dias+' días':'Una vez')+' · '+(c.roles.join(', ')||'Todos los usuarios')));
         a.appendChild(button('Editar',function () {
           editing=c.id;['titulo','texto','enlace'].forEach(function(k){fields[k].value=c[k];});select.value=String(c.dias);
           ['inicio','fin'].forEach(function(k){var d=new Date(c[k]*1000);fields[k].value=c[k]?new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16):'';});
