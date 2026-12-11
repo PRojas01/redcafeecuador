@@ -193,7 +193,10 @@
        en siembra no tendrá nada que vender en dos o tres años. Para ese caso la
        guía es lo único que la plataforma le puede dar hoy, así que se adelanta.
        En cuanto publica su primer lote, la recomendación vuelve a ser vender. */
-    if (vendedorCafe && sinLotes) {
+    /* «Empieza por tu finca» lleva a la guía de finca, que es solo para
+       productores: a vendedores, exportadores o piladores sin lotes se les
+       sigue proponiendo publicar. */
+    if (tieneRol(usuario, ["productor"]) && sinLotes) {
       primaryHref = "/panel/?ver=guias";
       primaryText = "Empieza por tu finca";
       primaryBoton = "Abrir mi guía";
@@ -215,7 +218,7 @@
       primaryDesc = "Catación, pilado, transporte, asesoría o insumos: publícalo para que productores y compradores de la Red te contraten.";
     }
     // La segunda tarjeta lleva a lo que la primera no cubre.
-    if (vendedorCafe && sinLotes) {
+    if (tieneRol(usuario, ["productor"]) && sinLotes) {   // misma condición que «Empieza por tu finca»
       return '' +
         '<div class="redcafe-panel-next-actions" data-redcafe-propio="1">' +
           '<article class="redcafe-panel-next-card is-primary">' +

@@ -32,7 +32,8 @@ const BASE: Atajo[] = [
 
 // Las guías son para quien maneja un cafetal o vende; a un comprador o a un
 // transportista solo le ocuparían sitio.
-const ROLES_GUIA = ["productor", "vendedor", "exportador", "bar", "barista", "asesor", "admin"];
+// Pedro (2026-12-11): las guías, de finca y de negocio, solo para productores.
+const ROLES_GUIA = ["productor"];
 
 function atajosPara(roles: string[]): Atajo[] {
   const lista = BASE.slice();

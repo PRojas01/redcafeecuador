@@ -144,11 +144,11 @@
     });
   }
 
-  /* La guía de finca es solo para perfiles de productor: el servidor dice
-     cuáles corresponden al miembro (estado.permitidas). */
+  /* Las guías son solo para perfiles de productor: el servidor dice cuáles
+     corresponden al miembro (estado.permitidas); sin ninguna no se pinta nada. */
   function guiasVisibles() {
     var todas = (window.REDCAFE_GUIAS && window.REDCAFE_GUIAS.guias) || [];
-    if (!estado.permitidas) return todas.filter(function (g) { return g.id !== "finca"; });
+    if (!estado.permitidas) return [];
     return todas.filter(function (g) { return estado.permitidas.indexOf(g.id) !== -1; });
   }
 
@@ -626,9 +626,9 @@
     ]).then(function (res) {
       if (!res[0] || !res[0].ok) return false;
       estado.avance = (res[0].data && res[0].data.avance) || {};
-      estado.permitidas = (res[0].data && res[0].data.guias) || ["negocio"];
+      estado.permitidas = (res[0].data && res[0].data.guias) || [];
       estado.registros = (res[1] && res[1].ok && res[1].data && res[1].data.registros) || {};
-      return true;
+      return estado.permitidas.length > 0;
     });
   }
 
