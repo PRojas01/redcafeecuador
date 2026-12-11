@@ -1,6 +1,7 @@
 // Port de api/difusion.php: campañas de WhatsApp que la administración envía
 // a mano (enlaces wa.me). Solo guarda la lista congelada y lo ya enviado.
-import { fail, type Ctx, type Modulo } from "../lib/http.js";
+import { Cruda, fail, type Ctx, type Modulo } from "../lib/http.js";
+import { contactosFiltrados, csvContactos, leerFiltrosContactos, type FiltrosContactos } from "../lib/contactos.js";
 import { listar, mutar, type Doc } from "../lib/docs.js";
 import { miembroRoles, tieneRol, usuarioActual } from "../lib/usuarios.js";
 import { aceptaWhatsapp, filtrarMiembros, leerFiltros, siNo, telefonoInternacional, whatsappDe } from "../lib/audiencia.js";
@@ -43,7 +44,31 @@ function enlaceFinal(e: string): string {
 }
 const buscar = async (id: string) => (await listar("difusiones")).find((c) => str(c.id) === id) ?? null;
 
+const describirFiltros = (f: FiltrosContactos) =>
+  [f.roles.length ? `perfiles: ${f.roles.join(", ")}` : "todos los perfiles", f.provincia ? `provincia: ${f.provincia}` : "",
+    f.curso ? `curso: ${f.curso}` : "", f.segmento !== "todos" ? `segmento: ${f.segmento}` : "",
+    `consentimiento: ${f.consentimiento}`, f.incluir_bajas ? "con bajas" : ""].filter(Boolean).join(" · ");
+
 const acciones: Modulo["acciones"] = {
+  /** Cuántos contactos saldrían en la descarga (sin datos personales). */
+  async contactos_resumen(ctx) {
+    await soloAdmin(ctx);
+    const f = leerFiltrosContactos(ctx.in);
+    const r = await contactosFiltrados(f);
+    return { total: r.filas.length, bajas_excluidas: r.bajas_excluidas, filtros: f };
+  },
+  /** Descarga CSV de la base de contactos para campañas; cada descarga queda en la actividad. */
+  async contactos(ctx) {
+    await soloAdmin(ctx);
+    const f = leerFiltrosContactos(ctx.in);
+    const { filas } = await contactosFiltrados(f);
+    await registrarActividad(ctx, "contactos-descargados", { objeto_tipo: "contactos", objeto_id: "", detalle: `Descarga de ${filas.length} contactos (${describirFiltros(f)})` });
+    const sello = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+    return new Cruda(csvContactos(filas), "text/csv; charset=utf-8", 200, {
+      "Content-Disposition": `attachment; filename="redcafe-contactos-${sello}.csv"`,
+      "Cache-Control": "no-store, private", "X-Robots-Tag": "noindex",
+    });
+  },
   async destinatarios(ctx) {
     await soloAdmin(ctx);
     const f = filtros(ctx.in);

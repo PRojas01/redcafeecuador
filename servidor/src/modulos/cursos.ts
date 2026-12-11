@@ -6,6 +6,7 @@ import { exigirDerechos } from "../lib/derechos.js";
 // Cambios: el CSV neutraliza fórmulas (=, +, -, @) para que abrirlo en Excel
 // no ejecute nada, y cada escritura del curso es atómica.
 import { Cruda, fail, type Ctx, type Modulo } from "../lib/http.js";
+import { celdaCsv } from "../lib/util.js";
 import { listar, mapa, mutar, mutarMapa, type Doc } from "../lib/docs.js";
 import { db } from "../lib/db.js";
 import { aDoc, miembroRoles, requiereUsuario, tieneRol, todosLosMiembros, usuarioActual } from "../lib/usuarios.js";
@@ -307,12 +308,7 @@ async function asociadosDetalle(c: Doc) {
 const ETIQUETAS: Record<string, string> = { pendiente: "Pendiente", matriculado: "Matriculado", aprobado: "Aprobado", rechazado: "Rechazado" };
 /** Celda CSV (separador «;»). Neutraliza fórmulas: una celda que empieza por
  *  =, +, -, @, tab o retorno se ejecutaría al abrir el archivo en Excel. */
-export function celdaCsv(v: string): string {
-  v = v.trim();
-  if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;
-  if (/[;\n"]/.test(v)) v = '"' + v.replace(/"/g, '""') + '"';
-  return v;
-}
+export { celdaCsv };
 
 /** Mantiene el catálogo corto («cursos») alineado con el curso completo. */
 async function sincronizarCatalogo(c: Doc | null, idBorrar?: string) {
