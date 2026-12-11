@@ -25,16 +25,27 @@ for (const [nombre, opts] of [["movil", devices["iPhone 13"]], ["escritorio", { 
   await page.goto(BASE + "/marketplace/", { waitUntil: "networkidle" });
   await page.waitForSelector(".rc-anadir", { timeout: 20000 });
   await page.evaluate(() => localStorage.removeItem("redcafe-carrito-v1"));
+  // Al abrir: «Todos» muestra cafés y servicios juntos; las pestañas filtran.
+  caso(`${nombre}: abre en «Todos»`, (await page.locator('[data-redcafe-tab="todos"].bg-coffee-900').count()) === 1);
   const botonesLote = page.locator('.rc-anadir[data-rc-tipo="lote"]');
-  caso(`${nombre}: un botón por café comprable (${comprables.length})`, (await botonesLote.count()) === comprables.length, await botonesLote.count());
-  const agotados = lotes.filter((l) => l.disponibilidad === "agotado").map((l) => l.id);
-  for (const id of agotados) caso(`${nombre}: sin botón en lote agotado`, (await page.locator(`article[data-redcafe-api-lote="${id}"] .rc-anadir`).count()) === 0);
-  for (let i = 0; i < (await botonesLote.count()); i++) { const bt = botonesLote.nth(i); await bt.evaluate((e) => e.scrollIntoView({ block: "center" })); await bt.click(); await page.waitForTimeout(150); }
-  await page.locator('[data-redcafe-tab="servicios"]').first().click();
-  await page.waitForTimeout(1200);
   const botonesServ = page.locator('.rc-anadir[data-rc-tipo="servicio"]');
+  await page.waitForTimeout(800);
+  caso(`${nombre}: un «Comprar» por café comprable (${comprables.length})`, (await botonesLote.count()) === comprables.length, await botonesLote.count());
   const propios = servs.filter((s) => (s.proveedor_id || s.owner_id) === me.id).length;
-  caso(`${nombre}: un botón por servicio (${servs.length - propios})`, (await botonesServ.count()) === servs.length - propios || (await botonesServ.count()) === servs.length, await botonesServ.count());
+  caso(`${nombre}: un botón por servicio en «Todos» (${servs.length - propios})`, (await botonesServ.count()) === servs.length - propios, await botonesServ.count());
+  const rotulos = await page.locator(".rc-anadir span").allTextContents();
+  caso(`${nombre}: rótulos «Comprar» o «Solicitar»`, rotulos.every((t) => t === "Comprar" || t === "Solicitar") && rotulos.includes("Comprar"), rotulos.join(","));
+  const contactarVisibles = await page.locator("article:has(.rc-anadir)").evaluateAll((as) => as.filter((a) => [...a.querySelectorAll(".redcafe-contactar, [data-solicitar-servicio], a.btn-primary")].some((x) => x.offsetParent !== null)).length);
+  caso(`${nombre}: ya no se ve «Contactar» ni «Solicitar servicio» donde está «Comprar»`, contactarVisibles === 0, contactarVisibles);
+  const agotados = lotes.filter((l) => l.disponibilidad === "agotado").map((l) => l.id);
+  for (const id of agotados) caso(`${nombre}: sin «Comprar» en lote agotado`, (await page.locator(`article[data-redcafe-api-lote="${id}"] .rc-anadir`).count()) === 0);
+  if (nombre === "movil") await page.screenshot({ path: `${OUT}/${nombre}-todos.png` });
+  await page.locator('[data-redcafe-tab="lotes"]').first().click(); await page.waitForTimeout(700);
+  caso(`${nombre}: pestaña Cafés filtra (sin servicios)`, (await botonesServ.count()) === 0 && (await botonesLote.count()) === comprables.length);
+  await page.locator('[data-redcafe-tab="servicios"]').first().click(); await page.waitForTimeout(700);
+  caso(`${nombre}: pestaña Servicios filtra (sin cafés)`, (await botonesLote.count()) === 0 && (await botonesServ.count()) === servs.length - propios);
+  await page.locator('[data-redcafe-tab="todos"]').first().click(); await page.waitForTimeout(900);
+  for (let i = 0; i < (await botonesLote.count()); i++) { const bt = botonesLote.nth(i); await bt.evaluate((e) => e.scrollIntoView({ block: "center" })); await bt.click(); await page.waitForTimeout(150); }
   for (let i = 0; i < (await botonesServ.count()); i++) { const bt = botonesServ.nth(i); await bt.evaluate((e) => e.scrollIntoView({ block: "center" })); await bt.click(); await page.waitForTimeout(150); }
   if (nombre === "movil") await page.screenshot({ path: `${OUT}/${nombre}-servicios.png` });
   const enCarrito = await page.evaluate(() => JSON.parse(localStorage.getItem("redcafe-carrito-v1") || "[]"));
