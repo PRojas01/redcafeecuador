@@ -139,9 +139,11 @@
     var st = document.createElement("style");
     st.id = "rc-carrito-estilos";
     st.textContent =
-      ".rc-anadir{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border:1.5px solid #8C3604;border-radius:4px;background:#fff;color:#8C3604;font:700 14px/1.1 Figtree,Inter,system-ui,sans-serif;cursor:pointer}" +
-      ".rc-anadir:hover{background:#fbf1e8}.rc-anadir:focus-visible{outline:3px solid #f7d08a;outline-offset:2px}" +
-      ".rc-anadir.es-dentro{background:#2f6b45;border-color:#2f6b45;color:#fff}" +
+      "body .rc-anadir{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 16px;border:1.5px solid #8C3604;border-radius:4px;background:#8C3604 !important;color:#fff !important;font:700 14px/1.1 Figtree,Inter,system-ui,sans-serif;cursor:pointer}" +
+      // «Comprar» ocupa el lugar de «Contactar» / «Solicitar servicio»: el botón de React queda fuera de la vista.
+      "[data-rc-reemplazado]{display:none !important}" +
+      "body .rc-anadir:hover{background:#6f2b03 !important}.rc-anadir:focus-visible{outline:3px solid #f7d08a;outline-offset:2px}" +
+      "body .rc-anadir.es-dentro{background:#2f6b45 !important;border-color:#2f6b45;color:#fff !important}" +
       ".rc-anadir svg,.rc-carrito-fab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
       "body .rc-carrito-fab.fixed{position:fixed;left:16px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:9997;display:flex;align-items:center;gap:8px;min-height:48px;padding:10px 16px;border:0;border-radius:999px;background:#8C3604;color:#fff;font:700 15px/1 Figtree,Inter,system-ui,sans-serif;box-shadow:0 8px 22px rgba(59,26,12,.28);cursor:pointer}" +
       "body .rc-carrito-fab.fixed[hidden]{display:none}" +
@@ -443,10 +445,12 @@
   }
 
   /* ── Botones «Añadir al carrito» ─────────────────────────────────── */
-  function crearBotonAnadir(obtener) {
+  // «Comprar» para lo que tiene precio; «Solicitar» para servicios gratis o a convenir.
+  function crearBotonAnadir(obtener, rotulo) {
     var b = el("button", "rc-anadir");
     b.type = "button";
-    b.innerHTML = ICONO + "<span>Añadir al carrito</span>";
+    b.setAttribute("data-rc-rotulo", rotulo || "Comprar");
+    b.innerHTML = ICONO + "<span>" + (rotulo || "Comprar") + "</span>";
     b.addEventListener("click", function (e) {
       e.preventDefault(); e.stopPropagation();
       b.disabled = true;
@@ -458,13 +462,16 @@
     });
     return b;
   }
+  function reemplazar(lista) {
+    for (var i = 0; i < lista.length; i++) if (!lista[i].classList.contains("rc-anadir")) lista[i].setAttribute("data-rc-reemplazado", "");
+  }
   function marcarBotones() {
     var bs = document.querySelectorAll(".rc-anadir[data-rc-tipo]");
     for (var i = 0; i < bs.length; i++) {
       var b = bs[i], x = buscar(b.getAttribute("data-rc-tipo"), b.getAttribute("data-rc-id"));
       b.classList.toggle("es-dentro", !!x);
       var t = b.querySelector("span");
-      var texto = x ? "En el carrito (" + x.cantidad + ") · añadir otro" : "Añadir al carrito";
+      var texto = x ? "En el carrito (" + x.cantidad + ") · +1" : (b.getAttribute("data-rc-rotulo") || "Comprar");
       if (t && t.textContent !== texto) t.textContent = texto; // sin cambios no hay mutación (el observador no entra en bucle)
     }
   }
@@ -490,8 +497,10 @@
       var id = art.getAttribute("data-redcafe-api-lote");
       if (!id || art.getAttribute("data-disponibilidad") === "agotado" || art.querySelector(".redcafe-etiqueta-demo")) return;
       var fila = art.querySelector(".mt-4.flex") || art;
-      var b = crearBotonAnadir(function () { return loteDe(id); });
+      var b = crearBotonAnadir(function () { return loteDe(id); }, "Comprar");
       b.setAttribute("data-rc-tipo", "lote"); b.setAttribute("data-rc-id", id);
+      // «Contactar» / «Solicitar este lote» / «Entra para contactar…» → «Comprar» (sin sesión se pide entrar al enviar).
+      reemplazar(fila.querySelectorAll(".btn-primary, .redcafe-contactar"));
       fila.appendChild(b);
     })(ts[i]);
     // Ficha del lote.
@@ -504,8 +513,10 @@
       if (idf && idf !== "ficha" && !sec.querySelector(".redcafe-etiqueta-demo")) {
         loteDe(idf).then(function (linea) {
           if (!linea) return;
-          var bf = crearBotonAnadir(function () { return loteDe(idf); });
+          var bf = crearBotonAnadir(function () { return loteDe(idf); }, "Comprar");
           bf.setAttribute("data-rc-tipo", "lote"); bf.setAttribute("data-rc-id", idf);
+          // «Solicitar este lote» y «Entra para contactar…» → «Comprar». «Contactar por WhatsApp» queda para preguntas.
+          reemplazar(ficha.querySelectorAll(".btn-primary"));
           ficha.insertBefore(bf, ficha.firstChild);
           marcarBotones();
         });
@@ -520,11 +531,13 @@
       var id = sol ? sol.getAttribute("data-solicitar-servicio") : "";
       var h = art.querySelector("h3");
       var titulo = h ? h.textContent.trim() : "";
-      var b = crearBotonAnadir(function () { return servicioDe(id, titulo); });
+      var precioTxt = (art.querySelector("p.text-lg") || {}).textContent || "";
+      var b = crearBotonAnadir(function () { return servicioDe(id, titulo); }, /gratis|a convenir/i.test(precioTxt) ? "Solicitar" : "Comprar");
       if (id) { b.setAttribute("data-rc-tipo", "servicio"); b.setAttribute("data-rc-id", id); }
+      reemplazar(art.querySelectorAll('[data-solicitar-servicio], a.btn-primary[href="/login/"]'));
       b.style.marginTop = "10px";
       var ultimo = sol || art.querySelector("a.btn-primary");
-      if (ultimo && ultimo.parentNode === art) { b.style.marginLeft = "8px"; art.insertBefore(b, ultimo.nextSibling); }
+      if (ultimo && ultimo.parentNode === art) art.insertBefore(b, ultimo.nextSibling);
       else art.appendChild(b);
       // Servicios que enlazan a su ficha (cursos de pago de Legacy → Academia).
       cargarCatalogo().then(function (cat) {
@@ -543,8 +556,9 @@
       var art = a.closest("article");
       if (art && art.querySelector(".redcafe-service-plan-badge")) return; // ya lo atiende el bucle anterior
       var id = a.getAttribute("data-solicitar-servicio");
-      var b = crearBotonAnadir(function () { return servicioDe(id, ""); });
+      var b = crearBotonAnadir(function () { return servicioDe(id, ""); }, "Solicitar");
       b.setAttribute("data-rc-tipo", "servicio"); b.setAttribute("data-rc-id", id);
+      reemplazar([a]);
       a.parentNode.insertBefore(b, a.nextSibling);
     })(sueltos[k]);
     marcarBotones();
