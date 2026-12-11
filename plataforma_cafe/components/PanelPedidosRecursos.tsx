@@ -239,7 +239,7 @@ export function RecursosPanel() {
             <p className="rotulo text-filtrado-600">Cómo garantizamos la confianza</p>
             <h3>Una Red basada en personas reales</h3>
             <p>
-              La confianza comienza sabiendo con quién estás conectando: perfil claro, información de finca o empresa y contacto directo entre miembros.
+              La confianza comienza sabiendo con quién estás conectando: perfil claro, información de finca o empresa y contacto directo entre usuarios.
             </p>
             <a href="/servicios/">Ver cómo funciona →</a>
           </article>

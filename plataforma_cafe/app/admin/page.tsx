@@ -159,7 +159,7 @@ export default function AdminPage() {
   { id: "pedidos", label: "Pedidos" },
   { id: "ordenes", label: "Órdenes" },
   { id: "cotizaciones", label: "Cotizaciones" },
-  { id: "miembros", label: "Miembros" },
+  { id: "miembros", label: "Usuarios" },
   { id: "avisos", label: "Mensajes" },
   { id: "reportes", label: "Reportes" },
   { id: "moderacion", label: "Moderación" },
@@ -296,7 +296,7 @@ function DashboardTab({ stats }: { stats: Record<string, unknown> | null }) {
  return (
  <div className="space-y-6">
  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
- <KpiCard label="Miembros totales" valor={String(counts.members ?? 0)} icono={<Icono nombre="comunidad" className="h-6 w-6" />} />
+ <KpiCard label="Usuarios totales" valor={String(counts.members ?? 0)} icono={<Icono nombre="comunidad" className="h-6 w-6" />} />
  <KpiCard label="Lotes publicados" valor={String(counts.lotes ?? 0)} icono={<Icono nombre="marketplace" className="h-6 w-6" />} />
  <KpiCard label="Pedidos totales" valor={String(counts.pedidos ?? 0)} icono={<Icono nombre="administracion" className="h-6 w-6" />} />
  <KpiCard label="Ingresos" valor={"$" + (counts.ingresos_totales ?? 0).toLocaleString()} icono={<Icono nombre="precio" className="h-6 w-6" />} />
@@ -304,10 +304,10 @@ function DashboardTab({ stats }: { stats: Record<string, unknown> | null }) {
 
  <div className="grid gap-4 md:grid-cols-3">
  <div className="rounded-2xl border border-cafe/10 bg-white p-5">
- <p className="text-xs font-semibold uppercase tracking-widest text-pizarra/60">Miembros por rol</p>
+ <p className="text-xs font-semibold uppercase tracking-widest text-pizarra/60">Usuarios por rol</p>
  <ul className="mt-3 space-y-1.5">
  {Object.entries(miembrosRol).length === 0 ? (
- <li className="text-sm text-pizarra/40">Sin miembros aún.</li>
+ <li className="text-sm text-pizarra/40">Sin usuarios aún.</li>
  ) : Object.entries(miembrosRol).map(([r, n]) => (
  <li key={r} className="flex items-center justify-between text-sm">
  <span className="capitalize text-pizarra/70">{r}</span>
@@ -424,7 +424,7 @@ function ValidacionTab() {
  </tr>
  ))}
  {filtered.length === 0 && (
- <tr><td colSpan={5} className="px-3 py-6 text-center text-pizarra/50">Sin miembros en este filtro.</td></tr>
+ <tr><td colSpan={5} className="px-3 py-6 text-center text-pizarra/50">Sin usuarios en este filtro.</td></tr>
  )}
  </tbody>
  </table>
@@ -740,8 +740,8 @@ function MiembrosTab() {
  <Modal
  abierto={confReset !== null}
  onCerrar={() => setConfReset(null)}
- titulo="Reset de datos del miembro"
- descripcion={confReset ? `Esto borrará TODOS los datos de ${confReset.nombre}: pedidos, lotes, ratings, chats. El miembro quedará inactivo.` : undefined}
+ titulo="Reset de datos del usuario"
+ descripcion={confReset ? `Esto borrará TODOS los datos de ${confReset.nombre}: pedidos, lotes, ratings, chats. El usuario quedará inactivo.` : undefined}
  pie={
  <>
  <button className="btn-ghost" onClick={() => setConfReset(null)}>Cancelar</button>
@@ -752,7 +752,7 @@ function MiembrosTab() {
  <Modal
  abierto={confEliminarM !== null}
  onCerrar={() => setConfEliminarM(null)}
- titulo="Eliminar miembro"
+ titulo="Eliminar usuario"
  descripcion={confEliminarM ? `¿ELIMINAR PERMANENTEMENTE a ${confEliminarM.nombre}? Esta acción no se puede deshacer.` : undefined}
  pie={
  <>
@@ -2037,10 +2037,10 @@ function CuentaAdminTab() {
 
  {/* Gestión de miembros - reset password */}
  <div className="rounded-2xl border border-cafe/10 bg-white p-5">
- <p className="text-xs font-semibold uppercase tracking-widest text-pizarra/60">Resetear contraseña de un miembro</p>
+ <p className="text-xs font-semibold uppercase tracking-widest text-pizarra/60">Resetear contraseña de un usuario</p>
  <h2 className="font-titulo text-xl font-bold text-cafe">Cambiar contraseña a cualquier usuario</h2>
  <p className="mt-1 text-sm text-pizarra/60">
- Ve al tab <strong>"Miembros"</strong>, selecciona el usuario y usa el botón " Reset pass".
+ Ve al tab <strong>"Usuarios"</strong>, selecciona el usuario y usa el botón " Reset pass".
  </p>
  </div>
  </div>

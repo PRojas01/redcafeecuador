@@ -123,8 +123,8 @@ export default function ChatPage() {
  <p className="text-sm font-semibold uppercase tracking-widest text-cereza">Mensajería</p>
  <h1 className="mt-1 font-titulo text-3xl font-bold text-cafe">Chat de operaciones</h1>
  <p className="mt-2 text-sm text-pizarra/70">
- Entre miembros, el chat se activa cuando existe una cotización, pedido o compra.
- Todos los miembros también pueden escribir a administración para soporte.
+ Entre usuarios, el chat se activa cuando existe una cotización, pedido o compra.
+ Todos los usuarios también pueden escribir a administración para soporte.
  </p>
 
  <div className="mt-6 grid gap-4 lg:grid-cols-3">

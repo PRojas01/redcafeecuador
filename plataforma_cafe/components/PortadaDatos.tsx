@@ -51,7 +51,7 @@ export function CifrasRed() {
   if (d === null || (d && !(d.miembros > 0))) return null;
   const n = (v?: number) => (d ? String(v ?? 0) : "—");
   const datos: Array<[string, string]> = [
-    [n(d?.miembros), "miembros en la Red"],
+    [n(d?.miembros), "usuarios en la Red"],
     [n(d?.productores), "productores"],
     [n(d?.compran_cafe), "compradores, tostadores y exportadores"],
     [n(d?.provincias), "provincias representadas"],
@@ -135,7 +135,7 @@ export function ProvinciasReales() {
           <small>
             {x.lotes > 0
               ? " · " + x.lotes + (x.lotes === 1 ? " lote" : " lotes")
-              : " · " + x.miembros + (x.miembros === 1 ? " miembro" : " miembros")}
+              : " · " + x.miembros + (x.miembros === 1 ? " usuario" : " usuarios")}
           </small>
         </span>
       ))}

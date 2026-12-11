@@ -21,7 +21,7 @@ export async function revisar(): Promise<string[]> {
   }
   const lotes = await listar("lotes");
   const sinPrecio = lotes.filter((l) => !l.demo && !l.oculto && (["semilla", "plantula"].includes(str(l.estado)) ? Number(l.precioUnidad) || 0 : Number(l.precioSaco) || 0) <= 0).length;
-  if (sinPrecio) fallos.push(`${sinPrecio} lote(s) de miembros publicados sin precio: se ven en el Marketplace pero no se pueden negociar.`);
+  if (sinPrecio) fallos.push(`${sinPrecio} lote(s) de usuarios publicados sin precio: se ven en el Marketplace pero no se pueden negociar.`);
   const ids = new Set((await db.usuario.findMany({ select: { id: true } })).map((u) => u.id));
   const huerfanos = lotes.filter((l) => !l.demo && str(l.productor_id) && !ids.has(str(l.productor_id))).length;
   if (huerfanos) fallos.push(`${huerfanos} lote(s) cuyo dueño ya no está registrado.`);

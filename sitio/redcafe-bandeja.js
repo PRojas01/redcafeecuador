@@ -1,4 +1,4 @@
-/* Red Café Ecuador — bandeja del miembro
+/* Red Café Ecuador — bandeja del usuario
    ------------------------------------------------------------------
    Mensajes y solicitudes de pedido en un mismo sitio. Antes estaban en cuatro:
    las conversaciones en /chat/, los pedidos en una sección del panel, los
@@ -125,7 +125,7 @@
       ? mensajes.map(function (m) {
           var mio = String(m.from || "") === yo;
           return '<div class="redcafe-band-msg' + (mio ? " es-mio" : "") + '">' +
-            "<strong>" + esc(mio ? "Usted" : (m.from_nombre || "Miembro")) + "</strong>" +
+            "<strong>" + esc(mio ? "Usted" : (m.from_nombre || "Usuario")) + "</strong>" +
             "<p>" + esc(m.text || "") + "</p>" +
             "<span>" + esc(cuando(m.ts)) + "</span></div>";
         }).join("")

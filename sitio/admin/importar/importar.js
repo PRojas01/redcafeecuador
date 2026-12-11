@@ -64,7 +64,7 @@
   $("aplicar").addEventListener("click", function () {
     var sinc = (document.querySelector('input[name="modo"]:checked') || {}).value === "sincronizar";
     var aviso = sinc
-      ? "¿Sincronizar con el sitio antiguo? Los miembros existentes se actualizan y el contenido de cada colección del paquete SUSTITUYE al de la base."
+      ? "¿Sincronizar con el sitio antiguo? Los usuarios existentes se actualizan y el contenido de cada colección del paquete SUSTITUYE al de la base."
       : "¿Importar los datos reales en la base? Lo que ya exista no se duplica.";
     if (window.confirm(aviso)) enviar("aplicar");
   });
@@ -80,7 +80,7 @@
       if (x.codigo === 403) { $("estado").innerHTML = ""; texto($("estado"), "Primero entra como administrador en /admin/ y vuelve a esta página.", "error"); return; }
       if (!x.j.ok) return texto($("estado"), x.j.error || "No disponible.", "error");
       var d = x.j.data;
-      texto($("estado"), "Base actual: " + d.usuarios + " miembros y " + d.documentos + " registros de contenido." + (d.ya_importado ? " Ya se importó antes: para traer los cambios del sitio antiguo usa «Sincronizar»." : ""));
+      texto($("estado"), "Base actual: " + d.usuarios + " usuarios y " + d.documentos + " registros de contenido." + (d.ya_importado ? " Ya se importó antes: para traer los cambios del sitio antiguo usa «Sincronizar»." : ""));
       if (d.ya_importado) { var r = document.querySelector('input[name="modo"][value="sincronizar"]'); if (r) r.checked = true; }
       $("form").hidden = false;
     })

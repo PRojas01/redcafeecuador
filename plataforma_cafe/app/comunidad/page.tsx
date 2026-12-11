@@ -91,7 +91,7 @@ export default function ComunidadPage() {
       </h1>
       <p className="mt-2 max-w-2xl text-text-secondary">
         Comparte experiencias, preguntas, oportunidades, recetas, eventos y conocimiento
-        con otros miembros de la Red.
+        con otros usuarios de la Red.
       </p>
 
       {me ? (

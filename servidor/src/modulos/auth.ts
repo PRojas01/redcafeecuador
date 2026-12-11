@@ -103,7 +103,7 @@ const acciones: Modulo["acciones"] = {
     }
     const m = aDoc((await db.usuario.findUnique({ where: { id } }))!);
     await enviarCorreo("welcome", email, { nombre, rol });
-    await notificarAdmins("miembro", "Nuevo miembro: " + nombre, "Perfil " + rol + (provincia ? " · " + provincia : "") + (pais !== "EC" ? " · " + pais : "") + ".", "/admin/");
+    await notificarAdmins("miembro", "Nuevo usuario: " + nombre, "Perfil " + rol + (provincia ? " · " + provincia : "") + (pais !== "EC" ? " · " + pais : "") + ".", "/admin/");
     iniciarSesion(ctx, id, false);
     await registrarActividad(ctx, "miembro-alta", { actor_id: id, actor: nombre, rol, objeto_tipo: "miembro", objeto_id: id, detalle: "Alta con perfil " + rol + (provincia ? " en " + provincia : "") + (pais !== "EC" ? " (" + pais + ")" : "") });
     await publicarAvisoComunidad("miembro", m);
@@ -173,7 +173,7 @@ const acciones: Modulo["acciones"] = {
       const token = randomBytes(24).toString("hex");
       await db.recuperacionPass.deleteMany({ where: { expira: { lt: new Date() } } });
       await db.recuperacionPass.create({ data: { usuarioId: fila.id, tokenHash: sha256(token), expira: new Date(Date.now() + 3600_000), ip: ctx.ip } });
-      await enviarCorreo("password_reset", email, { nombre: fila.nombre || "miembro de la Red", enlace: `${config.dominio}/recuperar/?token=${token}` });
+      await enviarCorreo("password_reset", email, { nombre: fila.nombre || "usuario de la Red", enlace: `${config.dominio}/recuperar/?token=${token}` });
     }
     return { enviado: true };
   },
@@ -252,7 +252,7 @@ const acciones: Modulo["acciones"] = {
     if (nueva.length > 200) fail("La nueva contraseña es demasiado larga.", 422);
     if (nueva !== str(ctx.in.confirm)) fail("La confirmación no coincide.", 422);
     const existe = await db.usuario.findUnique({ where: { id }, select: { id: true } });
-    if (!existe) fail("Miembro no encontrado.", 404);
+    if (!existe) fail("Usuario no encontrado.", 404);
     await db.usuario.update({ where: { id }, data: { passHash: await hashPass(nueva), passCambiadaEn: new Date(), extra: await extraCon(id, { updated_at: nowIso(), pass_reset_by: "admin" }) } });
     await db.sesion.deleteMany({ where: { usuarioId: id } });
     return { changed: true, id };

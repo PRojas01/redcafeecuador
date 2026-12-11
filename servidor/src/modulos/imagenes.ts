@@ -96,7 +96,7 @@ const acciones: Modulo["acciones"] = {
     if (!admin) {
       const todos = await items(), yo = str(u?.id);
       if (!(todos[k] && todos[k].subido_por === yo) && Object.values(todos).filter((i) => i.subido_por === yo).length >= MAX_POR_MIEMBRO) {
-        fail(`Cuota alcanzada: máximo ${MAX_POR_MIEMBRO} imágenes por miembro.`, 429);
+        fail(`Cuota alcanzada: máximo ${MAX_POR_MIEMBRO} imágenes por usuario.`, 429);
       }
     }
     const derechos = admin ? {} : await exigirDerechos(ctx, u!, "imagenes." + slot.ambito, recurso);

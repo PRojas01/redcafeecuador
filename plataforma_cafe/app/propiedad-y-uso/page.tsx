@@ -71,10 +71,10 @@ export default function PropiedadYUsoPage() {
  </Section>
 
  <Section titulo="3. Datos y privacidad">
- <Subsection titulo="3.1 Datos de miembros">
+ <Subsection titulo="3.1 Datos de usuarios">
  <p>
- <strong>Propiedad:</strong> Los datos publicados por cada miembro
- (lotes, descripciones, fotos, cataciones) pertenecen al miembro
+ <strong>Propiedad:</strong> Los datos publicados por cada usuario
+ (lotes, descripciones, fotos, cataciones) pertenecen al usuario
  que los publica. La plataforma solo los aloja y exhibe conforme a
  los Términos aceptados.
  </p>
@@ -93,7 +93,7 @@ export default function PropiedadYUsoPage() {
  <p>
  Los registros de producción, ventas, costos, siembras, turnos y
  demás bitácoras que cada miembro mantiene en su navegador son{" "}
- <strong>propiedad exclusiva del miembro</strong>. La plataforma
+ <strong>propiedad exclusiva del usuario</strong>. La plataforma
  NO los transmite al servidor.
  </p>
  </Subsection>

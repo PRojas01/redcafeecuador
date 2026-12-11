@@ -36,7 +36,7 @@ function enlaceAbsoluto(e: string): string {
 async function adminDeAvisos(ctx: Ctx): Promise<Doc> {
   const u = await usuarioActual(ctx);
   const admin = ctx.ses.d.admin ? u ?? { id: "admin", nombre: "Administración" } : u && tieneRol(ctx, u, "admin") ? u : null;
-  if (!admin) fail("Solo la administración envía avisos a otros miembros.", 403);
+  if (!admin) fail("Solo la administración envía avisos a otros usuarios.", 403);
   return admin;
 }
 
@@ -57,11 +57,11 @@ async function destinatarios(ctx: Ctx): Promise<Doc[]> {
   if (destino === "miembros") {
     let ids = ctx.in.ids;
     if (typeof ids === "string") ids = ids.split(",").map((s) => s.trim()).filter(Boolean);
-    if (!Array.isArray(ids) || !ids.length) fail("Indica al menos un miembro destinatario.", 422);
+    if (!Array.isArray(ids) || !ids.length) fail("Indica al menos un usuario destinatario.", 422);
     const quiero = new Set((ids as unknown[]).map((x) => str(x).trim()).filter(Boolean));
     return miembros.filter((m) => quiero.has(str(m.id)));
   }
-  fail("Destino no válido: usa todos, rol, filtro o miembros.", 422);
+  fail("Destino no válido: usa todos, rol, filtro o usuarios.", 422);
 }
 
 /* Avisos de curso del estudiante («Te matriculaste en…», «¿Sigues con…?»,
@@ -165,7 +165,7 @@ const acciones: Modulo["acciones"] = {
     }
     await registrarActividad(ctx, "aviso-admin-enviado", {
       actor_id: admin.id ?? "admin", actor: admin.nombre ?? "Administración", objeto_tipo: "notificacion",
-      detalle: `${titulo} · ${dest.length} miembro(s)` + (campana ? " en la campana" : "") + (porCorreo ? ` · ${correo.enviados} por correo` : "") + ".",
+      detalle: `${titulo} · ${dest.length} usuario(s)` + (campana ? " en la campana" : "") + (porCorreo ? ` · ${correo.enviados} por correo` : "") + ".",
     });
     return { enviados: campana ? dest.length : 0, destinatarios: dest.length, correo: porCorreo ? correo : null };
   },
@@ -184,12 +184,12 @@ const acciones: Modulo["acciones"] = {
     const objetivo = str(ctx.in.uid).trim();
     let uidM = u?.id ?? "";
     if (objetivo && objetivo !== uidM) {
-      if (!admin) fail("Solo la administración cambia las preferencias de otro miembro.", 403);
+      if (!admin) fail("Solo la administración cambia las preferencias de otro usuario.", 403);
       uidM = objetivo;
     }
     if (!uidM) fail("No autenticado.", 401);
     const f = await db.usuario.findUnique({ where: { id: uidM } });
-    if (!f) fail("Miembro no encontrado.", 404);
+    if (!f) fail("Usuario no encontrado.", 404);
     const extra: Doc = { ...((f.extra as Doc) ?? {}) };
     const consent: Doc = { ...(extra.consentimientos ?? {}) };
     const ahora = nowIso(), origen = uidM === u?.id ? "preferencias" : "admin";
@@ -198,7 +198,7 @@ const acciones: Modulo["acciones"] = {
       if (!(campo in ctx.in)) continue;
       const v = siNo(ctx.in[campo], false);
       // La administración solo puede dar de baja, nunca dar un consentimiento en nombre del miembro.
-      if (v && origen === "admin") fail("El consentimiento solo lo puede dar el propio miembro.", 403);
+      if (v && origen === "admin") fail("El consentimiento solo lo puede dar el propio usuario.", 403);
       consent[clave] = { aceptado: v, fecha: ahora, version: origen };
       if (clave === "marketing") extra.acepta_marketing = v;
       cambios.push(`${campo}: ${v ? "sí" : "no"}`);

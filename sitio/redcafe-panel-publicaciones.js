@@ -1,7 +1,7 @@
-/* Red Café Ecuador — Mis publicaciones en el panel del miembro
+/* Red Café Ecuador — Mis publicaciones en el panel del usuario
    ------------------------------------------------------------------
    El panel listaba pedidos pero no exponía las publicaciones propias:
-   un miembro no podía ver ni corregir sus lotes ni sus servicios desde
+   un usuario no podía ver ni corregir sus lotes ni sus servicios desde
    su perfil, aunque la API (lotes.php / marketplace-servicios.php,
    action=update) ya autorizaba al dueño y al administrador.
 
@@ -95,8 +95,8 @@
     { k: "precio", label: "Precio (USD)", tipo: "number" },
     { k: "unidad", label: "Unidad", tipo: "text" },
     { k: "visibilidad", label: "Quién puede verlo", tipo: "select",
-      opciones: [["publico", "Todo el mundo"], ["registrados", "Solo miembros de la Red"]],
-      ayuda: "«Solo miembros»: solo lo verán quienes tengan cuenta en la Red" },
+      opciones: [["publico", "Todo el mundo"], ["registrados", "Solo usuarios de la Red"]],
+      ayuda: "«Solo usuarios»: solo lo verán quienes tengan cuenta en la Red" },
     { k: "descripcion", label: "Descripción", tipo: "textarea" }
   ];
 
@@ -642,7 +642,7 @@
         // Decisión del propietario (23 sep 2026): los lotes se publican siempre
         // en abierto; en los servicios manda su campo visibilidad.
         '<span class="redcafe-pub-tag redcafe-pub-tag-vis">' +
-          (tipo === "lote" || item.visibilidad !== "registrados" ? "Pública" : "Solo miembros") +
+          (tipo === "lote" || item.visibilidad !== "registrados" ? "Pública" : "Solo usuarios") +
         '</span>' +
       '</header>' +
       '<label class="redcafe-derechos"><input type="checkbox" name="acepta_derechos" required> Declaro que tengo los derechos sobre este contenido y asumo la responsabilidad ante cualquier reclamo de terceros.</label>' +
@@ -991,7 +991,7 @@
         '<div id="redcafe-pub-lista">' + skeletonPublicaciones(3) + '</div>' +
 
       '</div>';
-    // El panel del miembro (perfil, pedidos, estadísticas) va primero. Esta
+    // El panel del usuario (perfil, pedidos, estadísticas) va primero. Esta
     // sección se coloca después, justo antes del bloque de recursos del pie,
     // para no empujar hacia abajo lo que el usuario espera ver al entrar.
     var recursos = document.getElementById("redcafe-panel-resources");
@@ -1481,8 +1481,8 @@
      El formulario de React de /panel/?ver=publicar_servicio pide los datos
      (nombre, categoría, provincia, cobertura, precio, unidad, descripción e
      imágenes) pero envía a la API un payload FIJO sin visibilidad, y la API
-     ya no hereda la del perfil del miembro (20260923): sin el campo, todo
-     saldría público aunque el miembro quisiera «Solo miembros de la Red».
+     ya no hereda la del perfil del usuario (20260923): sin el campo, todo
+     saldría público aunque el usuario quisiera «Solo usuarios de la Red».
 
      Igual que con el lote: se oculta el formulario de React y se pinta uno
      propio con el campo «Quién puede verlo» y su aviso bajo él. */
@@ -1532,7 +1532,7 @@
         '<label class="redcafe-pub-label redcafe-pub-visibilidad"><span>Quién puede verlo</span>' +
           '<select class="redcafe-pub-input redcafe-visibilidad-select">' +
             '<option value="publico">Todo el mundo (recomendado)</option>' +
-            '<option value="registrados">Solo miembros de la Red</option>' +
+            '<option value="registrados">Solo usuarios de la Red</option>' +
           '</select>' +
           '<em class="redcafe-pub-ayuda redcafe-visibilidad-aviso" hidden>' + esc(AVISO_VISIBILIDAD) + '</em>' +
         '</label>' +
@@ -1632,9 +1632,9 @@
           '<div class="redcafe-publicar-ok" data-redcafe-propio="1">' +
         '<p class="redcafe-pub-rotulo">Publicar un servicio</p>' +
             '<h3>Tu servicio «' + esc(servicio.titulo) + '» ya está publicado' +
-              (servicio.visibilidad === "registrados" ? " y lo ven los miembros" : "") + '</h3>' +
+              (servicio.visibilidad === "registrados" ? " y lo ven los usuarios" : "") + '</h3>' +
             '<p>' + (servicio.visibilidad === "registrados"
-              ? "Está marcado como «Solo miembros de la Red»: solo lo verán quienes tengan cuenta."
+              ? "Está marcado como «Solo usuarios de la Red»: solo lo verán quienes tengan cuenta."
               : "Está en abierto: lo verá todo el mundo.") + '</p>' +
             '<p><a href="/marketplace/">Ver en el Marketplace</a> · ' +
             '<a href="/panel/?ver=publicar_servicio">Publicar otro servicio</a></p>' +

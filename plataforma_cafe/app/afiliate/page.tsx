@@ -73,7 +73,7 @@ const GUIA_PERFIL: Record<Rol, { titulo: string; texto: string; funciones: strin
   },
   certificador: {
     titulo: "Tu panel se enfoca en evaluaciones e informes",
-    texto: "Podrás ofrecer catación, verificación, informes técnicos y recibir solicitudes de miembros.",
+    texto: "Podrás ofrecer catación, verificación, informes técnicos y recibir solicitudes de usuarios.",
     funciones: ["Solicitudes de evaluación", "Informes técnicos", "Calificaciones de servicio"],
   },
   proveedor: {
@@ -103,7 +103,7 @@ const GUIA_PERFIL: Record<Rol, { titulo: string; texto: string; funciones: strin
   },
   asesor: {
     titulo: "Tu panel se enfoca en ofrecer asesoría",
-    texto: "Podrás publicar servicios, recibir solicitudes de miembros y construir reputación profesional con valoraciones.",
+    texto: "Podrás publicar servicios, recibir solicitudes de usuarios y construir reputación profesional con valoraciones.",
     funciones: ["Publicar asesorías", "Recibir solicitudes", "Calificaciones de clientes"],
   },
   admin: {
@@ -155,7 +155,7 @@ const INTRODUCCION_PERFIL: Record<Rol, IntroduccionPerfil> = {
     titulo: "Haz visible tu cafetería y organiza tu abastecimiento",
     texto: "Tu perfil conecta tu barra con productores, tostadores, proveedores, pedidos, servicios y valoración de clientes.",
     pasos: [
-      { n: "01", t: "Presentas tu cafetería", d: "Muestra ubicación, propuesta, cafés servidos y datos útiles para que otros miembros te encuentren." },
+      { n: "01", t: "Presentas tu cafetería", d: "Muestra ubicación, propuesta, cafés servidos y datos útiles para que otros usuarios te encuentren." },
       { n: "02", t: "Pides café y servicios", d: "Solicita lotes, insumos, equipos, asesoría, capacitación o soporte técnico desde marketplace." },
       { n: "03", t: "Construyes reputación", d: "Las calificaciones de servicio y experiencia ayudan a que tu cafetería gane visibilidad dentro de la Red." },
     ],
@@ -167,7 +167,7 @@ const INTRODUCCION_PERFIL: Record<Rol, IntroduccionPerfil> = {
     pasos: [
       { n: "01", t: "Accedes a formación", d: "La Academia y los contenidos de preparación quedan disponibles desde tu cuenta gratuita." },
       { n: "02", t: "Te conectas con la Red", d: "Puedes participar en comunidad, seguir cafeterías, conocer cafés de origen y abrir conversaciones relacionadas." },
-      { n: "03", t: "Construyes perfil profesional", d: "Tu actividad, servicios y valoraciones ayudan a mostrar experiencia ante cafeterías y miembros." },
+      { n: "03", t: "Construyes perfil profesional", d: "Tu actividad, servicios y valoraciones ayudan a mostrar experiencia ante cafeterías y usuarios." },
     ],
     cierre: "Cuando el barista comunica mejor el origen, el consumidor entiende mejor el valor del café ecuatoriano.",
   },
@@ -176,17 +176,17 @@ const INTRODUCCION_PERFIL: Record<Rol, IntroduccionPerfil> = {
     texto: "Tu perfil permite ofrecer servicios técnicos, responder pedidos y dejar evidencia verificable para productores, compradores y Redcafe.",
     pasos: [
       { n: "01", t: "Publicas tus servicios", d: "Catación, verificación de finca, análisis de calidad o informes técnicos pueden estar disponibles en marketplace." },
-      { n: "02", t: "Atiendes solicitudes", d: "Los miembros solicitan el servicio y tú puedes dar continuidad desde el panel." },
+      { n: "02", t: "Atiendes solicitudes", d: "Los usuarios solicitan el servicio y tú puedes dar continuidad desde el panel." },
       { n: "03", t: "Respaldas decisiones", d: "Los informes y calificaciones ayudan a que la negociación no dependa solo de la palabra." },
     ],
     cierre: "La verificación independiente aumenta la confianza de compradores y mejora la reputación del origen.",
   },
   proveedor: {
     titulo: "Publica productos, insumos y soporte para la cadena",
-    texto: "Tu cuenta está pensada para mostrar oferta, recibir solicitudes, cotizar y construir confianza con valoraciones de miembros.",
+    texto: "Tu cuenta está pensada para mostrar oferta, recibir solicitudes, cotizar y construir confianza con valoraciones de usuarios.",
     pasos: [
       { n: "01", t: "Muestras lo que ofreces", d: "Equipos, insumos, mantenimiento, instalación o soporte pueden organizarse como publicaciones o servicios." },
-      { n: "02", t: "Recibes pedidos", d: "Los miembros solicitan productos o servicios desde marketplace y el seguimiento queda en tu panel." },
+      { n: "02", t: "Recibes pedidos", d: "Los usuarios solicitan productos o servicios desde marketplace y el seguimiento queda en tu panel." },
       { n: "03", t: "Ganas reputación", d: "Las calificaciones permiten diferenciar proveedores confiables dentro de la Red." },
     ],
     cierre: "Un proveedor visible y evaluado ayuda a que la cadena trabaje con mejores herramientas y menos incertidumbre.",
@@ -195,7 +195,7 @@ const INTRODUCCION_PERFIL: Record<Rol, IntroduccionPerfil> = {
     titulo: "Ofrece rutas y logística para mover café con control",
     texto: "Tu perfil conecta cobertura, disponibilidad, solicitudes de flete y seguimiento de servicios logísticos.",
     pasos: [
-      { n: "01", t: "Publicas cobertura", d: "Indica zonas, rutas, tipo de carga y condiciones para que los miembros sepan cuándo solicitarte." },
+      { n: "01", t: "Publicas cobertura", d: "Indica zonas, rutas, tipo de carga y condiciones para que los usuarios sepan cuándo solicitarte." },
       { n: "02", t: "Recibes fletes", d: "Productores, compradores, tostadores o cafeterías pueden pedir transporte desde marketplace o panel." },
       { n: "03", t: "Registras continuidad", d: "El historial de pedidos y valoraciones ayuda a construir confianza operativa." },
     ],
@@ -206,7 +206,7 @@ const INTRODUCCION_PERFIL: Record<Rol, IntroduccionPerfil> = {
     texto: "Tu cuenta permite publicar capacidad, recibir solicitudes de pilado o beneficiado y registrar datos del servicio.",
     pasos: [
       { n: "01", t: "Presentas tu capacidad", d: "Describe ubicación, proceso, volumen, disponibilidad y condiciones del servicio." },
-      { n: "02", t: "Atiendes pedidos de miembros", d: "Los productores o comerciantes pueden solicitar procesamiento y revisar estado desde el panel." },
+      { n: "02", t: "Atiendes pedidos de usuarios", d: "Los productores o comerciantes pueden solicitar procesamiento y revisar estado desde el panel." },
       { n: "03", t: "Aportas datos al lote", d: "Humedad, merma, rendimiento y observaciones pueden fortalecer la trazabilidad." },
     ],
     cierre: "Un buen procesamiento conserva calidad y permite que cada lote llegue mejor preparado al mercado.",
@@ -236,14 +236,14 @@ const INTRODUCCION_PERFIL: Record<Rol, IntroduccionPerfil> = {
     texto: "Tu perfil permite publicar servicios, recibir solicitudes y construir reputación profesional dentro de la cadena cafetera.",
     pasos: [
       { n: "01", t: "Publicas tu especialidad", d: "Agronomía, calidad, procesos, finanzas, exportación o marca pueden mostrarse como servicios solicitables." },
-      { n: "02", t: "Recibes solicitudes", d: "Los miembros piden asesoría cuando la necesitan y el seguimiento queda asociado a la cuenta." },
+      { n: "02", t: "Recibes solicitudes", d: "Los usuarios piden asesoría cuando la necesitan y el seguimiento queda asociado a la cuenta." },
       { n: "03", t: "Demuestras resultados", d: "Las valoraciones y continuidad de casos ayudan a diferenciar servicios útiles de promesas generales." },
     ],
     cierre: "La asesoría correcta convierte información en mejoras concretas para fincas, negocios y servicios de la Red.",
   },
   admin: {
     titulo: "Administra la Red sin alterar la experiencia pública",
-    texto: "El panel admin debe permitir configurar contenido, servicios, miembros y operaciones con control, versionado y auditoría.",
+    texto: "El panel admin debe permitir configurar contenido, servicios, usuarios y operaciones con control, versionado y auditoría.",
     pasos: [
       { n: "01", t: "Editas con control", d: "Los cambios sensibles deben pasar por borrador, previsualización y publicación." },
       { n: "02", t: "Das seguimiento operativo", d: "Usuarios, pedidos, servicios, marketplace y calificaciones requieren continuidad desde admin." },
@@ -784,7 +784,7 @@ const introduccionPerfil = INTRODUCCION_PERFIL[rol];
                     onChange={() => setVisibilidad("registrados")}
                   />
                   <span>
-                    <b className="text-cafe">Solo miembros.</b> Te ven únicamente usuarios registrados.
+                    <b className="text-cafe">Solo usuarios.</b> Te ven únicamente usuarios registrados.
                   </span>
                 </label>
                 </div>

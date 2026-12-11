@@ -172,7 +172,7 @@ const limpio = (v: unknown, max: number) => {
 };
 const dinero = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-/** ¿Este lote puede aparecer en buscadores? Solo los públicos de miembros. */
+/** ¿Este lote puede aparecer en buscadores? Solo los públicos de usuarios. */
 export function loteIndexable(l: Doc | null | undefined): l is Doc {
   return !!l && !l.oculto && !l.demo && !l.ejemplo && str(l.visibilidad || "publico") === "publico";
 }

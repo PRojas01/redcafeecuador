@@ -14,7 +14,7 @@ export const metadata = {
 
 export default function TerminosPage() {
  return (
- <Layout titulo="Términos y Condiciones" resumen="Reglas que rigen el uso de la plataforma y la relación entre miembros.">
+ <Layout titulo="Términos y Condiciones" resumen="Reglas que rigen el uso de la plataforma y la relación entre usuarios.">
  <div className="rounded-lg border border-cafe/10 bg-white/70 p-4 text-sm leading-relaxed text-pizarra/75">
  <p className="font-semibold text-cafe">Estado de la plataforma · actualizado el 18 de agosto de 2026</p>
  <p className="mt-2">
@@ -27,11 +27,11 @@ export default function TerminosPage() {
  </ul>
  <p className="mt-2">
  Cada cláusula entrará en vigor cuando la función correspondiente se active y se anuncie a
- los miembros.
+ los usuarios.
  </p>
  </div>
  <Section titulo="Derechos y responsabilidad sobre el contenido">
- <p>Los miembros son responsables del contenido que suben y publican, y declaran que tienen los derechos para hacerlo. Red Café puede retirar el contenido ante un reclamo de terceros. La aceptación de esta declaración queda registrada con fecha y versión.</p>
+ <p>Los usuarios son responsables del contenido que suben y publican, y declaran que tienen los derechos para hacerlo. Red Café puede retirar el contenido ante un reclamo de terceros. La aceptación de esta declaración queda registrada con fecha y versión.</p>
  </Section>
  <Section titulo="1. Aceptación">
  <p>
@@ -49,7 +49,7 @@ export default function TerminosPage() {
  </p>
  <p>
  La Red no garantiza la exactitud de los datos declarados por los
- miembros ni el resultado comercial de las transacciones. Cada miembro
+ usuarios ni el resultado comercial de las transacciones. Cada usuario
  es responsable de la información que publica.
  </p>
  </Section>
@@ -101,9 +101,9 @@ export default function TerminosPage() {
  <li>Publicar información falsa o suplantar identidades.</li>
  <li>Manipular precios, scores de catación o métricas de calidad.</li>
  <li>Defraudar el sistema de escrow o cualquier mecanismo de pago.</li>
- <li>Acosar, amenazar o discriminar a otros miembros.</li>
+ <li>Acosar, amenazar o discriminar a otros usuarios.</li>
  <li>Usar la plataforma para actividades ilícitas.</li>
- <li>Intentar acceder a cuentas o datos de otros miembros.</li>
+ <li>Intentar acceder a cuentas o datos de otros usuarios.</li>
  </ul>
  <p>
  Las infracciones pueden llevar a la suspensión o cancelación de la
@@ -125,7 +125,7 @@ export default function TerminosPage() {
  </p>
  <ul>
  <li>Daños indirectos, lucro cesante o pérdida de oportunidades comerciales.</li>
- <li>Calidad, legalidad o autenticidad del café comercializado entre miembros.</li>
+ <li>Calidad, legalidad o autenticidad del café comercializado entre usuarios.</li>
  <li>Interrupciones del servicio por mantenimiento, fuerza mayor o causas técnicas.</li>
  </ul>
  </Section>
@@ -135,11 +135,11 @@ export default function TerminosPage() {
  <ul>
  <li>Se incumplen estos Términos (en especial la conducta prohibida del punto 6).</li>
  <li>Se detecta actividad fraudulenta o ilegal.</li>
- <li>El miembro lo solicita (cierre voluntario desde su panel).</li>
+ <li>El usuario lo solicita (cierre voluntario desde su panel).</li>
  </ul>
  <p className="mt-3 font-semibold text-cafe">Procedimiento</p>
  <ol className="ml-5 list-decimal space-y-1">
- <li><strong>Reporte o detección.</strong> Cualquier miembro puede reportar a otro desde su publicación o desde «¿Un problema?». La persona reportada no conoce la identidad de quien la reporta.</li>
+ <li><strong>Reporte o detección.</strong> Cualquier usuario puede reportar a otro desde su publicación o desde «¿Un problema?». La persona reportada no conoce la identidad de quien la reporta.</li>
  <li><strong>Revisión.</strong> La administración revisa los hechos y las pruebas, y puede pedir explicaciones a las partes por el chat de la Red o por correo.</li>
  <li><strong>Medida proporcional.</strong> Según la gravedad: advertencia, suspensión temporal (de 1 a 90 días) o bloqueo indefinido. Un bloqueo indefinido requiere pruebas documentadas.</li>
  <li><strong>Notificación.</strong> Se te informa por la plataforma y por correo de los hechos, la regla incumplida, la medida y su duración. Mientras la suspensión o el bloqueo estén vigentes, tus publicaciones no se muestran y no puedes iniciar sesión.</li>

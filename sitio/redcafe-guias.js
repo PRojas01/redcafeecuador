@@ -1,4 +1,4 @@
-/* Red Café Ecuador — guías paso a paso en el panel del miembro
+/* Red Café Ecuador — guías paso a paso en el panel del usuario
    ------------------------------------------------------------------
    Pinta las dos guías (finca y negocio) que define redcafe-guias-contenido.js,
    guarda el avance y las notas con api/guias.php y recoge las bitácoras de
@@ -145,7 +145,7 @@
   }
 
   /* Las guías son solo para perfiles de productor: el servidor dice cuáles
-     corresponden al miembro (estado.permitidas); sin ninguna no se pinta nada. */
+     corresponden al usuario (estado.permitidas); sin ninguna no se pinta nada. */
   function guiasVisibles() {
     var todas = (window.REDCAFE_GUIAS && window.REDCAFE_GUIAS.guias) || [];
     if (!estado.permitidas) return [];
@@ -270,7 +270,7 @@
   }
 
   /* La guía dice qué hacer y cuándo. Quien decide en su finca, quien aplica y
-     quien responde por el resultado es el miembro. Va arriba, antes de los
+     quien responde por el resultado es el usuario. Va arriba, antes de los
      pasos: aquí sí se actúa sobre plantas, dinero y trámites. */
   function avisoResponsabilidad() {
     return '<aside class="redcafe-aviso-referencial" role="note">' +
@@ -357,7 +357,7 @@
     vent.print();
   }
 
-  /* «Llevar a la IA»: arma un texto con lo que el miembro anotó para que lo
+  /* «Llevar a la IA»: arma un texto con lo que el usuario anotó para que lo
      pegue en el asistente que prefiera. No se envía nada a nadie: el texto se
      muestra, se puede editar y solo sale si la persona lo copia. No incluye
      nombre, cédula ni contacto. */

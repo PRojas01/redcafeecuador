@@ -20,8 +20,8 @@
 
   var ETIQUETA = {
     lote:     { titulo: "Lotes de café",     singular: "lote" },
-    servicio: { titulo: "Servicios de miembros", singular: "servicio" },
-    curso:    { titulo: "Cursos de miembros",   singular: "curso" },
+    servicio: { titulo: "Servicios de usuarios", singular: "servicio" },
+    curso:    { titulo: "Cursos de usuarios",   singular: "curso" },
     miembro:  { titulo: "Perfiles",          singular: "perfil" }
   };
 
@@ -304,8 +304,8 @@
 
   function iniciar() {
     if (!enRuta()) return;
-    // En /admin/ la sesión de administración no es la de ningún miembro, así
-    // que se pregunta directo. En /panel/ entran todos los miembros: se mira
+    // En /admin/ la sesión de administración no es la de ningún usuario, así
+    // que se pregunta directo. En /panel/ entran todos los usuarios: se mira
     // primero quién es para no dejarle un 403 en la consola a cada uno.
     if (location.pathname.indexOf("/admin") === 0) { preguntarALaApi(); return; }
 

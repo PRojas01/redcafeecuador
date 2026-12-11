@@ -5,11 +5,11 @@ import type { ReactNode } from "react";
 // openGraph de la portada, así que Google la tenía por duplicada de "/".
 export const metadata = {
  title: "Entrar",
- description: "Acceso de miembros de Red Café Ecuador: productores, compradores, tostadores y servicios.",
+ description: "Acceso de usuarios de Red Café Ecuador: productores, compradores, tostadores y servicios.",
  alternates: { canonical: "/login/" },
  openGraph: {
   title: "Entrar · Red Café Ecuador",
-  description: "Acceso de miembros de Red Café Ecuador: productores, compradores, tostadores y servicios.",
+  description: "Acceso de usuarios de Red Café Ecuador: productores, compradores, tostadores y servicios.",
   url: "/login/",
  },
  robots: {

@@ -310,8 +310,8 @@ export function CotizacionesPanel({ perfilActual }: { perfilActual: "solicitadas
           <EstadoVacio
             titulo={tab === "solicitadas" ? "Sin cotizaciones enviadas" : "Sin cotizaciones recibidas"}
             descripcion={tab === "solicitadas"
-              ? "Envía tu primera cotización desde el marketplace o el perfil de un miembro."
-              : "Las solicitudes de cotización de otros miembros aparecerán aquí."
+              ? "Envía tu primera cotización desde el marketplace o el perfil de un usuario."
+              : "Las solicitudes de cotización de otros usuarios aparecerán aquí."
             }
           />
         </div>

@@ -13,7 +13,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
 (function () {
   "use strict";
 
-  var VERSION = "20261211f";
+  var VERSION = "20261211g";
   var WAPP = "593968641376";
   var path = normalizePath(location.pathname);
   var homeAuthChecking = false;
@@ -547,7 +547,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    propia al final de <body>, después de hidratar. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var URL_SELLO = "/img/sello-redcafe.svg?v=20261211f";
+  var URL_SELLO = "/img/sello-redcafe.svg?v=20261211g";
   var capa = null, temporizador = 0, ultimaFirma = "";
   var BANDA = 120;
 
@@ -917,9 +917,9 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
 
 /* ===== v20261210b · Registro más atractivo =====
    Cifras de la Red siempre en vivo (/api/metricas.php?action=cifras), nunca escritas a mano:
-   · Portada: línea corta bajo los botones (miembros y provincias) y título sobre las tarjetas.
+   · Portada: línea corta bajo los botones (usuarios y provincias) y título sobre las tarjetas.
    · Comunidad: la franja completa «La Red hoy», bajo el subtítulo.
-   · Crear perfil: «Ya son N miembros en M provincias» en la cabecera.
+   · Crear perfil: «Ya son N usuarios en M provincias» en la cabecera.
    Todo va en contenedores propios (data-redcafe-propio) junto a nodos estáticos de React;
    el hueco lo reserva el CSS para que la página no salte. */
 (function () {
@@ -957,7 +957,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
       if (!d) return;
       prueba.textContent = "";
       var b1 = crear("b", "", num(d.miembros)), b2 = crear("b", "", num(d.provincias));
-      prueba.appendChild(b1); prueba.appendChild(document.createTextNode(" miembros · "));
+      prueba.appendChild(b1); prueba.appendChild(document.createTextNode(" usuarios · "));
       prueba.appendChild(b2); prueba.appendChild(document.createTextNode(" provincias · gratis, 2 minutos"));
     });
   }
@@ -987,7 +987,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
     sec.setAttribute("aria-busy", "true");
     var caja = crear("div", "redcafe-cifras-caja");
     var filas = [
-      ["miembros", "miembros en la Red"], ["productores", "productores"],
+      ["miembros", "usuarios en la Red"], ["productores", "productores"],
       ["compran_cafe", "compradores, tostadores y exportadores"], ["provincias", "provincias representadas"],
       ["lotes_reales", "lotes de café publicados"], ["servicios", "servicios disponibles"]
     ];
@@ -1014,7 +1014,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
     p.setAttribute("data-redcafe-propio", "");
     bajada.parentNode.insertBefore(p, bajada.nextSibling);
     pedirCifras().then(function (d) {
-      if (d) p.textContent = "Ya son " + num(d.miembros) + " miembros en " + num(d.provincias) + " provincias";
+      if (d) p.textContent = "Ya son " + num(d.miembros) + " usuarios en " + num(d.provincias) + " provincias";
     });
   }
 
@@ -1139,7 +1139,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
   function servicios() {
     return api("/api/marketplace-servicios.php?action=list", "servicios").then(function (l) {
       // Cada servicio enlaza a su propia ficha: los de la Red a su página de contratar, la
-      // intermediación a su bloque en /servicios/ y los de miembros a su tarjeta en el Marketplace.
+      // intermediación a su bloque en /servicios/ y los de usuarios a su tarjeta en el Marketplace.
       var vis = l.filter(function (s) { return !s.demo && s.id !== "cert-catacion"; }).map(function (s) {
         return { href: enlaceServicio(s), img: primeraImg(s), icono: s.icono || "🛠️", nombre: s.titulo || s.nombre || "Servicio", meta: s.provincia || s.categoria || "", precio: s.precio_etiqueta || "" };
       });
@@ -1214,8 +1214,8 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    <style> propio que pisa la del CSS. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var SELLO = 'url("/img/sello-redcafe.svg?v=20261211f")';
-  var FONDO = 'url("/img/textura-saco.webp?v=20261211f"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
+  var SELLO = 'url("/img/sello-redcafe.svg?v=20261211g")';
+  var FONDO = 'url("/img/textura-saco.webp?v=20261211g"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
   var NOTS = ""; for (var i = 1; i <= 22; i++) NOTS += ":not(#hs" + i + ")";
   var estilo = null, temporizador = 0;
 
@@ -1378,10 +1378,10 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
     certificador: "Certificador", transportista: "Transportista", pilador: "Pilador", exportador: "Exportador",
     proveedor: "Proveedor", amante: "Amante del café", asesor: "Asesor" };
 
-  // Novedades: avisos automáticos del muro (miembros públicos, lotes, servicios, cursos…) y
+  // Novedades: avisos automáticos del muro (usuarios públicos, lotes, servicios, cursos…) y
   // publicaciones de personas. Son los mismos que ya muestra /comunidad/: sin datos de contacto.
   var TIPO = {
-    miembro: ["🌱", "Nuevo miembro", /^Nuevo miembro en la Red:\s*/],
+    miembro: ["🌱", "Nuevo usuario", /^Nuevo (?:miembro|usuario) en la Red:\s*/],
     lote: ["☕", "Nuevo lote", /^Nuevo lote publicado:\s*/],
     servicio: ["🛠️", "Nuevo servicio", /^Nuevo servicio:\s*/],
     curso: ["🎓", "Nuevo curso", /^Nuevo curso en la Academia:\s*/],
@@ -1533,12 +1533,12 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
   "use strict";
   if (document.querySelector('script[src^="/redcafe-carrito.js"]')) return;
   var s = document.createElement("script");
-  s.src = "/redcafe-carrito.js?v=20261211f";
+  s.src = "/redcafe-carrito.js?v=20261211g";
   s.defer = true;
   document.head.appendChild(s);
 })();
 
-/* ===== v20261211f · Subastas Red Café Ecuador =====
+/* ===== v20261211g · Subastas Red Café Ecuador =====
    1) Portada: cinta fina «Próximamente» sobre el hero, con un solo enlace a
       /subastas/ (landing con la reserva de puesto). Se pone tras hidratar.
    2) Admin: carga redcafe-admin-subastas.js (resumen y descarga en CSV). */
@@ -1548,7 +1548,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
   if (p.indexOf("/admin") === 0) {
     if (document.querySelector('script[src^="/redcafe-admin-subastas.js"]')) return;
     var s = document.createElement("script");
-    s.src = "/redcafe-admin-subastas.js?v=20261211f"; s.defer = true;
+    s.src = "/redcafe-admin-subastas.js?v=20261211g"; s.defer = true;
     document.head.appendChild(s);
     return;
   }

@@ -37,8 +37,8 @@ const ENLACE_TEXTO: Record<string, string> = {
 };
 const FILTROS: Array<[string, string]> = [
   ["todo", "Todo"],
-  ["personas", "De los miembros"],
-  ["miembro", "Nuevos miembros"],
+  ["personas", "De los usuarios"],
+  ["miembro", "Nuevos usuarios"],
   ["lote", "Lotes"],
   ["servicio", "Servicios"],
   ["empleo", "Empleos"],
@@ -167,7 +167,7 @@ function Entrada({ p, yo, recargar }: { p: EntradaMuro; yo: ApiUser | null; reca
         <div className="redcafe-muro-cab">
           <div className="redcafe-muro-quien">
             <span className="redcafe-muro-autor">
-              {p.autor || "Miembro de la Red"}
+              {p.autor || "Usuario de la Red"}
               {p.autor_verificado && (
                 <span className="redcafe-sello-verificado" title="Perfil verificado por la administración">
                   ✓ Verificado
@@ -243,7 +243,7 @@ function Entrada({ p, yo, recargar }: { p: EntradaMuro; yo: ApiUser | null; reca
             const puedeBorrar = !!yo && !!c.id && (c.autor_id === String(yo.id) || p.autor_id === String(yo.id));
             return (
               <div key={c.id || i} className="redcafe-muro-comentario">
-                <strong>{c.autor || "Miembro"}</strong>
+                <strong>{c.autor || "Usuario"}</strong>
                 <span className="redcafe-muro-comfecha"> · {cuando(c.created_at)}</span>
                 <p>{c.text || ""}</p>
                 {puedeBorrar && (
