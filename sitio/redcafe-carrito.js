@@ -195,7 +195,6 @@
       ".rc-ped-acc a,.rc-ped-acc button{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border:1px solid #8C3604;border-radius:4px;background:#fff;color:#8C3604;font:700 13px Figtree,Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}" +
       ".rc-ped-acc .es-principal{background:#8C3604;color:#fff}" +
       "@media (prefers-reduced-motion:reduce){.rc-carrito-late{animation:none}}" +
-      "body .rc-agotado{display:inline-flex;align-items:center;min-height:40px;padding:8px 16px;border:1.5px solid #6b5a4e;border-radius:4px;color:#4a3b31;background:#f3efe9;font:700 14px/1.1 Figtree,Inter,system-ui,sans-serif}" +
       "@media print{.rc-carrito-fab,.rc-anadir{display:none !important}}";
     document.head.appendChild(st);
   }
@@ -466,14 +465,10 @@
   function reemplazar(lista) {
     for (var i = 0; i < lista.length; i++) if (!lista[i].classList.contains("rc-anadir")) lista[i].setAttribute("data-rc-reemplazado", "");
   }
-  // Lote agotado sin sesión: «Entra para contactar al vendedor» → «Agotado» (no se puede comprar).
+  // Lote agotado sin sesión: solo cambia el texto de «Entra para contactar al vendedor» a «Comprar»; el enlace sigue igual.
   function marcarAgotado(cont) {
-    var ls = cont.querySelectorAll('a.btn-primary[href="/afiliate/"]:not([data-rc-reemplazado])');
-    if (!ls.length) return;
-    reemplazar(ls);
-    var e = document.createElement("span");
-    e.className = "rc-agotado"; e.textContent = "Agotado";
-    ls[0].parentNode.insertBefore(e, ls[0]);
+    var ls = cont.querySelectorAll('a.btn-primary[href="/afiliate/"]');
+    for (var i = 0; i < ls.length; i++) if (ls[i].textContent !== "Comprar") ls[i].textContent = "Comprar";
   }
   function marcarBotones() {
     var bs = document.querySelectorAll(".rc-anadir[data-rc-tipo]");
@@ -506,7 +501,12 @@
       art.setAttribute("data-rc-carrito", "1");
       var id = art.getAttribute("data-redcafe-api-lote");
       if (id && art.getAttribute("data-disponibilidad") === "agotado") { marcarAgotado(art); return; }
-      if (!id || art.querySelector(".redcafe-etiqueta-demo")) return;
+      if (id && art.querySelector(".redcafe-etiqueta-demo")) { // ejemplo: solo cambia el texto
+        var cs = art.querySelectorAll("a.redcafe-contactar");
+        for (var k = 0; k < cs.length; k++) if (cs[k].textContent === "Contactar") cs[k].textContent = "Comprar";
+        marcarAgotado(art); return;
+      }
+      if (!id) return;
       var fila = art.querySelector(".mt-4.flex") || art;
       var b = crearBotonAnadir(function () { return loteDe(id); }, "Comprar");
       b.setAttribute("data-rc-tipo", "lote"); b.setAttribute("data-rc-id", id);
