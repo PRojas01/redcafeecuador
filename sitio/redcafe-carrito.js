@@ -195,6 +195,7 @@
       ".rc-ped-acc a,.rc-ped-acc button{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border:1px solid #8C3604;border-radius:4px;background:#fff;color:#8C3604;font:700 13px Figtree,Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}" +
       ".rc-ped-acc .es-principal{background:#8C3604;color:#fff}" +
       "@media (prefers-reduced-motion:reduce){.rc-carrito-late{animation:none}}" +
+      "body .rc-agotado{display:inline-flex;align-items:center;min-height:40px;padding:8px 16px;border:1.5px solid #6b5a4e;border-radius:4px;color:#4a3b31;background:#f3efe9;font:700 14px/1.1 Figtree,Inter,system-ui,sans-serif}" +
       "@media print{.rc-carrito-fab,.rc-anadir{display:none !important}}";
     document.head.appendChild(st);
   }
@@ -465,6 +466,15 @@
   function reemplazar(lista) {
     for (var i = 0; i < lista.length; i++) if (!lista[i].classList.contains("rc-anadir")) lista[i].setAttribute("data-rc-reemplazado", "");
   }
+  // Lote agotado sin sesión: «Entra para contactar al vendedor» → «Agotado» (no se puede comprar).
+  function marcarAgotado(cont) {
+    var ls = cont.querySelectorAll('a.btn-primary[href="/afiliate/"]:not([data-rc-reemplazado])');
+    if (!ls.length) return;
+    reemplazar(ls);
+    var e = document.createElement("span");
+    e.className = "rc-agotado"; e.textContent = "Agotado";
+    ls[0].parentNode.insertBefore(e, ls[0]);
+  }
   function marcarBotones() {
     var bs = document.querySelectorAll(".rc-anadir[data-rc-tipo]");
     for (var i = 0; i < bs.length; i++) {
@@ -495,7 +505,8 @@
     for (var i = 0; i < ts.length; i++) (function (art) {
       art.setAttribute("data-rc-carrito", "1");
       var id = art.getAttribute("data-redcafe-api-lote");
-      if (!id || art.getAttribute("data-disponibilidad") === "agotado" || art.querySelector(".redcafe-etiqueta-demo")) return;
+      if (id && art.getAttribute("data-disponibilidad") === "agotado") { marcarAgotado(art); return; }
+      if (!id || art.querySelector(".redcafe-etiqueta-demo")) return;
       var fila = art.querySelector(".mt-4.flex") || art;
       var b = crearBotonAnadir(function () { return loteDe(id); }, "Comprar");
       b.setAttribute("data-rc-tipo", "lote"); b.setAttribute("data-rc-id", id);
@@ -512,7 +523,7 @@
       var idf = s((ref && ref.getAttribute("data-lote")) || (sec && sec.getAttribute("data-lote")));
       if (idf && idf !== "ficha" && !sec.querySelector(".redcafe-etiqueta-demo")) {
         loteDe(idf).then(function (linea) {
-          if (!linea) return;
+          if (!linea) { marcarAgotado(ficha); return; }
           var bf = crearBotonAnadir(function () { return loteDe(idf); }, "Comprar");
           bf.setAttribute("data-rc-tipo", "lote"); bf.setAttribute("data-rc-id", idf);
           // «Solicitar este lote» y «Entra para contactar…» → «Comprar». «Contactar por WhatsApp» queda para preguntas.
