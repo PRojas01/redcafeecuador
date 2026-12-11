@@ -67,6 +67,16 @@ export const subastas: Modulo = {
       const ultima = l.reduce((m, r) => (str(r.ts) > m ? str(r.ts) : m), "");
       return { total: l.length, por_tipo, etiquetas: TIPOS, ultima };
     },
+    /** Lista para ver en /admin/: la más reciente primero. */
+    async listar() {
+      const l = (await reservasDelEvento()).slice().sort((a, b) => (str(b.ts) > str(a.ts) ? 1 : str(b.ts) < str(a.ts) ? -1 : 0));
+      return {
+        reservas: l.map((r) => ({
+          fecha: str(r.ts), tipo: TIPOS[str(r.tipo)] ?? str(r.tipo), nombre: str(r.nombre), empresa: str(r.empresa),
+          ciudad: str(r.ciudad), whatsapp: str(r.whatsapp), email: str(r.email), estado: str(r.estado),
+        })),
+      };
+    },
     async exportar() {
       const l = await reservasDelEvento();
       const filas: string[][] = [["Fecha", "Tipo", "Nombre", "Empresa", "Ciudad", "WhatsApp", "Correo", "Estado"]];
