@@ -96,7 +96,7 @@
       .filter(Boolean).join(" · ");
     var g = num(l.pesoGramos);
     var peso = g > 0 ? (g >= 1000 ? (g / 1000).toFixed(g % 1000 ? 1 : 0) + " kg" : g + " g") : "";
-    var max = porUnidad ? num(l.unidades) : num(l.stockSacos) + num(l.stockQuintales);
+    var max = l.max_pedido != null ? num(l.max_pedido) : porUnidad ? num(l.unidades) : num(l.stockSacos) + num(l.stockQuintales);
     return {
       tipo: "lote", id: s(l.id), titulo: titulo, detalle: s(l.finca || l.productor || "Lote"),
       precio: precio > 0 ? precio : 0,

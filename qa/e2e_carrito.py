@@ -100,7 +100,7 @@ caso("envío del carrito completo", st == 200 and d.get("ok"), f"HTTP {st} {d.ge
 vendedores = {id_a, id_b, id_c, id_d, "redcafe"}
 por_vend = {p["vendedor"]: p for p in peds}
 esperados = {l.get("productor_id") or l.get("published_by") for l in comprables} | {(s.get("proveedor_id") or s.get("owner_id") or "redcafe") for s in servs}
-caso(f"un pedido por vendedor ({len(esperados)} vendedores, incluidos Ana, Beto, Carlos, Dora y Red Café)", len(peds) == len(esperados) and {id_a, id_b, id_c, id_d, "redcafe"} <= esperados, [p["vendedor"] for p in peds])
+caso(f"un pedido por vendedor y número de WhatsApp ({len(esperados)} vendedores, incluidos Ana, Beto, Carlos, Dora y Red Café)", {(p.get("items") or [{}])[0].get("vendedor_id") for p in peds} == esperados and len(peds) >= len(esperados) and {id_a, id_b, id_c, id_d, "redcafe"} <= esperados, [p["vendedor"] for p in peds])
 caso("todas las líneas llegaron", sum(len(p["items"]) for p in peds) == len(items), f"{sum(len(p['items']) for p in peds)}/{len(items)}")
 
 def linea(id_):
