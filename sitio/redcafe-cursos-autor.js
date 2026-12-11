@@ -607,7 +607,66 @@
     });
   }
 
+  /* /admin/: recuadro arriba «Importar datos a cuentas». Un clic carga en la cuenta
+     de Legacy sus cafés, servicios y cursos (cursos.php?action=asignar_legacy). */
+  function importarArriba() {
+    if (!enAdmin() || document.getElementById("redcafe-importar-cuentas")) return;
+    if (document.querySelector('input[name="admin-password"]')) return;
+    var main = document.querySelector("main");
+    if (!main) return;
+    var caja = document.createElement("section");
+    caja.id = "redcafe-importar-cuentas";
+    caja.setAttribute("data-redcafe-propio", "1");
+    caja.style.cssText = "max-width:72rem;margin:1rem auto 0;padding:0 1rem";
+    caja.innerHTML =
+      '<div style="background:#fff;border:2px solid #8C3604;border-radius:10px;padding:1rem 1.25rem;box-shadow:0 4px 14px rgba(60,30,0,.12)">' +
+        '<h2 style="margin:0 0 .25rem;font-size:1.15rem;font-weight:700;color:#3b1a0c">Importar datos a cuentas</h2>' +
+        '<p style="margin:0 0 .75rem;color:#4a3a30;font-size:.95rem">Legacy: 6 cafés, 5 servicios (tueste, maquila y cursos) y sus cursos de la Academia.</p>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center">' +
+          '<input type="email" aria-label="Correo de la cuenta de Legacy" placeholder="Correo de la cuenta de Legacy" style="flex:1 1 18rem;min-height:44px;padding:.5rem .75rem;border:1px solid #c9b8a8;border-radius:6px">' +
+          '<button type="button" style="min-height:44px;padding:.5rem 1.1rem;border:0;border-radius:6px;background:#2f6b45;color:#fff;font-weight:700;cursor:pointer">Cargar datos de Legacy</button>' +
+        '</div>' +
+        '<p role="status" style="margin:.6rem 0 0;font-size:.95rem;color:#3b1a0c"></p>' +
+      '</div>';
+    main.insertBefore(caja, main.firstChild);
+    var input = caja.querySelector("input"), boton = caja.querySelector("button"), st = caja.querySelector("[role=status]");
+    function aviso(t, error) { st.textContent = t; st.style.color = error ? "#9b1c1c" : "#2f6b45"; }
+    json("/api/cursos.php?action=legacy_estado").then(function (r) {
+      if (!r || !r.ok || !r.data) return;
+      var a = r.data.asignada, c = (r.data.candidatas || []).filter(function (x) { return x && x.activa; });
+      if (a) {
+        input.value = a.email; input.readOnly = true;
+        st.style.color = "#3b1a0c";
+        st.textContent = "Cuenta asignada: " + a.nombre + (a.activa ? "." : " (no está activa: debe poner su contraseña y aceptar los términos).") + " Pulsa el botón para cargar lo que falte.";
+      } else if (c.length) {
+        input.value = c[0].email;
+        st.style.color = "#3b1a0c";
+        st.textContent = "Encontré esta cuenta de Legacy: " + c[0].nombre + ". Revisa el correo y pulsa el botón.";
+      } else {
+        st.style.color = "#3b1a0c";
+        st.textContent = "No encontré una cuenta activa de Legacy. Legacy debe terminar su registro (contraseña y términos); luego escribe aquí su correo.";
+      }
+    });
+    boton.addEventListener("click", function () {
+      var v = input.value.trim();
+      if (!v) { aviso("Escribe el correo de la cuenta de Legacy.", true); return; }
+      boton.disabled = true; aviso("Cargando…");
+      json("/api/cursos.php?action=asignar_legacy", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ miembro: v })
+      }).then(function (r) {
+        boton.disabled = false;
+        if (!r || !r.ok || !r.data) { aviso((r && r.error) || "No se pudo cargar.", true); return; }
+        var d = r.data, nuevos = (d.cafes || []).length + (d.servicios_catalogo || []).length + (d.servicios || []).length + (d.cursos || []).length;
+        input.readOnly = true;
+        aviso(nuevos
+          ? "Listo en la cuenta de " + d.miembro + ": " + (d.cafes || []).length + " cafés, " + ((d.servicios_catalogo || []).length + (d.servicios || []).length) + " servicios y " + (d.cursos || []).length + " cursos nuevos. Ya se ven en el Marketplace."
+          : "Todo estaba cargado ya en la cuenta de " + d.miembro + ". Lo que Legacy borró no se vuelve a crear.");
+      });
+    });
+  }
+
   function iniciar() {
+    try { importarArriba(); } catch (e) { /* no estropear el panel por esto */ }
     try { montar(); } catch (e) { /* no estropear el panel por esto */ }
   }
 
@@ -616,7 +675,7 @@
   if (enAdmin()) {
     var reintentos = 0;
     var vigia = setInterval(function () {
-      if (document.getElementById("redcafe-cursos-autor") || ++reintentos > 600) { clearInterval(vigia); return; }
+      if ((document.getElementById("redcafe-cursos-autor") && document.getElementById("redcafe-importar-cuentas")) || ++reintentos > 600) { clearInterval(vigia); return; }
       if (document.querySelector('input[name="admin-password"]')) return;
       if (reintentos % 5 === 1) iniciar();
     }, 2000);

@@ -12,7 +12,7 @@ import { db } from "../lib/db.js";
 import { aDoc, miembroRoles, requiereUsuario, tieneRol, todosLosMiembros, usuarioActual } from "../lib/usuarios.js";
 import { nombreMiembro, notificar, notificarAdmins, publicarAvisoComunidad, registrarActividad } from "../lib/avisos.js";
 import { cupo } from "../lib/seguridad.js";
-import { asignarLegacy } from "../lib/legacy-aliado.js";
+import { asignarLegacy, idCuentaLegacy } from "../lib/legacy-aliado.js";
 import { cortar, largo, nowIso, str, whatsappDigitos } from "../lib/util.js";
 
 const NIVELES = ["Básico", "Intermedio", "Avanzado"];
@@ -575,6 +575,19 @@ const acciones: Modulo["acciones"] = {
     const r = await asignarLegacy(ident);
     await registrarActividad(ctx, "legacy-asignado", { objeto_tipo: "miembro", detalle: `${r.cursos.length} cursos y ${r.servicios.length} servicios` });
     return r;
+  },
+
+  /** Solo administración: cuenta de Legacy asignada y cuentas que parecen de Legacy, para el botón de /admin/. */
+  async legacy_estado(ctx) {
+    if (!ctx.ses.d.admin) fail("Solo la administración.", 403);
+    const vista = (f: { id: string; email: string; nombre: string; activo: boolean; estado: string } | null) =>
+      f ? { id: f.id, email: f.email, nombre: f.nombre, activa: f.activo && f.estado === "activo" } : null;
+    const uid = await idCuentaLegacy();
+    const asignada = uid ? vista(await db.usuario.findUnique({ where: { id: uid } })) : null;
+    const candidatas = asignada ? [] : (await db.usuario.findMany({
+      where: { OR: [{ email: { contains: "legacy" } }, ...["legacy", "Legacy", "LEGACY"].map((x) => ({ nombre: { contains: x } }))] }, take: 5, orderBy: { creado: "desc" },
+    })).map(vista);
+    return { asignada, candidatas };
   },
 
   asociar: (ctx) => asociar(ctx, true),
