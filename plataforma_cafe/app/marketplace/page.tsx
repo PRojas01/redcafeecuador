@@ -19,9 +19,10 @@ const MapaProductores = dynamic(() => import("@/components/MapaProductores"), {
 });
 
 
-type Vista = "cafes" | "servicios" | "empleos" | "requerimientos";
+// «todos» (por defecto): cafés y servicios juntos; las pestañas filtran (Pedro, 2026-12-11).
+type Vista = "todos" | "cafes" | "servicios" | "empleos" | "requerimientos";
 type Orden = "reciente" | "recomendados" | "precio-asc" | "precio-desc" | "puntaje";
-const VISTA_DE_VER: Record<string, Vista> = { servicios: "servicios", requerimientos: "requerimientos", empleos: "empleos", lotes: "cafes", cafes: "cafes" };
+const VISTA_DE_VER: Record<string, Vista> = { servicios: "servicios", requerimientos: "requerimientos", empleos: "empleos", lotes: "cafes", cafes: "cafes", todos: "todos" };
 const CLASE_GRID = "mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-3";
 
 const textoBusqueda = (l: LoteApi) =>
@@ -29,7 +30,7 @@ const textoBusqueda = (l: LoteApi) =>
 const precioDe = (l: LoteApi) => Number(String(l.categoria) === "terminado" ? l.precioUnidad || 0 : l.precioSaco || l.precioQuintal || 0);
 
 export default function MarketplacePage() {
-  const [vista, setVista] = useState<Vista>("cafes");
+  const [vista, setVista] = useState<Vista>("todos");
   const [provincia, setProvincia] = useState("todas");
   const [variedad, setVariedad] = useState("todas");
   const [proceso, setProceso] = useState("todos");
@@ -160,7 +161,7 @@ export default function MarketplacePage() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [filtrosAbiertos]);
-  const conFiltros = vista === "cafes" || vista === "servicios";
+  const conFiltros = vista === "todos" || vista === "cafes" || vista === "servicios";
   const selectCls =
     "rounded-lg border border-border-soft bg-white px-3 py-2 text-sm text-coffee-900";
   const etiqueta = "text-xs font-semibold uppercase tracking-wide text-text-muted";
@@ -198,7 +199,7 @@ export default function MarketplacePage() {
 
       <div className="mx-auto max-w-6xl px-4 pb-14 pt-8">
         {/* ═══════════ MAPA §57 ═══════════ */}
-        {vista === "cafes" && <div id="mapa" className="overflow-hidden rounded-2xl border border-border-soft bg-white shadow-sm">
+        {(vista === "cafes" || vista === "todos") && <div id="mapa" className="overflow-hidden rounded-2xl border border-border-soft bg-white shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-soft bg-surface-soft px-5 py-4">
             <div>
               <h2 className="font-titulo text-xl font-bold text-coffee-900">
@@ -238,7 +239,7 @@ export default function MarketplacePage() {
         </div>}
 
         <div className="mt-6 inline-flex flex-wrap rounded-xl border border-border-soft bg-white p-1" data-redcafe-pestanas="1">
-          {(["cafes", "servicios"] as const).map((v) => (
+          {(["todos", "cafes", "servicios"] as const).map((v) => (
             <button
               key={v}
               type="button"
@@ -246,7 +247,7 @@ export default function MarketplacePage() {
               onClick={() => setVista(v)}
               className={`min-h-10 rounded-lg px-4 py-2 text-sm font-semibold ${vista === v ? "bg-coffee-900 text-white" : "text-coffee-900 hover:bg-cream-100"}`}
             >
-              {v === "cafes" ? "Cafés" : "Servicios"}
+              {v === "todos" ? "Todos" : v === "cafes" ? "Cafés" : "Servicios"}
             </button>
           ))}
           {(["empleos", "requerimientos"] as const).map((v) => (
@@ -370,7 +371,7 @@ export default function MarketplacePage() {
         </div>}
 
         {/* ═══════════ RESULTADOS ═══════════ */}
-        {vista === "cafes" && (
+        {(vista === "cafes" || vista === "todos") && (
           error ? (
             <div className="mt-10">
               <EstadoError titulo="No pudimos cargar los cafés" descripcion="Vuelve a intentarlo o modifica los filtros." onReintentar={cargar} />
@@ -422,7 +423,7 @@ export default function MarketplacePage() {
           )
         )}
 
-        {vista === "servicios" && (
+        {(vista === "servicios" || vista === "todos") && (
           <>
             {servicios !== null && (
               <p className="mt-4 text-sm text-text-muted">
