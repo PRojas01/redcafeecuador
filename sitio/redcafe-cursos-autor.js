@@ -420,7 +420,10 @@
       if (!mios.length) return;
 
       json("/api/cursos.php?action=matriculados" + (enAdmin() ? "&todos=1" : "")).then(function (r) {
+        // En /admin/ el bloque de Legacy se muestra aunque no haya matrículas que listar.
+        if ((!r || !r.ok || !r.data) && enAdmin() && !document.querySelector('input[name="admin-password"]')) r = { ok: true, data: { cursos: [] } };
         if (!r || !r.ok || !r.data) return;
+        if (document.getElementById("redcafe-cursos-autor")) return;
         var datos = r.data;
         var seccion = document.createElement("section");
         seccion.id = "redcafe-cursos-autor";
@@ -606,6 +609,17 @@
 
   function iniciar() {
     try { montar(); } catch (e) { /* no estropear el panel por esto */ }
+  }
+
+  // En /admin/ el acceso se hace sin recargar la página: cuando desaparece el
+  // formulario de contraseña se vuelve a montar (la primera vez no había sesión).
+  if (enAdmin()) {
+    var reintentos = 0;
+    var vigia = setInterval(function () {
+      if (document.getElementById("redcafe-cursos-autor") || ++reintentos > 600) { clearInterval(vigia); return; }
+      if (document.querySelector('input[name="admin-password"]')) return;
+      if (reintentos % 5 === 1) iniciar();
+    }, 2000);
   }
 
   if (document.readyState === "complete") setTimeout(iniciar, 1600);
