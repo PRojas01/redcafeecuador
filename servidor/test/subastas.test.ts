@@ -49,4 +49,15 @@ describe("reserva de puesto en la subasta", () => {
     const csv: any = await subastas.acciones.exportar(ctx({}, true));
     expect(String(csv.cuerpo)).toContain("'=HYPERLINK(1)");
   });
+  it("lista las reservas para el admin, la más reciente primero", async () => {
+    expect(() => subastas.guardia!(ctx({}), "listar")).toThrow();
+    await subastas.acciones.reservar(ctx({ ...base, nombre: "Primera Persona" }));
+    await subastas.acciones.reservar(ctx({ ...base, nombre: "Segunda Persona", tipo: "comprador", whatsapp: "", email: "segunda@ejemplo.test" }));
+    guardadas[0].ts = "2026-12-10T10:00:00Z"; guardadas[1].ts = "2026-12-11T10:00:00Z";
+    const l: any = await subastas.acciones.listar(ctx({}, true));
+    expect(l.reservas).toHaveLength(2);
+    expect(l.reservas[0].nombre).toBe("Segunda Persona");
+    expect(l.reservas[0].tipo).toBe("Comprador");
+    expect(l.reservas[1].ciudad).toBe(base.ciudad);
+  });
 });
