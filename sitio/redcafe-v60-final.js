@@ -13,7 +13,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
 (function () {
   "use strict";
 
-  var VERSION = "20261210f";
+  var VERSION = "20261211a";
   var WAPP = "593968641376";
   var path = normalizePath(location.pathname);
   var homeAuthChecking = false;
@@ -547,7 +547,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    propia al final de <body>, después de hidratar. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var URL_SELLO = "/img/sello-redcafe.svg?v=20261210f";
+  var URL_SELLO = "/img/sello-redcafe.svg?v=20261211a";
   var capa = null, temporizador = 0, ultimaFirma = "";
   var BANDA = 120;
 
@@ -1214,8 +1214,8 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    <style> propio que pisa la del CSS. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var SELLO = 'url("/img/sello-redcafe.svg?v=20261210f")';
-  var FONDO = 'url("/img/textura-saco.webp?v=20261210f"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
+  var SELLO = 'url("/img/sello-redcafe.svg?v=20261211a")';
+  var FONDO = 'url("/img/textura-saco.webp?v=20261211a"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
   var NOTS = ""; for (var i = 1; i <= 22; i++) NOTS += ":not(#hs" + i + ")";
   var estilo = null, temporizador = 0;
 
@@ -1533,12 +1533,12 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
   "use strict";
   if (document.querySelector('script[src^="/redcafe-carrito.js"]')) return;
   var s = document.createElement("script");
-  s.src = "/redcafe-carrito.js?v=20261210f";
+  s.src = "/redcafe-carrito.js?v=20261211a";
   s.defer = true;
   document.head.appendChild(s);
 })();
 
-/* ===== v20261210f · Subastas Red Café Ecuador =====
+/* ===== v20261211a · Subastas Red Café Ecuador =====
    1) Portada: cinta fina «Próximamente» sobre el hero, con un solo enlace a
       /subastas/ (landing con la reserva de puesto). Se pone tras hidratar.
    2) Admin: carga redcafe-admin-subastas.js (resumen y descarga en CSV). */
@@ -1548,7 +1548,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
   if (p.indexOf("/admin") === 0) {
     if (document.querySelector('script[src^="/redcafe-admin-subastas.js"]')) return;
     var s = document.createElement("script");
-    s.src = "/redcafe-admin-subastas.js?v=20261210f"; s.defer = true;
+    s.src = "/redcafe-admin-subastas.js?v=20261211a"; s.defer = true;
     document.head.appendChild(s);
     return;
   }
