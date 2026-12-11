@@ -124,6 +124,9 @@ export async function borrarMiembro(id: string): Promise<ResumenBorrado> {
     let n = 0;
     await mutar("waitlist", (l) => { const q = l.filter((x) => str(x.email).toLowerCase() !== email); n = l.length - q.length; return n ? q : l; });
     if (n) resumen.waitlist = n;
+    let r = 0;
+    await mutar("reservas-subasta", (l) => { const q = l.filter((x) => str(x.email).toLowerCase() !== email); r = l.length - q.length; return r ? q : l; });
+    if (r) resumen.reservas_subasta = r;
   }
 
 
@@ -227,6 +230,7 @@ export async function datosDeMiembro(id: string): Promise<Doc> {
   out.ordenes = (await listar("ordenes")).filter((o) => str(o.usuario_id) === id);
   out.recordatorios = (await mapa("recordatorios-config")).usuarios?.[id] ?? null;
   out.waitlist = (await listar("waitlist")).filter((w) => str(w.email).toLowerCase() === str(fila.email).toLowerCase());
+  out.reservas_subasta = (await listar("reservas-subasta")).filter((w) => str(w.email).toLowerCase() === str(fila.email).toLowerCase());
   out.sanciones = (await listar("sanciones")).filter((s) => str(s.uid) === id);
   const insc = await mapa("inscripciones-cursos");
   out.matriculas = Object.entries(insc).filter(([k, v]) => k.split("::")[1] === id || str((v as Doc)?.usuario) === id).map(([, v]) => v);

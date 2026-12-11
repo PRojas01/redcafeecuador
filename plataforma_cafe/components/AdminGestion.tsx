@@ -333,7 +333,82 @@ export function AvisosTab() {
           </div>
         )}
       </section>
+
+      <DescargarContactos />
     </div>
+  );
+}
+
+/* ─────────────── Base de contactos para campañas ─────────────── */
+// Descarga CSV (Excel) de los contactos por perfil, provincia y consentimiento.
+// Cuentas cerradas o suspendidas nunca salen; las bajas, solo si se piden.
+const CONSENTIMIENTOS: [string, string][] = [
+  ["alguno", "Aceptan correo o WhatsApp"], ["correo", "Aceptan correos"], ["whatsapp", "Aceptan WhatsApp"], ["todos", "Todos (también sin consentimiento)"],
+];
+function DescargarContactos() {
+  const [roles, setRoles] = useState<string[]>([]);
+  const [provincia, setProvincia] = useState("");
+  const [consentimiento, setConsentimiento] = useState("alguno");
+  const [bajas, setBajas] = useState(false);
+  const [resumen, setResumen] = useState<{ total: number; bajas_excluidas: number } | null>(null);
+  const consulta = useMemo(() => {
+    const q = new URLSearchParams({ consentimiento });
+    if (roles.length) q.set("roles", roles.join(","));
+    if (provincia) q.set("provincia", provincia);
+    if (bajas) q.set("incluir_bajas", "1");
+    return q.toString();
+  }, [roles, provincia, consentimiento, bajas]);
+  useEffect(() => {
+    let vivo = true;
+    setResumen(null);
+    pedir(`/api/difusion.php?action=contactos_resumen&${consulta}`).then((r) => { if (vivo && r.ok && r.data) setResumen(r.data as { total: number; bajas_excluidas: number }); });
+    return () => { vivo = false; };
+  }, [consulta]);
+  const alternar = (v: string) => setRoles((rs) => (rs.includes(v) ? rs.filter((x) => x !== v) : [...rs, v]));
+  return (
+    <section id="descargar-contactos" className="mt-6 rounded-xl border border-cafe/10 bg-white p-4" aria-labelledby="contactos-titulo">
+      <h3 id="contactos-titulo" className="font-titulo text-lg font-semibold text-cafe">Descargar contactos para campañas</h3>
+      <p className="mt-1 text-sm text-pizarra/70">
+        Archivo CSV que abre en Excel: nombre, perfiles, provincia, país, correo, teléfono, WhatsApp, fecha de registro y el consentimiento de cada contacto.
+        No salen cuentas cerradas ni suspendidas. Cada descarga queda registrada. Guarda el archivo en un lugar seguro y bórralo al terminar la campaña.
+      </p>
+      <fieldset className="mt-3">
+        <legend className={rotulo}>Perfil (ninguno marcado = todos)</legend>
+        <div className="flex flex-wrap gap-2">
+          {[...PERFILES, ["amante", "Amantes del café"] as [string, string]].map(([v, l]) => (
+            <label key={v} className={chip(roles.includes(v))}>
+              <input type="checkbox" className="sr-only" checked={roles.includes(v)} onChange={() => alternar(v)} />{l}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div>
+          <label htmlFor="contactos-provincia" className={rotulo}>Provincia</label>
+          <select id="contactos-provincia" value={provincia} onChange={(e) => setProvincia(e.target.value)} className={campo}>
+            <option value="">Todas</option>
+            {PROVINCIAS_EC.map((p) => <option key={p} value={p}>{p}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="contactos-consentimiento" className={rotulo}>Consentimiento</label>
+          <select id="contactos-consentimiento" value={consentimiento} onChange={(e) => setConsentimiento(e.target.value)} className={campo}>
+            {CONSENTIMIENTOS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+        </div>
+      </div>
+      <label className="mt-3 flex min-h-11 items-center gap-2 text-sm text-cafe">
+        <input type="checkbox" className="h-4 w-4" checked={bajas} onChange={(e) => setBajas(e.target.checked)} />
+        Incluir a quienes se dieron de baja (no usar para campañas)
+      </label>
+      <p className="mt-2 text-sm text-cafe" role="status">
+        {resumen ? `${resumen.total} contacto(s) con estos filtros${!bajas && resumen.bajas_excluidas ? ` · ${resumen.bajas_excluidas} baja(s) excluida(s)` : ""}.` : "Calculando…"}
+      </p>
+      <a className={`btn-primary mt-3 inline-flex min-h-11 items-center px-5 ${resumen?.total ? "" : "pointer-events-none opacity-50"}`} aria-disabled={!resumen?.total}
+        href={CONFIG.api(`/api/difusion.php?action=contactos&${consulta}`)} download>
+        Descargar CSV ({resumen?.total ?? 0})
+      </a>
+    </section>
   );
 }
 
