@@ -174,6 +174,15 @@ function recortarVisitante(l: Doc): Doc {
   return l;
 }
 
+/** Catálogo de Legacy: en la tarjeta y la ficha no se muestra cuántas unidades quedan, solo
+ *  «Disponible». La cifra sigue en el panel del dueño (action=mine) y el carrito usa max_pedido. */
+function ocultarExistencias(l: Doc): Doc {
+  if (l.catalogo_legacy !== true) return l;
+  l.max_pedido = num(l.unidades) + num(l.stockSacos) + num(l.stockQuintales);
+  delete l.unidades; delete l.stockSacos; delete l.stockQuintales;
+  return l;
+}
+
 /** CRC32 (para el desplazamiento estable de los pines por provincia, como PHP). */
 function crc32(s: string): number {
   let c = ~0;
@@ -278,7 +287,7 @@ const acciones: Modulo["acciones"] = {
     vis = vis.map((l) => {
       let x = conContactoYMapa(structuredClone(l), miembros, haySesion);
       if (!haySesion && !esDemo(x)) x = recortarVisitante(x);
-      return x;
+      return ocultarExistencias(x);
     });
     return { lotes: unificarGrafias(vis, ["provincia", "variedad", "proceso"]), sesion: haySesion };
   },
