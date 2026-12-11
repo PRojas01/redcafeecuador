@@ -1,6 +1,6 @@
-/* Red Café Ecuador — avisos del miembro
+/* Red Café Ecuador — avisos del usuario
    ------------------------------------------------------------------
-   Una campana en la cabecera con lo que ha pasado mientras el miembro no
+   Una campana en la cabecera con lo que ha pasado mientras el usuario no
    estaba: pedidos nuevos, cambios de estado, mensajes, accesos a cursos.
 
    Regla del proyecto: nada de esto se inserta dentro de un nodo gestionado
@@ -11,7 +11,7 @@
   "use strict";
 
   // La version se toma de la etiqueta que carga ESTE archivo. Antes estaba
-  // escrita a mano y se quedaba atras en cada publicacion: los miembros seguian
+  // escrita a mano y se quedaba atras en cada publicacion: los usuarios seguian
   // con el redcafe-recordatorios.js viejo en cache.
   var versionActual = (function () {
     var propio = document.currentScript ||
@@ -311,7 +311,7 @@
       window.RedCafeRecordatorios.montar(panel);
     }
     // Abrir la bandeja cuenta como haberla mirado: el contador se pone a cero
-    // cuando el miembro cierra, no antes, para que alcance a leer qué había.
+    // cuando el usuario cierra, no antes, para que alcance a leer qué había.
   }
 
   function cerrar() {
@@ -342,7 +342,7 @@
         arrancarCampana();
         return;
       }
-      // Sesión de administración sin cuenta de miembro: sus avisos se guardan
+      // Sesión de administración sin cuenta de usuario: sus avisos se guardan
       // como redcafe_admin y la campana sale en cualquier página.
       if (res && res.ok && res.data && res.data.admin === true) {
         usuario = { id: "redcafe_admin" };

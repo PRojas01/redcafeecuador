@@ -58,7 +58,7 @@ const acciones: Modulo["acciones"] = {
     await modAdmin(ctx);
     const uidM = str(ctx.query.uid).trim();
     const m = await miembro(uidM);
-    if (!m) fail("Miembro no encontrado.", 404);
+    if (!m) fail("Usuario no encontrado.", 404);
     const es = suyo(uidM);
     const [pedidos, reportes, sanciones, actividad, lotes, servicios, posts] = await Promise.all(
       ["pedidos", "reportes", "sanciones", "actividad", "lotes", "servicios-terceros", "posts"].map((c) => listar(c)),
@@ -131,7 +131,7 @@ const acciones: Modulo["acciones"] = {
   async nota(ctx) {
     const admin = await modAdmin(ctx);
     const uidM = str(ctx.in.uid).trim(), texto = str(ctx.in.texto).trim();
-    if (!(await miembro(uidM))) fail("Miembro no encontrado.", 404);
+    if (!(await miembro(uidM))) fail("Usuario no encontrado.", 404);
     if (largo(texto) < 3 || largo(texto) > 1000) fail("La nota debe tener entre 3 y 1000 caracteres.", 422);
     const nota = { ts: nowIso(), actor: admin.nombre ?? "admin", texto };
     await mutarMapa("notas-admin", (todas) => ({ ...todas, ["u:" + uidM]: [...((todas["u:" + uidM] as Doc[]) ?? []), nota] }));
@@ -142,7 +142,7 @@ const acciones: Modulo["acciones"] = {
     const admin = await modAdmin(ctx);
     const uidM = str(ctx.in.uid).trim(), activo = !!ctx.in.activo, motivo = str(ctx.in.motivo).trim();
     const m = await miembro(uidM);
-    if (!m) fail("Miembro no encontrado.", 404);
+    if (!m) fail("Usuario no encontrado.", 404);
     if (m.estado === "eliminado") fail("La cuenta ya fue eliminada.", 409);
     if (largo(motivo) < 10) fail("Escribe el motivo (mínimo 10 caracteres).", 422);
     const fila = await db.usuario.findUnique({ where: { id: uidM } });
@@ -172,7 +172,7 @@ const acciones: Modulo["acciones"] = {
     const uidM = str(i.uid).trim(), tipo = str(i.tipo), infraccion = str(i.infraccion), hechos = str(i.hechos).trim(), dias = int(i.dias);
     const evidencias = (Array.isArray(i.evidencias) ? i.evidencias : i.evidencias ? [i.evidencias] : []).map((e) => cortar(str(e).trim(), 300)).filter(Boolean);
     const m = await miembro(uidM);
-    if (!m) fail("Miembro no encontrado.", 404);
+    if (!m) fail("Usuario no encontrado.", 404);
     if (m.estado === "eliminado") fail("La cuenta ya fue eliminada.", 409);
     const inf = MOD_INFRACCIONES[infraccion];
     if (!inf) fail("Elige la infracción del catálogo.", 422);
@@ -204,11 +204,11 @@ const acciones: Modulo["acciones"] = {
     const admin = await modAdmin(ctx);
     if (!(await cupo(ctx, "admin_correo_directo", 60, 3600))) fail("Demasiados correos seguidos. Espera un poco.", 429);
     const m = await miembro(str(ctx.in.uid).trim());
-    if (!m) fail("Miembro no encontrado.", 404);
+    if (!m) fail("Usuario no encontrado.", 404);
     const asunto = str(ctx.in.asunto).replace(/[\r\n]/g, " ").trim(), mensaje = str(ctx.in.mensaje).trim();
     if (largo(asunto) < 3 || largo(asunto) > 140) fail("El asunto va de 3 a 140 caracteres.", 422);
     if (largo(mensaje) < 10 || largo(mensaje) > 3000) fail("El mensaje va de 10 a 3000 caracteres.", 422);
-    if (!emailValido(str(m.email))) fail("Ese miembro no tiene un correo válido.", 422);
+    if (!emailValido(str(m.email))) fail("Ese usuario no tiene un correo válido.", 422);
     const okMail = await enviarCorreo("contacto_admin", m.email, { nombre: m.nombre, asunto, mensaje });
     await registrarActividad(ctx, "correo-admin-directo", { actor_id: admin.id ?? "admin", actor: admin.nombre ?? "Administración", objeto_tipo: "miembro", objeto_id: m.id, detalle: asunto });
     return { enviado: okMail };

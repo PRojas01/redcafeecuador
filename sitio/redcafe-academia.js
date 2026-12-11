@@ -4,7 +4,7 @@
 
    1. Visor: en /academia/ y /academia/<curso>/ muestra el contenido real
       del curso y deja marcar cada lección como completada. El avance se
-      guarda por miembro, así que cualquier perfil puede formarse y
+      guarda por usuario, así que cualquier perfil puede formarse y
       retomar donde lo dejó.
 
    2. Editor: en /panel/, quien puede publicar cursos (asesor experto o
@@ -89,7 +89,7 @@
 
 
   /* Advertencia obligatoria. El curso orienta; quien decide y responde por el
-     resultado en su finca o su negocio es el miembro. Va al final, después del
+     resultado en su finca o su negocio es el usuario. Va al final, después del
      contenido, para que se lea con lo aprendido fresco y no estorbe al entrar. */
 
 
@@ -299,14 +299,14 @@
   // Quién puede tocar un curso lo decide la API: su autor, y nadie más
   // (cursos.php, curso_puede_editar). La administración los ve todos, y por
   // eso necesita saber de quién es cada uno: rotularlos «Propio» a todos, como
-  // se hacía antes, invitaba a editar el curso de otro miembro creyéndolo suyo.
+  // se hacía antes, invitaba a editar el curso de otro usuario creyéndolo suyo.
   var YO = "";
 
   function autoriaEtiqueta(c) {
     var autor = String(c.autor_id || "");
     if (!autor) return "Red Café";
     if (YO && autor === YO) return "Propio";
-    return "de " + (c.autor || "otro miembro");
+    return "de " + (c.autor || "otro usuario");
   }
 
   function cursoEditorHtml(c) {
@@ -520,7 +520,7 @@
     return '<article class="redcafe-sol-card" data-curso="' + esc(s.curso) + '" data-usuario="' + esc(s.usuario) + '">' +
       '<div>' +
         '<p class="redcafe-pub-tag">' + esc(s.curso_titulo || s.curso) + '</p>' +
-        '<h4>' + esc(s.nombre || "Miembro") + '</h4>' +
+        '<h4>' + esc(s.nombre || "Usuario") + '</h4>' +
         '<p class="redcafe-sol-meta"><strong class="es-' + esc(estado) + '">' + esc(estado) + '</strong>' +
           (s.solicitado ? ' · ' + esc(String(s.solicitado).slice(0, 10)) : '') + '</p>' +
         (s.mensaje ? '<p class="redcafe-sol-msg">“' + esc(s.mensaje) + '”</p>' : '') +
@@ -598,7 +598,7 @@
       var esAdmin = !!res.data.es_admin;
       var puedePublicar = res.data.puede_publicar !== false;
 
-      // Un miembro que no puede publicar cursos y tampoco tiene ninguno se
+      // Un usuario que no puede publicar cursos y tampoco tiene ninguno se
       // quedaba sin ver nada, sin saber por qué. Ahora se le explica la vía.
       if (!puedePublicar && !cursos.length) {
         var aviso = document.createElement("section");
@@ -612,7 +612,7 @@
             '<p class="redcafe-pub-intro">Publicar cursos es cosa del perfil ' +
             '<strong>Asesor Experto</strong>. Si enseñas lo que sabes —catación, ' +
             'beneficio, tueste, manejo del cafetal— puedes añadir ese perfil desde ' +
-            'tu cuenta sin perder el que ya tienes: cada miembro puede tener hasta ' +
+            'tu cuenta sin perder el que ya tienes: cada usuario puede tener hasta ' +
             'tres. Mientras tanto puedes matricularte en cualquier curso y llevar ' +
             'tu avance.</p>' +
             '<a class="redcafe-pub-guardar" href="/afiliate/">Añadir el perfil de Asesor</a>' +
@@ -771,7 +771,7 @@
      `montarEditor()`, más arriba, también se llama "Mis cursos" pero es el
      panel del AUTOR (crear/editar cursos propios) — llamaba a
      `action=mine`, que solo devuelve cursos que la persona escribió. Quien
-     se matricula en un curso ajeno nunca aparecía ahí, así que un miembro
+     se matricula en un curso ajeno nunca aparecía ahí, así que un usuario
      que solo estudia (sin publicar) no tenía dónde ver sus matrículas ni su
      avance. Esto es una sección aparte, con `action=matriculas` (cursos
      donde hay inscripción real), independiente de si la persona puede

@@ -70,7 +70,7 @@ const acciones: Modulo["acciones"] = {
     const id = str(ctx.query.id).trim();
     if (!id) fail("ID requerido.", 422);
     const fila = await db.usuario.findUnique({ where: { id } });
-    if (!fila) fail("Miembro no encontrado.", 404);
+    if (!fila) fail("Usuario no encontrado.", 404);
     const todo = u.id === id || !!ctx.ses.d.admin;
     return { member: todo ? (u.id === id ? aDoc(fila) : miembroAdministracion(aDoc(fila))) : miembroPublico(aDoc(fila)) };
   },
@@ -107,7 +107,7 @@ const acciones: Modulo["acciones"] = {
       return { user: aDoc(fila) };
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") fail("Ese correo ya está registrado en otra cuenta.", 409);
-      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2025") fail("Miembro no encontrado.", 404);
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2025") fail("Usuario no encontrado.", 404);
       throw e;
     }
   },
@@ -116,7 +116,7 @@ const acciones: Modulo["acciones"] = {
     const u = await requiereUsuario(ctx);
     const roles = validarRoles(ctx.in.roles ?? [], typeof ctx.in.rol === "string" ? ctx.in.rol : null);
     const fila = await db.usuario.findUnique({ where: { id: u.id } });
-    if (!fila) fail("Miembro no encontrado.", 404);
+    if (!fila) fail("Usuario no encontrado.", 404);
     const bloqueos = await bloqueosQuitarPerfiles(u.id, miembroRoles(aDoc(fila)), roles);
     if (bloqueos.length) fail(bloqueos.join(" "), 409, { bloqueos });
     const act = await db.usuario.update({ where: { id: u.id }, data: { rol: roles[0], roles, extra: await extraCon(u.id, { updated_at: nowIso() }) } });
@@ -144,7 +144,7 @@ const acciones: Modulo["acciones"] = {
     if (!id) fail("ID requerido.", 422);
     if (!["pendiente", "en_revision", "verificado", "rechazado"].includes(estado)) fail("Estado inválido.", 422);
     const fila = await db.usuario.findUnique({ where: { id } });
-    if (!fila) fail("Miembro no encontrado.", 404);
+    if (!fila) fail("Usuario no encontrado.", 404);
     const extra = { ...((fila.extra as Record<string, unknown>) ?? {}) };
     extra.estado_validacion = estado;
     if (estado === "verificado") extra.fecha_verificacion = nowIso();

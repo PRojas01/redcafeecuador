@@ -2,7 +2,7 @@
 
 > Plataforma digital que conecta la cadena de valor del café ecuatoriano: productores, compradores, tostadores, comerciantes, exportadores, cafeterías, baristas y amantes del café. Ofrece un marketplace de lotes de café, servicios para el negocio cafetero, el precio diario del café, cursos gratis, recetas, noticias del sector y una comunidad. Abrir un perfil es gratis.
 
-Red Café Ecuador (redcafeecuador.com) es una iniciativa de Pedro Rojas ([LinkedIn](https://www.linkedin.com/in/pedro-antonio-rojas/)) y [SolucionesPro](https://solucionespro.net/). Trabaja en español y para todo Ecuador: Costa, Sierra, Amazonía y Galápagos. Los datos de contacto de los miembros solo se muestran a usuarios registrados.
+Red Café Ecuador (redcafeecuador.com) es una iniciativa de Pedro Rojas ([LinkedIn](https://www.linkedin.com/in/pedro-antonio-rojas/)) y [SolucionesPro](https://solucionespro.net/). Trabaja en español y para todo Ecuador: Costa, Sierra, Amazonía y Galápagos. Los datos de contacto de los usuarios solo se muestran a usuarios registrados.
 
 ## Comprar y vender café
 

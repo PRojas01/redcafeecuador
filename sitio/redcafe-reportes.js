@@ -15,14 +15,14 @@
   /* reportar-miembro */
   // Categorías sobre una persona: solo se ofrecen cuando se reporta a alguien.
   var categoriasPersona = [
-    ["conflicto-usuario", "Conflicto con este miembro"],
+    ["conflicto-usuario", "Conflicto con este usuario"],
     ["fraude", "Fraude o estafa"],
     ["acoso", "Acoso, amenazas o discriminación"],
     ["suplantacion", "Suplantación de identidad o datos falsos"],
     ["uso-indebido-datos", "Uso indebido de mis datos"],
     ["spam", "Mensajes no solicitados (spam)"]
   ];
-  var reportado = null;   // { id, nombre } cuando se reporta a un miembro
+  var reportado = null;   // { id, nombre } cuando se reporta a un usuario
   var user = null;
   var root = null;
   var panel = null;
@@ -79,7 +79,7 @@
       "aria-label": "Reportar un problema"
     });
     var head = el("div", { className: "redcafe-rep-head" });
-    head.appendChild(el("h3", {}, reportado ? "Reportar a un miembro" : "Reportar un problema"));
+    head.appendChild(el("h3", {}, reportado ? "Reportar a un usuario" : "Reportar un problema"));
     var close = el("button", { type: "button", className: "redcafe-rep-close", "aria-label": "Cerrar" }, "×");
     head.appendChild(close);
     box.appendChild(head);
@@ -89,7 +89,7 @@
     if (reportado) {
       var quien = el("p", { className: "redcafe-rep-quien" });
       quien.appendChild(document.createTextNode("Reportas a: "));
-      quien.appendChild(el("strong", {}, reportado.nombre || "este miembro"));
+      quien.appendChild(el("strong", {}, reportado.nombre || "este usuario"));
       form.appendChild(quien);
       form.appendChild(el("p", { className: "redcafe-rep-nota" }, "La persona reportada no sabrá quién la reportó. La administración revisará los hechos y, si corresponde, aplicará una medida con derecho a apelación."));
     }

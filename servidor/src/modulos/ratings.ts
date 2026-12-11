@@ -34,7 +34,7 @@ const acciones: Modulo["acciones"] = {
         : tipo === "lote" ? pedidos.some((p) => p.solicitante_id === yo && str(p.loteId) === targetId)
         : tipo === "servicio" ? pedidos.some((p) => p.solicitante_id === yo && str(p.servicioId) === targetId)
         : true;
-      if (!ok) fail(tipo === "usuario" ? "Solo puedes valorar a miembros con los que hayas tenido un pedido." : "Solo puedes valorar lo que hayas pedido.", 403);
+      if (!ok) fail(tipo === "usuario" ? "Solo puedes valorar a usuarios con los que hayas tenido un pedido." : "Solo puedes valorar lo que hayas pedido.", 403);
       if (!(await cupo(ctx, "rating", 20, 3600))) fail("Demasiadas valoraciones. Espera una hora.", 429);
     }
     const rater = admin ? "admin" : u!.id;

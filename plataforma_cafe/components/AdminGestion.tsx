@@ -151,10 +151,10 @@ export function AvisosTab() {
           <button className="btn-primary" onClick={enviar}>Enviar</button>
         </>}
       />
-      <h2 className="font-titulo text-xl font-semibold text-cafe">Mensajes a los miembros</h2>
+      <h2 className="font-titulo text-xl font-semibold text-cafe">Mensajes a los usuarios</h2>
       <p className="mt-1 text-sm text-pizarra/70">
         Un mensaje, tres canales: la campana de la Red (y notificación push), el correo y WhatsApp.
-        Por correo solo llega a quien aceptó novedades y por WhatsApp a quien aceptó WhatsApp (cada miembro lo cambia en «Mi cuenta»). Cada correo lleva su enlace de baja y cada WhatsApp la indicación «responde BAJA»; si alguien la pide, usa «Dar de baja de novedades» en su ficha.
+        Por correo solo llega a quien aceptó novedades y por WhatsApp a quien aceptó WhatsApp (cada usuario lo cambia en «Mi cuenta»). Cada correo lleva su enlace de baja y cada WhatsApp la indicación «responde BAJA»; si alguien la pide, usa «Dar de baja de novedades» en su ficha.
       </p>
 
       {PLANTILLAS.length > 0 && <div className="mt-4 rounded-xl border border-cafe/10 bg-white p-3">
@@ -173,7 +173,7 @@ export function AvisosTab() {
         <fieldset>
           <legend className={rotulo}>¿A quién?</legend>
           <div className="flex flex-wrap gap-2">
-            {([["todos", "Todos los miembros"], ["filtro", "Un grupo (perfil, provincia, curso)"], ["miembros", "Miembros concretos"]] as const).map(([v, l]) => (
+            {([["todos", "Todos los usuarios"], ["filtro", "Un grupo (perfil, provincia, curso)"], ["miembros", "Usuarios concretos"]] as const).map(([v, l]) => (
               <label key={v} className={chip(destino === v)}>
                 <input type="radio" name="aviso-destino" value={v} checked={destino === v} onChange={() => { setDestino(v); setWa(null); }} className="sr-only" />
                 {l}
@@ -256,7 +256,7 @@ export function AvisosTab() {
 
         <p className="rounded-xl bg-crema p-3 text-sm text-cafe" role="status">
           {recuento
-            ? <>Alcance: <strong>{recuento.total}</strong> miembro(s) · con correo y permiso: <strong>{recuento.con_correo}</strong> · con WhatsApp y permiso: <strong>{recuento.con_whatsapp}</strong>{recuento.sin_consentimiento ? ` · ${recuento.sin_consentimiento} no aceptaron novedades` : ""}</>
+            ? <>Alcance: <strong>{recuento.total}</strong> usuario(s) · con correo y permiso: <strong>{recuento.con_correo}</strong> · con WhatsApp y permiso: <strong>{recuento.con_whatsapp}</strong>{recuento.sin_consentimiento ? ` · ${recuento.sin_consentimiento} no aceptaron novedades` : ""}</>
             : "Calculando el alcance…"}
         </p>
 
@@ -300,7 +300,7 @@ export function AvisosTab() {
         <h3 id="wa-titulo" className="font-titulo text-lg font-semibold text-cafe">WhatsApp</h3>
         <p className="mt-1 text-sm text-pizarra/70">
           Sin coste: WhatsApp se abre con el mensaje ya escrito y tú pulsas enviar. A un grupo: elige el grupo al abrirse.
-          A cada miembro: prepara la lista y ve marcando los enviados.
+          A cada usuario: prepara la lista y ve marcando los enviados.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <a className={`btn-ghost min-h-11 px-4 ${titulo.trim().length < 3 ? "pointer-events-none opacity-50" : ""}`} aria-disabled={titulo.trim().length < 3}
@@ -433,7 +433,7 @@ export function ReportesTab() {
     const d = respuestas[rep.id] || { texto: "", estado: "resuelto" };
     const r = await pedir("/api/reportes.php?action=responder", { id: rep.id, estado: d.estado, respuesta: d.texto.trim() });
     if (!r.ok) { mostrar("error", r.error || "No se pudo guardar."); return; }
-    mostrar("success", "Respuesta guardada: el miembro la verá en «Mis reportes».");
+    mostrar("success", "Respuesta guardada: el usuario la verá en «Mis reportes».");
     cargar();
   };
 
@@ -441,7 +441,7 @@ export function ReportesTab() {
     <div>
       {toast && <Toast {...toast} onCerrar={cerrar} />}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-titulo text-xl font-semibold text-cafe">Reportes de los miembros</h2>
+        <h2 className="font-titulo text-xl font-semibold text-cafe">Reportes de los usuarios</h2>
         <label className="flex items-center gap-2 text-sm text-cafe">
           Estado
           <select value={filtro} onChange={(e) => setFiltro(e.target.value)} className="min-h-11 rounded-lg border border-cafe/20 bg-white px-3 text-base">
@@ -466,14 +466,14 @@ export function ReportesTab() {
               {rep.url && <p className="mt-1 break-all text-sm"><a className="text-latte underline" href={rep.url}>{rep.url}</a></p>}
               {rep.reportado_id && (
                 <div className="mt-2 rounded-lg bg-crema p-2 text-sm">
-                  <span>Miembro reportado: <strong>{rep.reportado_nombre || rep.reportado_id}</strong></span>
+                  <span>Usuario reportado: <strong>{rep.reportado_nombre || rep.reportado_id}</strong></span>
                   <button type="button" className="btn-ghost ml-2 min-h-11 px-4" onClick={() => setFicha(ficha === rep.id ? "" : rep.id)}>{ficha === rep.id ? "Cerrar ficha" : "Ver ficha y actuar"}</button>
                   {ficha === rep.id && <div className="mt-2"><FichaMiembro uid={rep.reportado_id} reporteId={rep.id} onCerrar={() => setFicha("")} /></div>}
                 </div>
               )}
               <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_auto_auto]">
                 <label className="sr-only" htmlFor={`resp-${rep.id}`}>Respuesta</label>
-                <textarea id={`resp-${rep.id}`} rows={2} value={d.texto} placeholder="Respuesta para el miembro"
+                <textarea id={`resp-${rep.id}`} rows={2} value={d.texto} placeholder="Respuesta para el usuario"
                   onChange={(e) => setRespuestas((x) => ({ ...x, [rep.id]: { ...d, texto: e.target.value } }))} className={campo} />
                 <label className="sr-only" htmlFor={`est-${rep.id}`}>Nuevo estado</label>
                 <select id={`est-${rep.id}`} value={d.estado} onChange={(e) => setRespuestas((x) => ({ ...x, [rep.id]: { ...d, estado: e.target.value } }))}
@@ -493,7 +493,7 @@ export function ReportesTab() {
 /* ─────────────────────────── Moderación ─────────────────────────── */
 type Fuente = { id: string; label: string; lista: string; clave: string; borrar: string; titulo: (x: Json) => string; autor: (x: Json) => string; ver?: string };
 const FUENTES: Fuente[] = [
-  { id: "servicios", label: "Servicios de miembros", lista: "/api/marketplace-servicios.php?action=list", clave: "servicios", borrar: "/api/marketplace-servicios.php?action=delete",
+  { id: "servicios", label: "Servicios de usuarios", lista: "/api/marketplace-servicios.php?action=list", clave: "servicios", borrar: "/api/marketplace-servicios.php?action=delete",
     titulo: (x) => txt(x.titulo || x.nombre), autor: (x) => txt(x.autor || x.proveedor || x.published_by), ver: "/servicios/" },
   { id: "requerimientos", label: "Requerimientos de café", lista: "/api/requerimientos.php?action=list", clave: "requerimientos", borrar: "/api/requerimientos.php?action=delete",
     titulo: (x) => txt(x.titulo), autor: (x) => txt(x.empresa || x.autor) },
@@ -546,7 +546,7 @@ export function ModeracionTab() {
         </>}
       />
       <h2 className="font-titulo text-xl font-semibold text-cafe">Moderación de publicaciones</h2>
-      <p className="mt-1 text-sm text-pizarra/70">Lotes, cursos y miembros se gestionan en sus pestañas; la verificación, en «Verificaciones» del Dashboard.</p>
+      <p className="mt-1 text-sm text-pizarra/70">Lotes, cursos y usuarios se gestionan en sus pestañas; la verificación, en «Verificaciones» del Dashboard.</p>
       <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Tipo de publicación">
         {FUENTES.map((f) => (
           <button key={f.id} role="tab" aria-selected={f.id === fuente.id} onClick={() => setFuente(f)}

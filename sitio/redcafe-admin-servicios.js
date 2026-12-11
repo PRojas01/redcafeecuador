@@ -333,9 +333,9 @@
 
     // Quien autoriza es la API: sin sesión de administración devuelve 403 y
     // esta sección no llega a existir. Pero en /panel/ entran todos los
-    // miembros, y preguntar siempre dejaba un 403 en la consola de cada uno.
+    // usuarios, y preguntar siempre dejaba un 403 en la consola de cada uno.
     // Así que ahí se pregunta primero quién es; en /admin/ no hace falta,
-    // porque la sesión de administración no es la de ningún miembro.
+    // porque la sesión de administración no es la de ningún usuario.
     if (location.pathname.indexOf("/admin") === 0) { preguntarALaApi(); return; }
 
     json("/api/auth.php?action=me").then(function (res) {

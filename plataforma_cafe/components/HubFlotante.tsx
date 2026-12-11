@@ -114,7 +114,7 @@ const TIPOS_NOVEDAD = ["miembro", "lote", "servicio", "curso", "empleo", "requer
 // Novedades desde la última visita de esta persona: una línea por tipo, cada
 // una con su número y su enlace (no se suman todas en un solo número).
 const NOMBRES: Record<string, [string, string, string]> = {
-  miembro: ["miembro nuevo", "miembros nuevos", "/comunidad/"],
+  miembro: ["usuario nuevo", "usuarios nuevos", "/comunidad/"],
   lote: ["lote nuevo", "lotes nuevos", "/marketplace/"],
   servicio: ["servicio nuevo", "servicios nuevos", "/marketplace/?ver=servicios"],
   curso: ["curso nuevo", "cursos nuevos", "/academia/"],

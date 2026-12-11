@@ -360,7 +360,7 @@ function PanelContent() {
  <div className="mx-auto max-w-6xl px-4 py-10">
  <div className="flex flex-wrap items-center justify-between gap-4">
  <div>
- <p className="text-sm font-semibold uppercase tracking-widest text-cereza">Mi Red — Panel del miembro</p>
+ <p className="text-sm font-semibold uppercase tracking-widest text-cereza">Mi Red — Panel del usuario</p>
  <h1 className="mt-1 font-titulo text-3xl font-bold text-cafe">Hola, {sesion.nombre.split(" ")[0]}</h1>
  <p className="text-sm text-pizarra/60">Perfil principal: {NOMBRES_PERFIL[roles[0]]} · Plan: {plan?.nombre ?? sesion.plan}</p>
  </div>
@@ -393,7 +393,7 @@ function PanelContent() {
  <div>
  <p className="font-titulo text-lg font-bold text-cafe">Chat ligado a operaciones</p>
  <p className="text-sm text-pizarra/60">
- Entre miembros, las conversaciones se activan desde pedidos, cotizaciones y compras. Administración siempre está disponible para soporte.
+ Entre usuarios, las conversaciones se activan desde pedidos, cotizaciones y compras. Administración siempre está disponible para soporte.
  </p>
  </div>
  </div>
@@ -1609,10 +1609,10 @@ function ValorarPanel() {
 
  return (
  <div>
- <h2 className="mb-1 text-lg font-semibold text-cafe">Valorar a otros miembros</h2>
+ <h2 className="mb-1 text-lg font-semibold text-cafe">Valorar a otros usuarios</h2>
  <p className="mb-4 text-sm text-pizarra/70">
  Califica calidad de café, servicios, cafeterías o la relación comercial con
- miembros con los que hayas tenido un pedido.
+ usuarios con los que hayas tenido un pedido.
  </p>
 
  <div className="grid gap-6 lg:grid-cols-2">
@@ -1620,7 +1620,7 @@ function ValorarPanel() {
  <p className="font-titulo text-lg font-bold text-cafe">Nueva valoración</p>
  {candidatos.length === 0 ? (
  <p className="mt-3 rounded-xl bg-crema/60 p-3 text-sm text-pizarra/70">
- Aún no tienes pedidos con otros miembros. Cuando completes un pedido,
+ Aún no tienes pedidos con otros usuarios. Cuando completes un pedido,
  podrás valorarlos aquí.
  </p>
  ) : (
@@ -1628,7 +1628,7 @@ function ValorarPanel() {
  <div>
  <label className="text-xs font-semibold text-pizarra/60">¿A quién valoras?</label>
  <select value={targetId} onChange={(e) => setTargetId(e.target.value)} className="mt-1 w-full rounded-lg border border-cafe/20 px-3 py-2" required>
- <option value="">Seleccionar miembro…</option>
+ <option value="">Seleccionar usuario…</option>
  {candidatos.map((m) => (
  <option key={m.id} value={m.id}>
  {m.nombre} ({m.rol})
@@ -1742,7 +1742,7 @@ function TransportistaFletes() {
  </form>
 {fletes.length === 0 ? (
   <div className="mt-4">
-  <EstadoVacio titulo="Aún no registras fletes" descripcion="Cuando un miembro solicite transporte desde la Red, aquí verás tus rutas." />
+  <EstadoVacio titulo="Aún no registras fletes" descripcion="Cuando un usuario solicite transporte desde la Red, aquí verás tus rutas." />
   </div>
   ) : (
  <div className="mt-4 space-y-2">
@@ -2258,7 +2258,7 @@ function MiCuenta({ sesion, onSesion }: { sesion: ApiUser; onSesion: (u: ApiUser
  <div className="rounded-xl bg-crema p-3 text-sm text-pizarra/70">
  <p><span className="text-pizarra/60">Perfil principal:</span> <span className="font-semibold text-cafe">{NOMBRES_PERFIL[rolesCuenta[0]]}</span></p>
  <p><span className="text-pizarra/60">Plan:</span> <span className="font-semibold text-cafe">{sesion.plan}</span></p>
- <p><span className="text-pizarra/60">Miembro desde:</span> <span className="font-semibold text-cafe">{sesion.created_at ? new Date(sesion.created_at).toLocaleDateString("es-EC") : "—"}</span></p>
+ <p><span className="text-pizarra/60">Usuario desde:</span> <span className="font-semibold text-cafe">{sesion.created_at ? new Date(sesion.created_at).toLocaleDateString("es-EC") : "—"}</span></p>
  </div>
  </div>
  <button type="submit" disabled={loading} className="w-fit rounded-full bg-cafe px-5 py-2.5 text-sm font-semibold text-crema hover:bg-cafe/90 disabled:opacity-50">
@@ -3282,7 +3282,7 @@ function MisPublicacionesMarketplace({ sesion }: { sesion: ApiUser }) {
         <h2 className="mt-1 font-titulo text-2xl font-bold text-cafe">Mis publicaciones en el Marketplace</h2>
         <p className="mt-2 max-w-2xl text-sm text-pizarra/70">
           Aquí ves tus lotes y servicios publicados. Puedes editarlos o eliminarlos en cualquier momento.
-          {esAdmin ? " Como administrador, también ves las publicaciones de cualquier miembro." : ""}
+          {esAdmin ? " Como administrador, también ves las publicaciones de cualquier usuario." : ""}
        </p>
      </div>
       {aviso && (

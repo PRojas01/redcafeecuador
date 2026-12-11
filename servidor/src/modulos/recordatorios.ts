@@ -11,7 +11,7 @@ import { largo, str } from "../lib/util.js";
 
 const BASE: Doc[] = [
   { id: "lote", titulo: "Publica tu lote de café", texto: "Muestra tu café en el marketplace para que los compradores conozcan tu oferta.", enlace: "/panel/?ver=publicar", roles: ["productor"], dias: 7, activo: true, inicio: 0, fin: 0 },
-  { id: "requerimiento", titulo: "Publica el café que necesitas", texto: "Indica cantidad, origen y calidad para recibir ofertas de los miembros de la Red.", enlace: "/panel/#redcafe-requerimientos-panel", roles: ["comprador", "vendedor", "bar", "exportador", "barista", "amante"], dias: 7, activo: true, inicio: 0, fin: 0 },
+  { id: "requerimiento", titulo: "Publica el café que necesitas", texto: "Indica cantidad, origen y calidad para recibir ofertas de los usuarios de la Red.", enlace: "/panel/#redcafe-requerimientos-panel", roles: ["comprador", "vendedor", "bar", "exportador", "barista", "amante"], dias: 7, activo: true, inicio: 0, fin: 0 },
 ];
 const ahora = () => Math.floor(Date.now() / 1000);
 const seg = (s: unknown) => { const t = Date.parse(str(s)); return Number.isFinite(t) ? Math.floor(t / 1000) : NaN; };

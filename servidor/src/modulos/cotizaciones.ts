@@ -51,7 +51,7 @@ const acciones: Modulo["acciones"] = {
     await mutar("cotizaciones", (l) => { c.nro = siguienteNro(l); return [...l, c]; });
     await enviarCorreo("cotizacion_solicitada", dest.email, { nombre: dest.nombre, solicitante: u.nombre, nro: String(c.nro) });
     const cuanto = cantidad > 0 ? ` · ${String(Math.round(cantidad * 100) / 100)} ${unidad}` : "";
-    await notificar(destId, "pedido", `Te piden cotización #${c.nro}: ${u.nombre || "Un miembro"}`, (mensaje ? cortar(mensaje, 200) : "Sin mensaje") + cuanto + ". Respóndela desde tu panel.", "/panel/");
+    await notificar(destId, "pedido", `Te piden cotización #${c.nro}: ${u.nombre || "Un usuario"}`, (mensaje ? cortar(mensaje, 200) : "Sin mensaje") + cuanto + ". Respóndela desde tu panel.", "/panel/");
     return { cotizacion: c };
   },
 

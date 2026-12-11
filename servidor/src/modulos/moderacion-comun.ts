@@ -11,11 +11,11 @@ import { fechaMs, str } from "../lib/util.js";
 export const MOD_INFRACCIONES: Record<string, { titulo: string; norma: string; gravedad: string }> = {
   "informacion-falsa": { titulo: "Información falsa o suplantación de identidad", norma: "Términos y Condiciones §6 («Publicar información falsa o suplantar identidades») y §3 (datos verídicos en el registro).", gravedad: "grave" },
   manipulacion: { titulo: "Manipulación de precios, puntajes de catación o métricas", norma: "Términos y Condiciones §6 («Manipular precios, scores de catación o métricas de calidad»).", gravedad: "media" },
-  fraude: { titulo: "Fraude en pagos o en transacciones con otros miembros", norma: "Términos y Condiciones §6 («Defraudar… cualquier mecanismo de pago») y §9 (actividad fraudulenta o ilegal).", gravedad: "muy-grave" },
-  acoso: { titulo: "Acoso, amenazas o discriminación a otros miembros", norma: "Términos y Condiciones §6 («Acosar, amenazar o discriminar a otros miembros»).", gravedad: "grave" },
+  fraude: { titulo: "Fraude en pagos o en transacciones con otros usuarios", norma: "Términos y Condiciones §6 («Defraudar… cualquier mecanismo de pago») y §9 (actividad fraudulenta o ilegal).", gravedad: "muy-grave" },
+  acoso: { titulo: "Acoso, amenazas o discriminación a otros usuarios", norma: "Términos y Condiciones §6 («Acosar, amenazar o discriminar a otros usuarios»).", gravedad: "grave" },
   "actividad-ilicita": { titulo: "Uso de la plataforma para actividades ilícitas", norma: "Términos y Condiciones §6 («Usar la plataforma para actividades ilícitas») y §9.", gravedad: "muy-grave" },
-  "acceso-no-autorizado": { titulo: "Intento de acceso a cuentas o datos de otros miembros", norma: "Términos y Condiciones §6 («Intentar acceder a cuentas o datos de otros miembros»); LOPDP art. 7 num. 8 (interés legítimo de seguridad).", gravedad: "muy-grave" },
-  "uso-indebido-datos": { titulo: "Uso indebido de datos personales de otros miembros", norma: "Términos y Condiciones §6; LOPDP art. 8 (los datos solo se tratan con consentimiento libre, específico, informado e inequívoco).", gravedad: "grave" },
+  "acceso-no-autorizado": { titulo: "Intento de acceso a cuentas o datos de otros usuarios", norma: "Términos y Condiciones §6 («Intentar acceder a cuentas o datos de otros usuarios»); LOPDP art. 7 num. 8 (interés legítimo de seguridad).", gravedad: "muy-grave" },
+  "uso-indebido-datos": { titulo: "Uso indebido de datos personales de otros usuarios", norma: "Términos y Condiciones §6; LOPDP art. 8 (los datos solo se tratan con consentimiento libre, específico, informado e inequívoco).", gravedad: "grave" },
   spam: { titulo: "Mensajes o publicaciones no solicitadas y repetitivas (spam)", norma: "Términos y Condiciones §9 (incumplimiento de los Términos).", gravedad: "leve" },
   "incumplimiento-pedidos": { titulo: "Incumplimiento reiterado de pedidos aceptados", norma: "Términos y Condiciones §5 (los lotes deben reflejar datos reales; el productor responde por la calidad) y §9.", gravedad: "media" },
 };

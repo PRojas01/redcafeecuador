@@ -33,7 +33,7 @@ export async function idCuentaLegacy(): Promise<string> {
 export async function asignarLegacy(ident: string) {
   const clave = ident.trim();
   const fila = (await db.usuario.findUnique({ where: { id: clave } })) ?? (await db.usuario.findUnique({ where: { email: clave.toLowerCase() } }));
-  if (!fila) fail("Miembro no encontrado. Legacy debe crear su cuenta primero.", 404);
+  if (!fila) fail("Usuario no encontrado. Legacy debe crear su cuenta primero.", 404);
   if (!fila.activo || fila.estado !== "activo") fail("Esa cuenta no está activa.", 422);
   const u = aDoc(fila), uid = str(u.id), ahora = nowIso();
 

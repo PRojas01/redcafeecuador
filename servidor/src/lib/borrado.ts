@@ -21,7 +21,7 @@ import { descifrar } from "./pii.js";
 import { nowIso, str } from "./util.js";
 import { retirarAvisosComunidad } from "./avisos.js";
 
-export const ANONIMO = "Miembro que dejó la Red";
+export const ANONIMO = "Usuario que dejó la Red";
 
 const campos = (...c: string[]) => (x: Doc, id: string) => c.some((k) => str(x?.[k]) === id);
 

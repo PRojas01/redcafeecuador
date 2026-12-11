@@ -428,13 +428,13 @@ const acciones: Modulo["acciones"] = {
     const titulo = str(c.titulo || cid);
     await registrarActividad(ctx, "curso-matricula", { objeto_tipo: "curso", objeto_id: cid, detalle: titulo });
     if (moderado) {
-      await notificar(str(c.autor_id), "curso-acceso", `${u.nombre ?? "Un miembro"} quiere matricularse en «${titulo}»`, "Resuélvelo desde la academia.", enlaceCurso(cid));
-      await notificarAdmins("curso", `Solicitud de matrícula en «${titulo}»`, `${u.nombre ?? "Un miembro"} espera la respuesta del autor.`, "/admin/", [str(c.autor_id), uid]);
+      await notificar(str(c.autor_id), "curso-acceso", `${u.nombre ?? "Un usuario"} quiere matricularse en «${titulo}»`, "Resuélvelo desde la academia.", enlaceCurso(cid));
+      await notificarAdmins("curso", `Solicitud de matrícula en «${titulo}»`, `${u.nombre ?? "Un usuario"} espera la respuesta del autor.`, "/admin/", [str(c.autor_id), uid]);
       return { estado: "pendiente", mensaje: "Este curso lo modera su autor. Te avisaremos cuando responda." };
     }
     await notificar(uid, "curso", `Te matriculaste en «${titulo}»`, "Ya puedes estudiarlo y tu avance queda registrado.", enlaceCurso(cid) + "#continuar");
-    if (str(c.autor_id)) await notificar(str(c.autor_id), "curso", `${u.nombre ?? "Un miembro"} se matriculó en «${titulo}»`, "Ya puedes ver su avance y sus datos de contacto desde el panel.", "/panel/");
-    await notificarAdmins("curso", `Nueva matrícula en «${titulo}»`, `${u.nombre ?? "Un miembro"} se matriculó.`, "/admin/", [str(c.autor_id), uid]);
+    if (str(c.autor_id)) await notificar(str(c.autor_id), "curso", `${u.nombre ?? "Un usuario"} se matriculó en «${titulo}»`, "Ya puedes ver su avance y sus datos de contacto desde el panel.", "/panel/");
+    await notificarAdmins("curso", `Nueva matrícula en «${titulo}»`, `${u.nombre ?? "Un usuario"} se matriculó.`, "/admin/", [str(c.autor_id), uid]);
     return { estado: "matriculado", mensaje: "Matrícula hecha. Ya puedes empezar." };
   },
 
@@ -466,7 +466,7 @@ const acciones: Modulo["acciones"] = {
     });
     if (final === "pendiente") {
       const titulo = str(c.titulo || cid);
-      await notificar(str(c.autor_id), "curso-acceso", `${u.nombre ?? "Un miembro"} pide acceso a «${titulo}»`, nota || "Sin mensaje. Resuélvelo desde la academia.", enlaceCurso(cid));
+      await notificar(str(c.autor_id), "curso-acceso", `${u.nombre ?? "Un usuario"} pide acceso a «${titulo}»`, nota || "Sin mensaje. Resuélvelo desde la academia.", enlaceCurso(cid));
       await registrarActividad(ctx, "curso-acceso-solicitado", { objeto_tipo: "curso", objeto_id: cid, detalle: "Solicitud de acceso a " + titulo, contraparte: str(c.autor) });
     }
     return { estado: final };
@@ -496,7 +496,7 @@ const acciones: Modulo["acciones"] = {
       hallada = true;
       return todas;
     });
-    if (!hallada) fail("No hay solicitud de ese miembro para este curso.", 404);
+    if (!hallada) fail("No hay solicitud de ese usuario para este curso.", 404);
     const titulo = str(c.titulo || cid);
     const msj: Record<string, [string, string]> = {
       aprobado: [`Ya tienes acceso a «${titulo}»`, "Puedes empezar el curso y registrar tu avance."],
@@ -596,7 +596,7 @@ const acciones: Modulo["acciones"] = {
   async publish(ctx) {
     if (!(await cupo(ctx, "curso_publicar", 20, 3600))) fail("Has publicado demasiado seguido. Vuelve a intentarlo en una hora.", 429);
     const u = await usuarioOAdmin(ctx);
-    if (!puedePublicar(ctx, u)) fail("Para publicar cursos necesitas el perfil de Asesor Experto. Puedes añadirlo desde tu cuenta sin perder el que ya tienes: cada miembro puede tener hasta tres perfiles.", 403);
+    if (!puedePublicar(ctx, u)) fail("Para publicar cursos necesitas el perfil de Asesor Experto. Puedes añadirlo desde tu cuenta sin perder el que ya tienes: cada usuario puede tener hasta tres perfiles.", 403);
     if (!t(ctx.in.titulo)) fail("El curso necesita un título.", 422);
     let curso!: Doc;
     await mutar("contenido-cursos", async (cs) => {
@@ -605,7 +605,7 @@ const acciones: Modulo["acciones"] = {
       while (porId(cs, id)) id = `${base}-${n++}`;
       curso = saneado(ctx.in, { id, nivel: "Básico", categoria: "general", duracion: "", modulos: [], asociados: [] });
       Object.assign(curso, ctx.ses.d.admin ? {} : await exigirDerechos(ctx, u, "cursos.publish", id));
-      Object.assign(curso, { autor: u.nombre ?? "Miembro de la Red", autor_id: u.id ?? "", created_at: nowIso() });
+      Object.assign(curso, { autor: u.nombre ?? "Usuario de la Red", autor_id: u.id ?? "", created_at: nowIso() });
       return [...cs, curso];
     });
     await sincronizarCatalogo(curso);
@@ -676,9 +676,9 @@ async function asociar(ctx: Ctx, alta: boolean) {
   const cid = t(ctx.in.curso ?? ctx.query.curso);
   if (!cid) fail("Curso requerido.", 422);
   const ident = t(ctx.in.miembro ?? ctx.in.usuario ?? ctx.in.email ?? ctx.in.id);
-  if (!ident) fail("Miembro requerido.", 422);
+  if (!ident) fail("Usuario requerido.", 422);
   const f = (await db.usuario.findUnique({ where: { id: ident } })) ?? (await db.usuario.findUnique({ where: { email: ident.toLowerCase() } }));
-  if (!f) fail("Miembro no encontrado.", 404);
+  if (!f) fail("Usuario no encontrado.", 404);
   const m = aDoc(f), mid = str(m.id), uid = str(u.id);
   let act!: Doc;
   await mutar("contenido-cursos", async (cs) => {
@@ -688,11 +688,11 @@ async function asociar(ctx: Ctx, alta: boolean) {
     if (mid === str(c.autor_id)) fail("El autor del curso no necesita asociarse.", 422);
     const as = asociadosIds(c.asociados);
     if (alta) {
-      if (as.includes(mid)) fail("Ese miembro ya está asociado al curso.", 409);
+      if (as.includes(mid)) fail("Ese usuario ya está asociado al curso.", 409);
       if (as.length >= 10) fail("Puedes asociar máximo 10 personas a un curso.", 422);
       c.asociados = [...as, mid];
     } else {
-      if (!as.includes(mid)) fail("Ese miembro no está asociado al curso.", 404);
+      if (!as.includes(mid)) fail("Ese usuario no está asociado al curso.", 404);
       c.asociados = as.filter((x) => x !== mid);
     }
     c.updated_at = nowIso(); c.updated_by = uid;

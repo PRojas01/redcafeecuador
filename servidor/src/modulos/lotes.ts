@@ -486,7 +486,7 @@ const acciones: Modulo["acciones"] = {
       return x;
     }));
     if (avisar) {
-      await notificar(duenio, "lote", `${u ? u.nombre || "Un miembro" : "Alguien"} preguntó por tu lote «${str(objetivo.finca) || "sin nombre"}»`,
+      await notificar(duenio, "lote", `${u ? u.nombre || "Un usuario" : "Alguien"} preguntó por tu lote «${str(objetivo.finca) || "sin nombre"}»`,
         "Confirma en tu panel si sigue disponible, si te queda menos cantidad o si ya se vendió.", "/panel/");
     }
     await registrarActividad(ctx, "lote-contacto", { objeto_tipo: "lote", objeto_id: id, detalle: "Consulta por " + str(objetivo.finca), contraparte: str(objetivo.productor) });

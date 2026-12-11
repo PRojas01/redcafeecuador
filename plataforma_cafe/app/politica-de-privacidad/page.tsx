@@ -25,7 +25,7 @@ export default function PrivacidadPage() {
  <li><strong>Datos del negocio:</strong> provincia, variedad, proceso, fotos de lotes.</li>
  <li><strong>Bitácoras de operación:</strong> producción, ventas, costos, siembras (almacenadas en tu navegador).</li>
  <li><strong>Datos de uso:</strong> páginas visitadas, progreso de cursos, pedidos realizados.</li>
- <li><strong>Comunicaciones:</strong> mensajes enviados por chat a otros miembros.</li>
+ <li><strong>Comunicaciones:</strong> mensajes enviados por chat a otros usuarios.</li>
  </ul>
  </Section>
 
@@ -34,7 +34,7 @@ export default function PrivacidadPage() {
  <li>Gestionar tu membresía y acceso a la plataforma.</li>
  <li>Operar el marketplace de café (publicación de lotes, pedidos, escrow).</li>
  <li>Generar dossiers de trazabilidad EUDR.</li>
- <li>Mostrar tu perfil público a otros miembros verificados.</li>
+ <li>Mostrar tu perfil público a otros usuarios verificados.</li>
  <li>Enviarte novedades por correo o WhatsApp, solo si lo aceptaste (ver sección 7).</li>
 <li>Mejorar el servicio y desarrollar nuevas funcionalidades.</li>
  <li>Cumplir obligaciones legales y contables.</li>

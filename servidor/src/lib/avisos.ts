@@ -114,7 +114,7 @@ function precio(v: unknown): string {
 function perfil(m: Doc): string {
   let roles = miembroRoles(m).map(texto160).filter(Boolean);
   if (!roles.length && m.rol) roles = [texto160(m.rol)];
-  if (!roles.length) return "miembro de la Red";
+  if (!roles.length) return "usuario de la Red";
   roles = roles.slice(0, 3);
   if (roles.length === 1) return roles[0];
   const ultimo = roles.pop();
@@ -124,9 +124,9 @@ function perfil(m: Doc): string {
 function redactar(tipo: string, d: Doc): { titulo: string; text: string; enlace: string } {
   const idObj = str(d.id ?? d.objeto_id);
   if (tipo === "miembro") {
-    const nombre = sinContacto(d.nombre) || "Nuevo miembro";
+    const nombre = sinContacto(d.nombre) || "Nuevo usuario";
     const prov = texto160(d.provincia);
-    return { titulo: "Nuevo miembro en la Red: " + nombre, text: nombre + " se suma como " + perfil(d) + (prov ? ", desde " + prov : "") + ".", enlace: "" };
+    return { titulo: "Nuevo usuario en la Red: " + nombre, text: nombre + " se suma como " + perfil(d) + (prov ? ", desde " + prov : "") + ".", enlace: "" };
   }
   if (tipo === "lote") {
     const finca = texto160(d.finca ?? d.titulo ?? "Lote de café");
@@ -138,7 +138,7 @@ function redactar(tipo: string, d: Doc): { titulo: string; text: string; enlace:
   }
   if (tipo === "servicio") {
     let t = partes([d.categoria, d.provincia]).join(" · ");
-    t += (t ? ". " : "") + "Lo ofrece " + texto160(d.proveedor ?? d.autor ?? "un miembro de la Red") + ".";
+    t += (t ? ". " : "") + "Lo ofrece " + texto160(d.proveedor ?? d.autor ?? "un usuario de la Red") + ".";
     return { titulo: "Nuevo servicio: " + texto160(d.titulo ?? "Servicio"), text: t, enlace: "/marketplace/?ver=servicios" };
   }
   if (tipo === "curso") {

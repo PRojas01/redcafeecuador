@@ -1,11 +1,11 @@
 /* Red Café Ecuador — «Busco empleo» en el panel
  * ---------------------------------------------------------------------------
  * La otra cara de la bolsa de empleo, y está ABIERTA A TODOS los perfiles:
- * entre los 32 miembros hay 19 productores, 7 asesores, 2 baristas y 1 pilador,
+ * entre los 32 usuarios hay 19 productores, 7 asesores, 2 baristas y 1 pilador,
  * y limitar esto a un perfil dejaría un tablero de dos personas.
  *
  * Quien quiera ofrecer asesoría por encargo NO viene aquí: para eso está la
- * pestaña «Servicios» del marketplace, que cualquier miembro puede usar. Dos
+ * pestaña «Servicios» del marketplace, que cualquier usuario puede usar. Dos
  * sitios para lo mismo reparten la oferta y ninguno se ve lleno.
  *
  * Misma forma que redcafe-empleos.js y redcafe-requerimientos.js a propósito.
@@ -212,7 +212,7 @@
 
   function interesFila(section, i) {
     var row = el("article", { className: "redcafe-req-oferta" });
-    row.appendChild(el("strong", {}, i.empleador || "Un miembro"));
+    row.appendChild(el("strong", {}, i.empleador || "Un usuario"));
     row.appendChild(el("p", { className: "redcafe-req-meta" },
       (i.empleador_empresa || i.empleador_rol || "perfil")));
     row.appendChild(el("p", {}, i.mensaje || ""));

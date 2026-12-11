@@ -100,7 +100,7 @@
 
   function pintar(seccion, d) {
     seccion.innerHTML = '<h2 class="redcafe-resp-h2">Respaldo de datos</h2>' +
-      '<p class="redcafe-resp-intro">Copia automática diaria de miembros, lotes, servicios, requerimientos, pedidos, cursos y mensajes.</p>' +
+      '<p class="redcafe-resp-intro">Copia automática diaria de usuarios, lotes, servicios, requerimientos, pedidos, cursos y mensajes.</p>' +
       estadoHtml(d) + listaHtml(d.copias || []) + ayudaHtml(d);
 
     var msg = seccion.querySelector(".redcafe-resp-msg");

@@ -223,7 +223,7 @@
       return panel;
     }
     /* Un asesor publicó aquí su consultoría como si fuera una vacante. No le
-       faltaba un sitio —Servicios existe y cualquier miembro puede publicar en
+       faltaba un sitio —Servicios existe y cualquier usuario puede publicar en
        él—: no lo encontró. El aviso va ANTES del formulario, porque después de
        rellenar quince campos ya nadie cambia de sitio. */
     var desvio = el("p", { className: "redcafe-empleo-nota" });
