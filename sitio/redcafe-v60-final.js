@@ -13,7 +13,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
 (function () {
   "use strict";
 
-  var VERSION = "20261211g";
+  var VERSION = "20261217a";
   var WAPP = "593968641376";
   var path = normalizePath(location.pathname);
   var homeAuthChecking = false;
@@ -547,7 +547,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    propia al final de <body>, después de hidratar. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var URL_SELLO = "/img/sello-redcafe.svg?v=20261211g";
+  var URL_SELLO = "/img/sello-redcafe.svg?v=20261217a";
   var capa = null, temporizador = 0, ultimaFirma = "";
   var BANDA = 120;
 
@@ -1214,8 +1214,8 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    <style> propio que pisa la del CSS. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var SELLO = 'url("/img/sello-redcafe.svg?v=20261211g")';
-  var FONDO = 'url("/img/textura-saco.webp?v=20261211g"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
+  var SELLO = 'url("/img/sello-redcafe.svg?v=20261217a")';
+  var FONDO = 'url("/img/textura-saco.webp?v=20261217a"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
   var NOTS = ""; for (var i = 1; i <= 22; i++) NOTS += ":not(#hs" + i + ")";
   var estilo = null, temporizador = 0;
 
@@ -1533,12 +1533,12 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
   "use strict";
   if (document.querySelector('script[src^="/redcafe-carrito.js"]')) return;
   var s = document.createElement("script");
-  s.src = "/redcafe-carrito.js?v=20261211g";
+  s.src = "/redcafe-carrito.js?v=20261217a";
   s.defer = true;
   document.head.appendChild(s);
 })();
 
-/* ===== v20261211g · Subastas Red Café Ecuador =====
+/* ===== v20261217a · Subastas Red Café Ecuador =====
    1) Portada: cinta fina «Próximamente» sobre el hero, con un solo enlace a
       /subastas/ (landing con la reserva de puesto). Se pone tras hidratar.
    2) Admin: carga redcafe-admin-subastas.js (resumen y descarga en CSV). */
@@ -1548,7 +1548,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
   if (p.indexOf("/admin") === 0) {
     if (document.querySelector('script[src^="/redcafe-admin-subastas.js"]')) return;
     var s = document.createElement("script");
-    s.src = "/redcafe-admin-subastas.js?v=20261211g"; s.defer = true;
+    s.src = "/redcafe-admin-subastas.js?v=20261217a"; s.defer = true;
     document.head.appendChild(s);
     return;
   }
@@ -1570,5 +1570,41 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
     try { poner(); } catch (e) { /* la portada sigue como estaba */ }
     // React puede repintar la portada al cargar: se vuelve a poner unas veces.
     var v = 0, t = setInterval(function () { poner(); if (++v >= 10) clearInterval(t); }, 1500);
+  })();
+})();
+
+/* Enlaces del pie a las guías de contenido (SEO, 2026-12-17)
+   ------------------------------------------------------------------
+   Añade «Café de Ecuador» y «Comprar café en Ecuador» a la lista «La Red» del
+   pie, después de hidratar (el pie lo pinta React). */
+(function () {
+  "use strict";
+  var ENLACES = [["/cafe-de-ecuador/", "Café de Ecuador"], ["/comprar-cafe-ecuador/", "Comprar café en Ecuador"]];
+  function poner() {
+    var pie = document.querySelector("footer");
+    if (!pie || pie.querySelector("[data-rc-guias]")) return;
+    var lista = null;
+    var titulos = pie.querySelectorAll("p");
+    for (var i = 0; i < titulos.length; i++) {
+      if (titulos[i].textContent.trim() === "La Red") { lista = titulos[i].parentNode.querySelector("ul"); break; }
+    }
+    if (!lista) return;
+    var modelo = lista.querySelector("a");
+    ENLACES.forEach(function (e, j) {
+      var li = document.createElement("li");
+      if (j === 0) li.setAttribute("data-rc-guias", "");
+      li.setAttribute("data-redcafe-propio", "");
+      var a = document.createElement("a");
+      a.href = e[0]; a.textContent = e[1];
+      if (modelo) a.className = modelo.className;
+      li.appendChild(a);
+      lista.appendChild(li);
+    });
+  }
+  var n = 0;
+  (function iniciar() {
+    if (!(window.__redcafeReactListo && window.__redcafeReactListo())) { if (++n < 60) setTimeout(iniciar, 200); return; }
+    try { poner(); } catch (e) { /* el pie sigue como estaba */ }
+    var v = 0, t = setInterval(function () { try { poner(); } catch (e) {} if (++v >= 10) clearInterval(t); }, 1500);
   })();
 })();
