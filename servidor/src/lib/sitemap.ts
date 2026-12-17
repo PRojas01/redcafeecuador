@@ -9,6 +9,8 @@ import type { Doc } from "./docs.js";
 
 const PUBLICAS = [
   "/",
+  "/cafe-de-ecuador/",
+  "/comprar-cafe-ecuador/",
   "/quienes-somos/",
   "/marketplace/",
   "/servicios/",
@@ -22,6 +24,7 @@ const PUBLICAS = [
   "/afiliate/",
   "/comunidad/",
   "/academia/",
+  "/academia/cafe-de-especialidad-de-la-finca-a-la-taza/",
   "/academia/buenas-practicas/",
   "/academia/cafe-especial/",
   "/academia/exportacion/",
@@ -46,6 +49,7 @@ const PUBLICAS = [
   "/noticias/ecuador-reactiva-caficultura/",
   "/noticias/postcosecha-errores/",
   "/noticias/trazabilidad-requisito-europa/",
+  "/subastas/",
   "/bar/",
   "/barista/",
   "/laboratorio/",

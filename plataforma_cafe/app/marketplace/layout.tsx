@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export const metadata = {
-  title: "Marketplace de café ecuatoriano",
+  title: "Comprar café ecuatoriano directo del productor",
   description: "Compra y vende café ecuatoriano directo del productor: lotes de café verde, pergamino y tostado por provincia, variedad, proceso y precio.",
   // El canonical="/marketplace/" lo heredan también las fichas /marketplace/<id>/.
  // Eso NO es un defecto: mientras .htaccess:27 siga sirviendo index.html para
@@ -14,7 +14,7 @@ export const metadata = {
  // canonical a app/marketplace/[id]/ con un generateMetadata por ficha.
  alternates: { canonical: "/marketplace/" },
  openGraph: {
-    title: "Marketplace de café ecuatoriano · Red Café Ecuador",
+    title: "Comprar café ecuatoriano directo del productor · Red Café Ecuador",
     description: "Compra y vende café ecuatoriano directo del productor: lotes de café verde, pergamino y tostado por provincia, variedad, proceso y precio.",
     url: "/marketplace/",
   },
