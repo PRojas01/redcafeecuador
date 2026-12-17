@@ -13,7 +13,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
 (function () {
   "use strict";
 
-  var VERSION = "20261217c";
+  var VERSION = "20261217p";
   var WAPP = "593968641376";
   var path = normalizePath(location.pathname);
   var homeAuthChecking = false;
@@ -547,7 +547,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    propia al final de <body>, después de hidratar. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var URL_SELLO = "/img/sello-redcafe.svg?v=20261217c";
+  var URL_SELLO = "/img/sello-redcafe.svg?v=20261217p";
   var capa = null, temporizador = 0, ultimaFirma = "";
   var BANDA = 120;
 
@@ -1146,6 +1146,9 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
       // Servicio de cata de Legacy: siempre primero en la vista previa.
       vis.unshift({ href: "/servicios/analisis-de-muestras/", img: "/img/proceso/verde.webp", nombre: "Cata de muestras de café",
         etiqueta: ["pago", "Formato SCA"], meta: "Legacy · café verde, puntaje y precio", precio: "$50" });
+      // Pasaporte de café (nuevo y gratis): primero de todos.
+      vis.unshift({ href: "/pasaporte/", icono: "☕", nombre: "Pasaporte de café", etiqueta: ["gratis", "Nuevo · Gratis"],
+        meta: "Sella tus visitas con QR, califica y gana premios", precio: "" });
       return panel(3, "Servicios", vis, String(vis.length), "Ver servicios", "/servicios/");
     });
   }
@@ -1214,8 +1217,8 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    <style> propio que pisa la del CSS. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var SELLO = 'url("/img/sello-redcafe.svg?v=20261217c")';
-  var FONDO = 'url("/img/textura-saco.webp?v=20261217c"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
+  var SELLO = 'url("/img/sello-redcafe.svg?v=20261217p")';
+  var FONDO = 'url("/img/textura-saco.webp?v=20261217p"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
   var NOTS = ""; for (var i = 1; i <= 22; i++) NOTS += ":not(#hs" + i + ")";
   var estilo = null, temporizador = 0;
 
@@ -1533,7 +1536,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
   "use strict";
   if (document.querySelector('script[src^="/redcafe-carrito.js"]')) return;
   var s = document.createElement("script");
-  s.src = "/redcafe-carrito.js?v=20261217c";
+  s.src = "/redcafe-carrito.js?v=20261217p";
   s.defer = true;
   document.head.appendChild(s);
 })();
@@ -1548,7 +1551,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
   if (p.indexOf("/admin") === 0) {
     if (document.querySelector('script[src^="/redcafe-admin-subastas.js"]')) return;
     var s = document.createElement("script");
-    s.src = "/redcafe-admin-subastas.js?v=20261217c"; s.defer = true;
+    s.src = "/redcafe-admin-subastas.js?v=20261217p"; s.defer = true;
     document.head.appendChild(s);
     return;
   }
@@ -1571,6 +1574,52 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
     // React puede repintar la portada al cargar: se vuelve a poner unas veces.
     var v = 0, t = setInterval(function () { poner(); if (++v >= 10) clearInterval(t); }, 1500);
   })();
+})();
+
+/* ===== Pasaporte de café (gratis) =====
+   · /servicios/: tarjeta del servicio arriba de «Intermediación».
+   · /panel/: si alguien llegó desde /pasaporte/ sin sesión (rc-volver), al entrar o crear la cuenta vuelve allí.
+   La vista previa de la portada la añade servicios() en el bloque de #rc-collage. Solo tras hidratar React. */
+(function () {
+  "use strict";
+  function listo() { return !!(window.__redcafeReactListo && window.__redcafeReactListo()); }
+  function tarjetaServicios() {
+    if (location.pathname.replace(/\/+$/, "") !== "/servicios" || document.getElementById("rc-pasaporte-servicio")) return;
+    var ancla = document.getElementById("redcafe-intermediation-service");
+    if (!ancla || !ancla.parentNode) return;
+    var s = document.createElement("section");
+    s.id = "rc-pasaporte-servicio"; s.className = "mx-auto max-w-6xl px-4 pt-6"; s.setAttribute("data-redcafe-propio", "");
+    var a = document.createElement("article"); a.className = "redcafe-service-card redcafe-service-feature";
+    var d = document.createElement("div");
+    var r = document.createElement("p"); r.className = "rotulo text-filtrado-600"; r.textContent = "Nuevo · Gratis para todos los perfiles";
+    var h = document.createElement("h2"); h.textContent = "Pasaporte de café";
+    var p = document.createElement("p");
+    p.textContent = "Para amantes del café y compradores: guarda cada café que tomas o compras, califica el café, el ambiente y el servicio, y gana premios. Para cafeterías, tostadores y vendedores: crea tu local, tu carta y tu QR, mira tus promedios y premia a quienes vuelven.";
+    var acc = document.createElement("p"); acc.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-top:12px";
+    [["/pasaporte/", "Abrir mi pasaporte"], ["/pasaporte/negocio/", "Crear el QR de mi negocio"]].forEach(function (x, i) {
+      var b = document.createElement("a"); b.href = x[0]; b.textContent = x[1];
+      b.style.cssText = "display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:4px;font-weight:700;text-decoration:none;" +
+        (i ? "border:1.5px solid #8c3604;color:#8c3604;background:#fff" : "background:#2f6b45;color:#fff;border:1.5px solid #2f6b45");
+      acc.appendChild(b);
+    });
+    d.appendChild(r); d.appendChild(h); d.appendChild(p); d.appendChild(acc); a.appendChild(d); s.appendChild(a);
+    ancla.parentNode.insertBefore(s, ancla);
+  }
+  var volverHecho = false;
+  function volver() {
+    if (volverHecho || location.pathname.indexOf("/panel") !== 0) return;
+    var v = null;
+    try { v = sessionStorage.getItem("rc-volver"); } catch (e) { return; }
+    if (!v || !/^\/pasaporte\/[A-Za-z0-9/?=&_.%-]*$/.test(v)) return;
+    volverHecho = true;
+    fetch("/api/auth.php?action=me", { credentials: "include" }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok && j.data && j.data.user) { try { sessionStorage.removeItem("rc-volver"); } catch (e) { /* nada */ } location.replace(v); }
+      else volverHecho = false;
+    }).catch(function () { volverHecho = false; });
+  }
+  function repasar() { if (!listo()) return; tarjetaServicios(); volver(); }
+  repasar();
+  setInterval(repasar, 900);
 })();
 
 /* Enlaces del pie a las guías de contenido (SEO, 2026-12-17)

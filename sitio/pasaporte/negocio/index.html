@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi negocio en el Pasaporte de café · Red Café Ecuador</title>
+<meta name="description" content="Crea gratis el QR de tu cafetería, tostadora o tienda de café: tus clientes sellan su pasaporte, califican café, ambiente y servicio, y ganan tus premios.">
+<link rel="canonical" href="https://redcafeecuador.com/pasaporte/negocio/">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/pasaporte/pasaporte.css?v=20261217p">
+</head>
+<body>
+<header class="barra"><a href="/">Red Café Ecuador</a><nav><a href="/pasaporte/">Mi pasaporte</a><a href="/panel/">Mi panel</a></nav></header>
+<main>
+  <section class="hero">
+    <p>Gratis para todos los perfiles</p>
+    <h1>Mi negocio en el Pasaporte de café</h1>
+    <p>Tu local, tu carta, tu QR y tus premios. Tus clientes sellan su visita y califican el café, el ambiente y el servicio.</p>
+  </section>
+  <div id="app"><p>Cargando…</p></div>
+  <div class="cartel" id="cartel"></div>
+</main>
+<script src="/pasaporte/pasaporte.js?v=20261217p"></script>
+<script>
+(function () {
+  "use strict";
+  var P = window.RCP, h = P.h, app = document.getElementById("app");
+  var D = null, pestana = "inicio", actual = null, relojDia = null;
+
+  P.yo().then(function (u) {
+    if (!u) { P.vaciar(app).appendChild(P.bloqueSesion("Entra con tu cuenta para crear el QR de tu local. Si aún no tienes cuenta, créala gratis.")); return; }
+    cargar();
+  });
+  function cargar(cb) {
+    P.api("mis_puntos", null, "GET").then(function (j) {
+      if (!j.ok) { app.textContent = j.error || "No se pudo cargar."; return; }
+      D = j.data;
+      if (!actual || !D.puntos.some(function (p) { return p.id === actual; })) actual = D.puntos[0] ? D.puntos[0].id : null;
+      if (!D.puntos.length) pestana = "local";
+      pintar(); if (cb) cb();
+    });
+  }
+  function punto() { return D.puntos.filter(function (p) { return p.id === actual; })[0] || null; }
+  var PESTANAS = [["inicio", "Resumen"], ["local", "Mis locales"], ["qr", "QR y cartel"], ["carta", "Carta de cafés"], ["premios", "Premios"], ["opiniones", "Opiniones"], ["canjear", "Canjear premio"]];
+  function pintar() {
+    if (relojDia) { clearInterval(relojDia); relojDia = null; }
+    P.vaciar(app);
+    var tabs = h("div", { class: "pestanas", role: "tablist" });
+    PESTANAS.forEach(function (t) {
+      tabs.appendChild(h("button", { type: "button", role: "tab", class: "peq", "aria-selected": String(pestana === t[0]), disabled: !D.puntos.length && t[0] !== "local" ? true : null,
+        onclick: function () { pestana = t[0]; pintar(); } }, t[1]));
+    });
+    app.appendChild(tabs);
+    if (D.puntos.length > 1 && ["qr", "carta", "inicio"].indexOf(pestana) >= 0) {
+      var s = h("select", { "aria-label": "Local", onchange: function () { actual = s.value; pintar(); } });
+      D.puntos.forEach(function (p) { var o = h("option", { value: p.id }, p.nombre); if (p.id === actual) o.selected = true; s.appendChild(o); });
+      app.appendChild(h("div", { class: "caja" }, [h("label", null, "Local"), s]));
+    }
+    ({ inicio: vInicio, local: vLocales, qr: vQr, carta: vCarta, premios: vPremios, opiniones: vOpiniones, canjear: vCanjear })[pestana]();
+  }
+
+  /* Resumen */
+  function vInicio() {
+    var c = h("div"); app.appendChild(c);
+    P.api("estadisticas", { punto_id: actual || "" }, "GET").then(function (j) {
+      if (!j.ok) { c.textContent = j.error; return; }
+      var e = j.data, pr = e.promedios, f = function (v) { return v == null ? "—" : String(v).replace(".", ","); };
+      c.appendChild(h("div", { class: "kpis" }, [
+        h("div", null, [h("b", null, String(e.sellos_30)), "sellos (30 días)"]), h("div", null, [h("b", null, String(e.clientes_que_vuelven)), "clientes que vuelven"]),
+        h("div", null, [h("b", null, f(pr.cafe)), "café"]), h("div", null, [h("b", null, f(pr.ambiente)), "ambiente"]), h("div", null, [h("b", null, f(pr.servicio)), "servicio"]),
+        h("div", null, [h("b", null, String(e.referidos)), "llegaron por recomendación"]), h("div", null, [h("b", null, e.premios_canjeados + "/" + e.premios_ganados), "premios canjeados"]),
+      ]));
+      var cafes = h("div", { class: "caja" }, [h("h2", { style: "margin-top:0" }, "Cafés más sellados")]);
+      if (!e.cafes.length) cafes.appendChild(h("p", { class: "nota" }, "Aún no hay sellos. Imprime tu cartel y ponlo en el mostrador."));
+      e.cafes.forEach(function (x) { cafes.appendChild(h("p", { style: "margin:.3rem 0" }, [h("b", null, x.nombre), " · " + P.plural(x.sellos, "sello", "sellos") + " · " + f(x.promedio) + "★"])); });
+      c.appendChild(cafes);
+      var p = punto();
+      if (p) {
+        var rec = h("div", { class: "caja" }, [h("h2", { style: "margin-top:0" }, "Comparte tu perfil"), h("p", null, "Tu página pública muestra tu carta, tus promedios y tus premios. Cada cliente que la comparte con su enlace te trae clientes nuevos.")]);
+        rec.appendChild(P.compartir(p.url_ficha, "Conoce " + p.nombre + " en Red Café Ecuador y sella tu pasaporte de café:", p.nombre));
+        c.appendChild(rec);
+      }
+    });
+  }
+
+  /* Locales: agregar, editar, pausar, cambiar QR, borrar */
+  function vLocales() {
+    D.puntos.forEach(function (p) {
+      var c = h("div", { class: "caja" }, [
+        h("div", { class: "fila" }, [h("h3", { style: "margin:0" }, p.nombre), h("span", { class: "etq " + (p.activo ? "ok" : "no") }, p.activo ? "QR activo" : "QR en pausa")]),
+        h("p", { class: "nota", style: "margin:.2rem 0" }, [p.tipo_etiqueta, p.direccion, p.ciudad, p.provincia].filter(Boolean).join(" · ")),
+      ]);
+      c.appendChild(h("div", { class: "acciones" }, [
+        h("button", { type: "button", class: "peq", onclick: function () { c.appendChild(formLocal(p)); } }, "Editar"),
+        h("a", { class: "boton peq", href: p.url_ficha.replace(/^https?:\/\/[^/]+/, "") }, "Ver página pública"),
+        h("button", { type: "button", class: "peq", onclick: function () { P.api("activar_punto", { id: p.id, activo: !p.activo }).then(function () { cargar(); }); } }, p.activo ? "Pausar QR" : "Activar QR"),
+        h("button", { type: "button", class: "peq", onclick: function () {
+          if (!confirm("El QR impreso dejará de funcionar y tendrás que imprimir el nuevo. ¿Cambiar el QR?")) return;
+          P.api("regenerar_codigo", { id: p.id }).then(function (j) { if (j.ok) { P.toast("QR nuevo listo"); cargar(); } else P.toast(j.error); });
+        } }, "Cambiar QR"),
+        h("button", { type: "button", class: "peq peligro", onclick: function () {
+          if (!confirm("¿Borrar " + p.nombre + " y su carta? Los sellos de tus clientes se conservan en sus pasaportes.")) return;
+          P.api("borrar_punto", { id: p.id }).then(function (j) { if (j.ok) cargar(); else P.toast(j.error); });
+        } }, "Borrar"),
+      ]));
+      app.appendChild(c);
+    });
+    var nuevo = h("div", { class: "caja" }, [h("h2", { style: "margin-top:0" }, D.puntos.length ? "Agregar otro local o sucursal" : "Crea tu local")]);
+    nuevo.appendChild(formLocal(null));
+    app.appendChild(nuevo);
+  }
+  function formLocal(p) {
+    p = p || {};
+    var f = h("form", { class: p.id ? "caja" : "", novalidate: true });
+    var tipo = h("select", { id: "fl-tipo" });
+    Object.keys(D.tipos).forEach(function (k) { var o = h("option", { value: k }, D.tipos[k]); if (k === (p.tipo || "cafeteria")) o.selected = true; tipo.appendChild(o); });
+    var campo = function (id, et, val, max, extra) { var i = h(extra === "area" ? "textarea" : "input", { id: id + (p.id || "n"), maxlength: String(max) }); i.value = val || ""; return [h("label", { for: id + (p.id || "n") }, et), i]; };
+    var nom = campo("fl-nom", "Nombre del local", p.nombre, 100), des = campo("fl-des", "Descripción (opcional)", p.descripcion, 600, "area"),
+      dir = campo("fl-dir", "Dirección", p.direccion, 160), ciu = campo("fl-ciu", "Ciudad", p.ciudad, 80), hor = campo("fl-hor", "Horario", p.horario, 160),
+      red = campo("fl-red", "Redes o web (opcional)", p.redes, 200), car = campo("fl-car", "Texto del cartel (opcional)", p.texto_cartel, 120);
+    var prov = P.selectProvincia("fl-prov" + (p.id || "n"), p.provincia);
+    var lat = h("input", { type: "hidden" }), lng = h("input", { type: "hidden" });
+    lat.value = p.lat == null ? "" : p.lat; lng.value = p.lng == null ? "" : p.lng;
+    var ubiTxt = h("span", { class: "nota" }, p.lat != null ? " Ubicación del local guardada." : "");
+    var msg = h("p", { role: "status" });
+    [nom, [h("label", { for: "fl-tipo" }, "Tipo"), tipo], des, dir, [h("div", { class: "dos" }, [h("div", null, ciu), h("div", null, [h("label", { for: "fl-prov" + (p.id || "n") }, "Provincia"), prov])])], hor, red, car].forEach(function (x) { x.forEach(function (y) { f.appendChild(y); }); });
+    f.appendChild(h("div", { class: "acciones" }, [h("button", { type: "button", class: "peq", onclick: function () {
+      if (!navigator.geolocation) return;
+      ubiTxt.textContent = " Buscando…";
+      navigator.geolocation.getCurrentPosition(function (g) { lat.value = g.coords.latitude; lng.value = g.coords.longitude; ubiTxt.textContent = " Ubicación del local guardada (aprox. 100 m)."; }, function () { ubiTxt.textContent = " No se pudo obtener la ubicación."; });
+    } }, "📍 Usar la ubicación del local (estoy en él)"), ubiTxt]));
+    f.appendChild(h("div", { class: "acciones" }, [h("button", { type: "submit", class: "prim" }, p.id ? "Guardar cambios" : "Crear local y mi QR"), p.id ? h("button", { type: "button", onclick: function () { f.remove(); } }, "Cancelar") : null]));
+    f.appendChild(msg);
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var d = { id: p.id || "", nombre: nom[1].value, tipo: tipo.value, descripcion: des[1].value, direccion: dir[1].value, ciudad: ciu[1].value, provincia: prov.value, horario: hor[1].value, redes: red[1].value, texto_cartel: car[1].value, lat: lat.value, lng: lng.value };
+      P.api("guardar_punto", d).then(function (j) {
+        if (!j.ok) { msg.className = "error"; msg.textContent = j.error; return; }
+        actual = j.data.punto.id; P.toast(p.id ? "Local guardado" : "¡Local creado! Ya tienes tu QR"); pestana = p.id ? "local" : "qr"; cargar();
+      });
+    });
+    return f;
+  }
+
+  /* QR, QR del día y cartel imprimible */
+  function vQr() {
+    var p = punto(); if (!p) return;
+    var qr = h("div", { class: "qr", "aria-label": "Código QR de " + p.nombre, role: "img" }), url = h("p", { class: "nota", style: "word-break:break-all" });
+    var titulo = h("h2", { style: "margin-top:0" }, "QR del mostrador");
+    var info = h("p", null, "Imprímelo y ponlo a la vista. Tus clientes lo escanean con la cámara del teléfono.");
+    var c = h("div", { class: "caja", style: "text-align:center" }, [titulo, info, qr, url]);
+    var dia = false;
+    function mostrar() {
+      P.api("qr", { id: p.id, dia: dia ? "1" : "" }, "GET").then(function (j) {
+        if (!j.ok) { url.textContent = j.error; return; }
+        P.vaciar(qr); qr.appendChild(svgSeguro(j.data.svg)); url.textContent = j.data.url;
+        if (!dia) cartel(p, j.data.svg);
+      });
+    }
+    var bDia = h("button", { type: "button", onclick: function () {
+      dia = !dia;
+      titulo.textContent = dia ? "QR del día (cambia cada minuto)" : "QR del mostrador";
+      info.textContent = dia ? "Muéstralo en tu teléfono o tablet en caja. Como cambia cada minuto, no sirve una foto: el sello queda como «verificado en el local»." : "Imprímelo y ponlo a la vista. Tus clientes lo escanean con la cámara del teléfono.";
+      bDia.textContent = dia ? "Volver al QR impreso" : "📱 Mostrar QR del día (anti-copia)";
+      if (relojDia) clearInterval(relojDia);
+      relojDia = dia ? setInterval(mostrar, 30000) : null;
+      mostrar();
+    } }, "📱 Mostrar QR del día (anti-copia)");
+    c.appendChild(h("div", { class: "acciones", style: "justify-content:center" }, [h("button", { type: "button", class: "cafe", onclick: function () { window.print(); } }, "🖨 Imprimir cartel"), bDia]));
+    if (!p.activo) c.appendChild(h("p", { class: "error" }, "Este QR está en pausa: actívalo en «Mis locales»."));
+    app.appendChild(c);
+    mostrar();
+  }
+  function svgSeguro(txt) {
+    var doc = new DOMParser().parseFromString(txt, "image/svg+xml"), s = doc.documentElement;
+    if (s.nodeName.toLowerCase() !== "svg" || s.querySelector("script,foreignObject")) return h("span", null, "QR no disponible");
+    return document.importNode(s, true);
+  }
+  function cartel(p, svg) {
+    var c = P.vaciar(document.getElementById("cartel"));
+    var q = h("div", { class: "qr" }); q.appendChild(svgSeguro(svg));
+    [h("div", { style: "font-size:12px;font-weight:800;color:#8c3604;letter-spacing:.14em" }, "RED CAFÉ ECUADOR"),
+      h("h1", { style: "margin:8px 0" }, p.texto_cartel || "Sella tu pasaporte de café"), q,
+      h("p", null, "Escanea con tu cámara, califica tu taza y guarda dónde la tomaste."),
+      h("p", { style: "color:#7a3411;font-weight:700" }, p.nombre + (p.ciudad ? " · " + p.ciudad : "")),
+      h("p", { style: "font-size:13px" }, "Regístrate gratis e inicia sesión para sellar.")].forEach(function (x) { c.appendChild(x); });
+  }
+
+  /* Carta de cafés */
+  function vCarta() {
+    var p = punto(); if (!p) return;
+    var cafes = D.cafes.filter(function (c) { return c.punto_id === p.id; }).sort(function (a, b) { return a.orden - b.orden; });
+    var l = h("div", { class: "caja" }, [h("h2", { style: "margin-top:0" }, "Carta de " + p.nombre), h("p", { class: "nota" }, "Tus clientes eligen de esta lista al sellar. Ocultar un café lo quita de la lista sin borrar sus calificaciones.")]);
+    if (!cafes.length) l.appendChild(h("p", { class: "nota" }, "Aún no tienes cafés en tu carta."));
+    cafes.forEach(function (c) {
+      var fila = h("div", { style: "border-top:1px solid #eee;padding:8px 0" }, [
+        h("div", { class: "fila" }, [h("span", null, [h("b", null, c.nombre), " ", [c.origen, c.variedad, c.proceso, c.tueste].filter(Boolean).join(" · "), c.precio ? " · $" + c.precio : ""]),
+          h("span", { class: "etq " + (c.activo ? "ok" : "no") }, c.activo ? "Visible" : "Oculto")]),
+      ]);
+      fila.appendChild(h("div", { class: "acciones" }, [
+        h("button", { type: "button", class: "peq", onclick: function () { fila.appendChild(formCafe(p, c)); } }, "Editar"),
+        h("button", { type: "button", class: "peq", onclick: function () { P.api("guardar_cafe", Object.assign({}, c, { punto_id: p.id, activo: !c.activo })).then(function () { cargar(); }); } }, c.activo ? "Ocultar" : "Mostrar"),
+        h("button", { type: "button", class: "peq peligro", onclick: function () { if (confirm("¿Borrar " + c.nombre + " de la carta?")) P.api("borrar_cafe", { id: c.id }).then(function () { cargar(); }); } }, "Borrar"),
+      ]));
+      l.appendChild(fila);
+    });
+    app.appendChild(l);
+    app.appendChild(h("div", { class: "caja" }, [h("h2", { style: "margin-top:0" }, "Agregar café"), formCafe(p, null)]));
+  }
+  function formCafe(p, c) {
+    c = c || {};
+    var f = h("form", { novalidate: true }), k = c.id || "n";
+    var i = function (n, et, v, max, ph) { var x = h("input", { id: "fc-" + n + k, maxlength: String(max), placeholder: ph || null }); x.value = v == null ? "" : v; return [h("label", { for: "fc-" + n + k }, et), x]; };
+    var nom = i("nom", "Nombre", c.nombre, 100, "Típica lavado"), ori = i("ori", "Origen o finca", c.origen, 120, "Finca El Mirador, Loja"), va = i("va", "Variedad", c.variedad, 60),
+      pr = i("pr", "Proceso", c.proceso, 40, "Lavado, natural, honey…"), tu = i("tu", "Tueste", c.tueste, 40), pre = i("pre", "Precio en USD (opcional)", c.precio, 10), lo = i("lo", "Id de tu lote en el Marketplace (opcional)", c.lote_id, 40), ord = i("ord", "Orden en la lista", c.orden || 0, 4);
+    pre[1].setAttribute("inputmode", "decimal"); ord[1].setAttribute("inputmode", "numeric");
+    var msg = h("p", { role: "status" });
+    f.appendChild(nom[0]); f.appendChild(nom[1]);
+    f.appendChild(h("div", { class: "dos" }, [ori, va, pr, tu, pre, ord].map(function (x) { return h("div", null, x); })));
+    f.appendChild(lo[0]); f.appendChild(lo[1]);
+    f.appendChild(h("div", { class: "acciones" }, [h("button", { type: "submit", class: "prim" }, c.id ? "Guardar" : "Agregar a la carta"), c.id ? h("button", { type: "button", onclick: function () { f.remove(); } }, "Cancelar") : null]));
+    f.appendChild(msg);
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      P.api("guardar_cafe", { id: c.id || "", punto_id: p.id, nombre: nom[1].value, origen: ori[1].value, variedad: va[1].value, proceso: pr[1].value, tueste: tu[1].value, precio: pre[1].value.replace(",", "."), lote_id: lo[1].value, orden: ord[1].value, activo: c.id ? c.activo : true })
+        .then(function (j) { if (j.ok) { P.toast("Carta actualizada"); cargar(); } else { msg.className = "error"; msg.textContent = j.error; } });
+    });
+    return f;
+  }
+
+  /* Premios */
+  function vPremios() {
+    var l = h("div", { class: "caja" }, [h("h2", { style: "margin-top:0" }, "Mis premios"),
+      h("p", { class: "nota" }, "Solo cuentan los sellos verificados (QR o compra). El cliente recibe un código de 6 dígitos y tú lo canjeas en «Canjear premio».")]);
+    if (!D.premios.length) l.appendChild(h("p", { class: "nota" }, "Aún no tienes premios. Prueba con «Al 6.º café, el 7.º gratis»."));
+    D.premios.forEach(function (x) {
+      var fila = h("div", { style: "border-top:1px solid #eee;padding:8px 0" }, [
+        h("div", { class: "fila" }, [h("span", null, [h("span", { class: "etq premio" }, x.tipo_etiqueta), " ", h("b", null, x.nombre), x.sellos ? " · cada " + x.sellos + " sellos" : ""]), h("span", { class: "etq " + (x.activo ? "ok" : "no") }, x.activo ? "Activo" : "Pausado")]),
+        x.descripcion ? h("p", { class: "nota", style: "margin:.2rem 0" }, x.descripcion) : null,
+        x.desde || x.hasta ? h("p", { class: "nota", style: "margin:.2rem 0" }, "Vigencia: " + (x.desde || "…") + " a " + (x.hasta || "…")) : null,
+      ]);
+      fila.appendChild(h("div", { class: "acciones" }, [
+        h("button", { type: "button", class: "peq", onclick: function () { fila.appendChild(formPremio(x)); } }, "Editar"),
+        h("button", { type: "button", class: "peq", onclick: function () { P.api("guardar_premio", Object.assign({}, x, { activo: !x.activo })).then(function () { cargar(); }); } }, x.activo ? "Pausar" : "Activar"),
+        h("button", { type: "button", class: "peq peligro", onclick: function () { if (confirm("¿Borrar este premio? Los códigos ya ganados siguen valiendo.")) P.api("borrar_premio", { id: x.id }).then(function () { cargar(); }); } }, "Borrar"),
+      ]));
+      l.appendChild(fila);
+    });
+    app.appendChild(l);
+    app.appendChild(h("div", { class: "caja" }, [h("h2", { style: "margin-top:0" }, "Crear premio"), formPremio(null)]));
+  }
+  function formPremio(x) {
+    x = x || {};
+    var f = h("form", { novalidate: true }), k = x.id || "n";
+    var tipo = h("select", { id: "fp-t" + k });
+    Object.keys(D.tipos_premio).forEach(function (t) { var o = h("option", { value: t }, D.tipos_premio[t]); if (t === (x.tipo || "sellos")) o.selected = true; tipo.appendChild(o); });
+    var ayuda = { sellos: "Cada N sellos verificados en tu negocio, el cliente gana el premio.", primera: "El cliente lo gana con su primer sello verificado en tu negocio.", referido: "Cuando alguien crea su cuenta y sella aquí por el enlace de otro cliente, los dos lo ganan." };
+    var ay = h("p", { class: "nota" }, ayuda[tipo.value]);
+    var nom = h("input", { id: "fp-n" + k, maxlength: "80", placeholder: "Un café gratis" }); nom.value = x.nombre || "";
+    var des = h("input", { id: "fp-d" + k, maxlength: "300", placeholder: "Cualquier café de la carta" }); des.value = x.descripcion || "";
+    var sel = h("input", { id: "fp-s" + k, inputmode: "numeric" }); sel.value = x.sellos || 6;
+    var lSel = h("label", { for: "fp-s" + k }, "Sellos necesarios");
+    var desde = h("input", { type: "date", id: "fp-de" + k }); desde.value = x.desde || "";
+    var hasta = h("input", { type: "date", id: "fp-ha" + k }); hasta.value = x.hasta || "";
+    var lim = h("input", { id: "fp-l" + k, inputmode: "numeric", placeholder: "0 = sin límite" }); lim.value = x.limite_persona || "";
+    tipo.addEventListener("change", function () { ay.textContent = ayuda[tipo.value]; lSel.hidden = sel.hidden = tipo.value !== "sellos"; });
+    lSel.hidden = sel.hidden = tipo.value !== "sellos";
+    var msg = h("p", { role: "status" });
+    [h("label", { for: "fp-t" + k }, "Tipo"), tipo, ay, h("label", { for: "fp-n" + k }, "Qué gana el cliente"), nom, h("label", { for: "fp-d" + k }, "Detalle (opcional)"), des, lSel, sel,
+      h("div", { class: "dos" }, [h("div", null, [h("label", { for: "fp-de" + k }, "Desde (opcional)"), desde]), h("div", null, [h("label", { for: "fp-ha" + k }, "Hasta (opcional)"), hasta]), h("div", null, [h("label", { for: "fp-l" + k }, "Máximo por persona"), lim])]),
+      h("div", { class: "acciones" }, [h("button", { type: "submit", class: "prim" }, x.id ? "Guardar" : "Crear premio"), x.id ? h("button", { type: "button", onclick: function () { f.remove(); } }, "Cancelar") : null]), msg]
+      .forEach(function (e) { f.appendChild(e); });
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      P.api("guardar_premio", { id: x.id || "", tipo: tipo.value, nombre: nom.value, descripcion: des.value, sellos: sel.value, desde: desde.value, hasta: hasta.value, limite_persona: lim.value || 0, activo: x.id ? x.activo : true, puntos: x.puntos || [] })
+        .then(function (j) { if (j.ok) { P.toast("Premio guardado"); cargar(); } else { msg.className = "error"; msg.textContent = j.error; } });
+    });
+    return f;
+  }
+
+  /* Opiniones */
+  function vOpiniones() {
+    var c = h("div"); app.appendChild(c);
+    P.api("opiniones", null, "GET").then(function (j) {
+      if (!j.ok) { c.textContent = j.error; return; }
+      if (!j.data.opiniones.length) { c.appendChild(h("div", { class: "caja" }, h("p", { class: "nota" }, "Aún no hay opiniones."))); return; }
+      j.data.opiniones.forEach(function (o) {
+        var caja = h("div", { class: "caja" }, [
+          h("div", { class: "fila" }, [h("b", null, o.cafe_nombre + " · " + o.local), h("span", { class: "est" }, P.est(o.cafe))]),
+          h("p", { class: "nota", style: "margin:.2rem 0" }, [o.ambiente ? "Ambiente " + o.ambiente + "/5" : "", o.servicio ? "Servicio " + o.servicio + "/5" : "", o.autor, P.fecha(o.fecha), o.reportada ? "Reportada" : ""].filter(Boolean).join(" · ")),
+          o.comentario ? h("p", { style: "margin:.2rem 0" }, "«" + o.comentario + "»") : null,
+        ]);
+        var resp = h("textarea", { maxlength: "400", "aria-label": "Tu respuesta", placeholder: "Responde con amabilidad…" }); resp.value = o.respuesta ? o.respuesta.texto : "";
+        caja.appendChild(resp);
+        caja.appendChild(h("div", { class: "acciones" }, [
+          h("button", { type: "button", class: "peq prim", onclick: function () { P.api("responder", { entrada_id: o.id, texto: resp.value }).then(function (r) { P.toast(r.ok ? (resp.value.trim() ? "Respuesta publicada" : "Respuesta borrada") : r.error); }); } }, o.respuesta ? "Guardar respuesta" : "Responder"),
+          o.respuesta ? h("button", { type: "button", class: "peq", onclick: function () { resp.value = ""; P.api("responder", { entrada_id: o.id, texto: "" }).then(function () { P.toast("Respuesta borrada"); }); } }, "Borrar respuesta") : null,
+          o.reportada ? null : h("button", { type: "button", class: "peq peligro", onclick: function () {
+            var m = prompt("¿Por qué reportas esta opinión? (insulto, falsa, datos personales…)"); if (m === null) return;
+            P.api("reportar", { entrada_id: o.id, motivo: m }).then(function (r) { P.toast(r.ok ? "Enviada a revisión" : r.error); });
+          } }, "Reportar"),
+        ]));
+        c.appendChild(caja);
+      });
+    });
+  }
+
+  /* Canjear */
+  function vCanjear() {
+    var i = h("input", { id: "cj-cod", inputmode: "numeric", maxlength: "6", placeholder: "123456", style: "font-size:1.4rem;letter-spacing:4px;max-width:200px" }), msg = h("p", { role: "status", "aria-live": "polite" });
+    var f = h("form", { class: "caja" }, [h("h2", { style: "margin-top:0" }, "Canjear premio"), h("p", null, "Pide al cliente el código de 6 dígitos que aparece en su pasaporte."),
+      h("label", { for: "cj-cod" }, "Código"), i, h("div", { class: "acciones" }, [h("button", { type: "submit", class: "prim" }, "Canjear")]), msg]);
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      P.api("canjear", { codigo: i.value }).then(function (j) {
+        if (j.ok) { msg.className = "exito"; msg.textContent = "✓ Canjeado: " + j.data.premio + " para " + j.data.cliente + "."; i.value = ""; }
+        else { msg.className = "error"; msg.textContent = j.error; }
+      });
+    });
+    app.appendChild(f);
+  }
+})();
+</script>
+</body>
+</html>

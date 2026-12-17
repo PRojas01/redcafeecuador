@@ -42,6 +42,7 @@ import { respaldo } from "./respaldo.js";
 import { cursos } from "./cursos.js";
 import { waitlist } from "./waitlist.js";
 import { subastas } from "./subastas.js";
+import { pasaporte } from "./pasaporte.js";
 import { agregarCursos } from "./agregar-cursos.js";
 import { importacion } from "./importacion.js";
 
@@ -89,6 +90,7 @@ export const modulos: Record<string, Modulo> = {
   cursos,
   "enviar-waitlist": waitlist,
   subastas,
+  pasaporte,
   "agregar-cursos": agregarCursos,
   importacion,
 };
