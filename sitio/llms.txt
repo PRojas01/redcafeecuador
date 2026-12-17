@@ -17,6 +17,7 @@ Red Café Ecuador (redcafeecuador.com) es una iniciativa de Pedro Rojas ([Linked
 - [Finanzas para productores](https://redcafeecuador.com/servicios/finanzas/): costo por quintal, margen y rentabilidad.
 - [Dossier de trazabilidad EUDR](https://redcafeecuador.com/servicios/eudr/): expedientes de trazabilidad para lotes que van a la Unión Europea (no es una certificación oficial).
 - [Servicio de cata: análisis de muestras de café verde](https://redcafeecuador.com/servicios/analisis-de-muestras/): Legacy tuesta la muestra (400 g) en 3 curvas, la cata y entrega puntaje, recomendación de precio y de procesamiento; 50 USD más impuestos.
+- [Pasaporte de café](https://redcafeecuador.com/pasaporte/): gratis; los amantes del café y compradores guardan los cafés que toman o compran en Ecuador, califican café, ambiente y servicio, sellan visitas con el QR del local y ganan premios. Cafeterías, tostadores y vendedores crean su local, carta, QR y premios en [Mi negocio](https://redcafeecuador.com/pasaporte/negocio/).
 - [Asesoría](https://redcafeecuador.com/asesoria/): técnica, comercial y de exportación.
 - [Laboratorio de catación](https://redcafeecuador.com/laboratorio/): catación SCA, puntajes y control de calidad.
 

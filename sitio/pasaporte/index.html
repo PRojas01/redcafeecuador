@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pasaporte de café gratis · Red Café Ecuador</title>
+<meta name="description" content="Pasaporte de café de Red Café Ecuador: guarda los cafés que tomas y compras en Ecuador, califica café, ambiente y servicio, sella tus visitas con QR y gana premios. Gratis para amantes del café, cafeterías, tostadores y vendedores.">
+<link rel="canonical" href="https://redcafeecuador.com/pasaporte/">
+<meta property="og:title" content="Pasaporte de café gratis · Red Café Ecuador">
+<meta property="og:description" content="Sella tus visitas a cafeterías de Ecuador con QR, califica tu taza y gana premios. Gratis.">
+<meta property="og:image" content="https://redcafeecuador.com/og-image.svg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/pasaporte/pasaporte.css?v=20261217a">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Pasaporte de café","url":"https://redcafeecuador.com/pasaporte/","applicationCategory":"LifestyleApplication","operatingSystem":"Web","inLanguage":"es-EC","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Red Café Ecuador","url":"https://redcafeecuador.com/"},"description":"Guarda los cafés que tomas y compras en Ecuador, califica café, ambiente y servicio, sella tus visitas con QR y gana premios."}</script>
+</head>
+<body>
+<header class="barra"><a href="/">Red Café Ecuador</a><nav><a href="/pasaporte/negocio/">Mi negocio</a><a href="/panel/">Mi panel</a></nav></header>
+<main>
+  <section class="hero">
+    <p>Nuevo · Gratis para todos los perfiles</p>
+    <h1>Pasaporte de café</h1>
+    <p>Guarda cada café que tomas o compras en Ecuador, califica el café, el ambiente y el servicio, y suma sellos por provincia. Las cafeterías, tostadores y vendedores crean su QR gratis y premian a quienes vuelven.</p>
+  </section>
+  <div id="app"><p>Cargando…</p></div>
+  <section id="info">
+    <h2>Cómo funciona</h2>
+    <div class="rejilla">
+      <div class="caja"><h3>1. Escanea el QR</h3><p>En el mostrador del local, abre la cámara de tu teléfono y apunta al QR «Sella tu pasaporte de café».</p></div>
+      <div class="caja"><h3>2. Califica tu taza</h3><p>Elige el café, ponle estrellas al café, al ambiente y al servicio, y anota tus notas de sabor.</p></div>
+      <div class="caja"><h3>3. Gana premios</h3><p>Con tus sellos verificados ganas los premios de cada local, y si recomiendas un local, los dos ganan.</p></div>
+    </div>
+    <div class="caja">
+      <h3>¿Tienes cafetería, tostadora o vendes café?</h3>
+      <p>Crea gratis tu local, tu carta de cafés y tu QR. Ve cuántas personas te sellan, tus promedios de café, ambiente y servicio, responde opiniones y crea premios de fidelidad.</p>
+      <a class="boton cafe" href="/pasaporte/negocio/">Crear mi QR gratis</a>
+    </div>
+    <p class="nota">Privacidad: tu pasaporte es privado. Con QR guardamos la ubicación del local, no la tuya. Los locales solo ven cifras y opiniones sin tus datos, salvo que tú compartas tu nombre. Puedes exportar o borrar todo cuando quieras. <a href="/politica-de-privacidad/">Política de privacidad</a>.</p>
+  </section>
+</main>
+<script src="/pasaporte/pasaporte.js?v=20261217a"></script>
+<script>
+(function () {
+  "use strict";
+  var P = window.RCP, h = P.h, app = document.getElementById("app");
+  var SIGLAS = { "Azuay": "AZU", "Bolívar": "BOL", "Cañar": "CAÑ", "Carchi": "CAR", "Chimborazo": "CHI", "Cotopaxi": "COT", "El Oro": "ORO", "Esmeraldas": "ESM", "Galápagos": "GAL",
+    "Guayas": "GUA", "Imbabura": "IMB", "Loja": "LOJ", "Los Ríos": "RÍO", "Manabí": "MAN", "Morona Santiago": "MOR", "Napo": "NAP", "Orellana": "ORE", "Pastaza": "PAS", "Pichincha": "PIC",
+    "Santa Elena": "SEL", "Santo Domingo de los Tsáchilas": "STD", "Sucumbíos": "SUC", "Tungurahua": "TUN", "Zamora Chinchipe": "ZAM" };
+  var estado = null;
+
+  P.yo().then(function (u) {
+    if (!u) { P.vaciar(app).appendChild(P.bloqueSesion("Entra para ver tu pasaporte. Si aún no tienes cuenta, créala gratis en 2 minutos.")); return; }
+    cargar();
+  });
+  function cargar() {
+    P.api("mis_entradas", null, "GET").then(function (j) {
+      if (!j.ok) { app.textContent = j.error || "No se pudo cargar tu pasaporte."; return; }
+      estado = j.data;
+      if (!estado.activo) activar(); else pintar();
+    });
+  }
+  function activar() {
+    P.vaciar(app);
+    var ok = h("input", { type: "checkbox" }), msg = h("p", { role: "status" });
+    var f = h("form", { class: "caja" }, [
+      h("h2", { style: "margin-top:0" }, "Activa tu pasaporte"),
+      h("p", null, "Tu pasaporte guarda los cafés que registras (nombre, lugar, fecha, calificaciones, notas y comentario). Es privado: los locales solo ven cifras y opiniones sin tus datos, salvo que tú decidas compartir tu nombre."),
+      h("label", { class: "check" }, [ok, h("span", null, ["Acepto que Red Café Ecuador guarde estos datos para mi pasaporte. Puedo exportarlos o borrarlos cuando quiera (", h("a", { href: "/politica-de-privacidad/" }, "privacidad"), ")."])]),
+      h("button", { type: "submit", class: "prim" }, "Activar mi pasaporte gratis"), msg,
+    ]);
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (!ok.checked) { msg.className = "error"; msg.textContent = "Marca la casilla para continuar."; return; }
+      P.api("activar", { acepta: true }).then(function (j) { if (j.ok) cargar(); else { msg.className = "error"; msg.textContent = j.error; } });
+    });
+    app.appendChild(f);
+  }
+  function pintar() {
+    var d = estado, r = d.resumen;
+    P.vaciar(app);
+    app.appendChild(h("div", { class: "hero", style: "background:linear-gradient(#742d03,#3b1a0c)" }, [
+      h("p", null, "Mi pasaporte · privado 🔒"),
+      h("span", { class: "cifra" }, r.cafes + (r.cafes === 1 ? " café" : " cafés")),
+      h("div", { class: "cifras" }, [h("span", null, P.plural(r.verificados, "verificado", "verificados")), h("span", null, P.plural(r.lugares, "lugar", "lugares")), h("span", null, r.provincias.length + " de 24 provincias"), h("span", null, P.plural(r.procesos, "proceso", "procesos"))]),
+    ]));
+    app.appendChild(h("div", { class: "caja" }, [
+      h("h2", { style: "margin-top:0" }, "Sellar una visita"),
+      h("p", null, "Abre la cámara de tu teléfono y apunta al QR del mostrador. Si no se abre, escribe aquí el enlace o el código del cartel:"),
+      formCodigo(),
+    ]));
+    // Premios
+    var pz = h("div", { class: "caja", id: "premios" }, [h("h2", { style: "margin-top:0" }, "Mis premios")]);
+    var disp = d.premios.filter(function (x) { return x.estado === "disponible"; });
+    if (!d.premios.length) pz.appendChild(h("p", { class: "nota" }, "Aún no tienes premios. Sella tus visitas en locales con premios para ganarlos."));
+    disp.forEach(function (x) {
+      pz.appendChild(h("div", { class: "caja", style: "background:#fff7e6" }, [h("p", { style: "margin:0" }, [h("b", null, x.premio), " · " + x.negocio]), x.descripcion ? h("p", { class: "nota", style: "margin:.2rem 0" }, x.descripcion) : null,
+        h("p", { style: "margin:.3rem 0 0" }, ["Código para caja: ", h("span", { class: "codigo" }, x.codigo)]), x.hasta ? h("p", { class: "nota" }, "Vence: " + x.hasta) : null]));
+    });
+    d.premios.filter(function (x) { return x.estado !== "disponible"; }).slice(0, 10).forEach(function (x) {
+      pz.appendChild(h("p", { class: "nota" }, "✓ " + x.premio + " · " + x.negocio + " · canjeado " + P.fecha(x.canjeado)));
+    });
+    app.appendChild(pz);
+    // Compras por calificar
+    if (d.por_calificar.length) {
+      var pc = h("div", { class: "caja" }, [h("h2", { style: "margin-top:0" }, "Compras por calificar")]);
+      d.por_calificar.forEach(function (p) { pc.appendChild(calificarPedido(p)); });
+      app.appendChild(pc);
+    }
+    // Sellos por provincia
+    var s = h("div", { class: "sellos" });
+    P.PROVINCIAS.forEach(function (p) { s.appendChild(h("div", { class: "sello" + (r.provincias.indexOf(p) >= 0 ? " on" : ""), title: p }, [SIGLAS[p] || p, h("br"), h("span", { style: "font-weight:400;font-size:9px" }, p.length > 12 ? "" : p)])); });
+    app.appendChild(h("div", { class: "caja" }, [h("h2", { style: "margin-top:0" }, "Sellos por provincia"), s]));
+    // Lista
+    var lista = h("div", { class: "lista" });
+    app.appendChild(h("div", { class: "fila" }, [h("h2", null, "Mis cafés"), h("button", { type: "button", class: "cafe", onclick: function () { nuevo.hidden = !nuevo.hidden; } }, "+ Anotar café a mano")]));
+    var nuevo = formManual(); nuevo.hidden = true; app.appendChild(nuevo);
+    if (!d.entradas.length) lista.appendChild(h("p", { class: "nota" }, "Todavía no tienes cafés. Sella tu primera visita con el QR de un local o anota uno a mano."));
+    d.entradas.forEach(function (e) { lista.appendChild(tarjeta(e)); });
+    app.appendChild(lista);
+    // Datos
+    app.appendChild(h("div", { class: "caja" }, [
+      h("h2", { style: "margin-top:0" }, "Mis datos"),
+      h("p", { class: "nota" }, "Descarga todo tu pasaporte o desactívalo. Si lo desactivas y eliges borrar, se eliminan tus cafés y premios sin usar."),
+      h("div", { class: "acciones" }, [
+        h("button", { type: "button", onclick: exportar }, "Descargar mis datos"),
+        h("button", { type: "button", class: "peligro", onclick: function () { desactivar(false); } }, "Desactivar"),
+        h("button", { type: "button", class: "peligro", onclick: function () { desactivar(true); } }, "Desactivar y borrar todo"),
+      ]),
+    ]));
+  }
+  function formCodigo() {
+    var i = h("input", { id: "rcp-cod", placeholder: "https://redcafeecuador.com/pasaporte/sellar/?c=…", "aria-label": "Enlace o código del QR" });
+    var f = h("form", { class: "acciones" }, [i, h("button", { type: "submit", class: "prim" }, "Sellar")]);
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var v = i.value.trim(), m = v.match(/[?&]c=([A-Za-z0-9_-]+)/), t = v.match(/[?&]t=([a-f0-9]+)/);
+      var c = m ? m[1] : (/^[A-Za-z0-9_-]{8,}$/.test(v) ? v : "");
+      if (c) location.href = "/pasaporte/sellar/?c=" + encodeURIComponent(c) + (t ? "&t=" + t[1] : "");
+    });
+    return f;
+  }
+  function tarjeta(e) {
+    var et = e.verificado ? (e.origen === "pedido" ? "✓ Compra en Red Café" : e.origen === "qr_dia" ? "✓ Verificado en el local" : "✓ Verificado con QR") : "Sin verificar";
+    var c = h("div", { class: "caja" }, [
+      h("div", { class: "fila" }, [h("h3", { style: "margin:0" }, e.nombre_cafe), h("span", { class: "etq " + (e.verificado ? "ok" : "no") }, et)]),
+      h("p", { style: "margin:.2rem 0" }, [e.lugar, e.provincia, e.tipo === "comprado" ? "comprado" : "tomado", P.fecha(e.fecha)].filter(Boolean).join(" · ")),
+      h("p", { style: "margin:.2rem 0" }, [h("span", { class: "est", "aria-label": "Café " + e.cafe + " de 5" }, P.est(e.cafe)),
+        e.ambiente ? " · Ambiente " + e.ambiente + "/5" : "", e.servicio ? " · Servicio " + e.servicio + "/5" : ""]),
+      e.notas && e.notas.length ? h("p", { class: "nota", style: "margin:.2rem 0" }, e.notas.join(", ")) : null,
+      e.comentario ? h("p", { style: "margin:.2rem 0" }, "«" + e.comentario + "»") : null,
+    ]);
+    var acc = h("div", { class: "acciones" }, [
+      e.punto_id ? h("a", { class: "boton peq", href: "/pasaporte/local/?id=" + encodeURIComponent(e.punto_id) }, "Ver local y recomendar") : null,
+      h("button", { type: "button", class: "peq", onclick: function () { editar(e, c); } }, "Editar"),
+      h("button", { type: "button", class: "peq peligro", onclick: function () {
+        if (!confirm("¿Borrar este café de tu pasaporte?")) return;
+        P.api("borrar_entrada", { id: e.id }).then(function (j) { if (j.ok) cargar(); else P.toast(j.error); });
+      } }, "Borrar"),
+    ]);
+    c.appendChild(acc);
+    return c;
+  }
+  function editar(e, c) {
+    var f = h("form", { class: "caja" });
+    var ec = P.estrellas("cafe", "Café", e.cafe), ea = P.estrellas("ambiente", "Ambiente", e.ambiente || 0), es = P.estrellas("servicio", "Servicio", e.servicio || 0);
+    var com = h("textarea", { maxlength: "500" }); com.value = e.comentario || "";
+    var notas = P.chips(P.NOTAS, true, e.notas || []);
+    f.appendChild(h("label", null, "Café")); f.appendChild(ec);
+    if (e.tipo !== "comprado") { f.appendChild(h("label", null, "Ambiente")); f.appendChild(ea); }
+    f.appendChild(h("label", null, "Servicio")); f.appendChild(es);
+    f.appendChild(h("label", null, "Notas")); f.appendChild(notas);
+    f.appendChild(h("label", null, "Comentario")); f.appendChild(com);
+    f.appendChild(h("div", { class: "acciones" }, [h("button", { type: "submit", class: "prim" }, "Guardar"), h("button", { type: "button", onclick: function () { f.remove(); } }, "Cancelar")]));
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var d = { id: e.id, cafe: ec.valor(), servicio: es.valor() || "", notas: notas.valor(), comentario: com.value };
+      if (e.tipo !== "comprado") d.ambiente = ea.valor() || "";
+      P.api("editar_entrada", d).then(function (j) { if (j.ok) { P.toast("Guardado"); cargar(); } else P.toast(j.error); });
+    });
+    c.appendChild(f);
+  }
+  function formManual() {
+    var f = h("form", { class: "caja", novalidate: true });
+    var nom = h("input", { id: "rcm-nom", maxlength: "120" }), lug = h("input", { id: "rcm-lug", maxlength: "120", list: "rcm-locales" });
+    var dl = h("datalist", { id: "rcm-locales" });
+    P.api("locales", null, "GET").then(function (j) { if (j.ok) j.data.locales.forEach(function (l) { dl.appendChild(h("option", { value: l.nombre }, [l.ciudad, l.provincia].filter(Boolean).join(", "))); }); });
+    var prov = P.selectProvincia("rcm-prov");
+    var tipo = P.chips([{ v: "consumido", t: "Lo tomé" }, { v: "comprado", t: "Lo compré" }], false, ["consumido"]);
+    var met = h("select", { id: "rcm-met" }, [h("option", { value: "" }, "Método (opcional)")].concat(P.METODOS.map(function (m) { return h("option", { value: m[0] }, m[1]); })));
+    var proc = h("input", { id: "rcm-proc", maxlength: "40", placeholder: "Lavado, natural, honey…" });
+    var ec = P.estrellas("cafe", "Café"), ea = P.estrellas("ambiente", "Ambiente"), es = P.estrellas("servicio", "Servicio");
+    var lAmb = h("label", null, "Ambiente (opcional)");
+    tipo.alCambiar = function (s) { lAmb.hidden = ea.hidden = s[0] === "comprado"; };
+    var notas = P.chips(P.NOTAS, true), com = h("textarea", { maxlength: "500" });
+    var ubi = h("input", { type: "checkbox" }), msg = h("p", { role: "status" });
+    [h("h3", null, "Anotar un café a mano"), h("p", { class: "nota" }, "Queda como «Sin verificar»: suma a tu pasaporte, no a los promedios ni a los premios de los locales."),
+      h("label", { for: "rcm-nom" }, "Nombre del café"), nom, h("label", { for: "rcm-lug" }, "Dónde (cafetería, tienda, finca…)"), lug, dl,
+      h("div", { class: "dos" }, [h("div", null, [h("label", { for: "rcm-prov" }, "Provincia"), prov]), h("div", null, [h("label", { for: "rcm-met" }, "Método"), met]), h("div", null, [h("label", { for: "rcm-proc" }, "Proceso"), proc])]),
+      h("label", null, "¿Cómo?"), tipo, h("label", null, "El café"), ec, lAmb, ea, h("label", null, "El servicio (opcional)"), es,
+      h("label", null, "Notas de sabor"), notas, h("label", null, "Comentario"), com,
+      h("label", { class: "check" }, [ubi, h("span", null, "Guardar mi ubicación aproximada (unos 100 m). Opcional.")]),
+      h("button", { type: "submit", class: "prim" }, "Guardar"), msg].forEach(function (x) { f.appendChild(x); });
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var d = { nombre_cafe: nom.value, lugar: lug.value, provincia: prov.value, tipo: tipo.valor(), metodo: met.value, proceso: proc.value, cafe: ec.valor(), notas: notas.valor(), comentario: com.value };
+      if (es.valor()) d.servicio = es.valor();
+      if (d.tipo !== "comprado" && ea.valor()) d.ambiente = ea.valor();
+      if (!d.cafe) { msg.className = "error"; msg.textContent = "Califica el café (1 a 5 estrellas)."; return; }
+      var enviar = function () { P.api("crear_entrada", d).then(function (j) { if (j.ok) { P.toast("Café guardado"); cargar(); } else { msg.className = "error"; msg.textContent = j.error; } }); };
+      if (ubi.checked && navigator.geolocation) navigator.geolocation.getCurrentPosition(function (p) { d.lat = p.coords.latitude; d.lng = p.coords.longitude; enviar(); }, enviar, { timeout: 8000 });
+      else enviar();
+    });
+    return f;
+  }
+  function calificarPedido(p) {
+    var ec = P.estrellas("cafe", "Producto"), es = P.estrellas("servicio", "Servicio del vendedor"), com = h("input", { maxlength: "500", placeholder: "Comentario (opcional)" });
+    var f = h("form", { class: "caja" }, [h("p", { style: "margin:0" }, [h("b", null, p.titulo), " · " + (p.vendedor || "") + " · pedido #" + p.nro]),
+      h("label", null, "El producto"), ec, h("label", null, "El servicio del vendedor"), es, com, h("button", { type: "submit", class: "prim peq", style: "margin-top:8px" }, "Calificar")]);
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (!ec.valor()) { P.toast("Califica el producto"); return; }
+      var d = { nro: p.nro, cafe: ec.valor(), comentario: com.value }; if (es.valor()) d.servicio = es.valor();
+      P.api("calificar_pedido", d).then(function (j) { if (j.ok) { P.toast("Gracias por calificar"); cargar(); } else P.toast(j.error); });
+    });
+    return f;
+  }
+  function exportar() {
+    P.api("exportar", null, "GET").then(function (j) {
+      if (!j.ok) { P.toast(j.error); return; }
+      var a = h("a", { href: URL.createObjectURL(new Blob([JSON.stringify(j.data, null, 2)], { type: "application/json" })), download: "mi-pasaporte-de-cafe.json" });
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
+  function desactivar(borrar) {
+    if (!confirm(borrar ? "Se borrarán todos tus cafés y premios sin usar. No se puede deshacer. ¿Continuar?" : "¿Desactivar tu pasaporte? Tus cafés se conservan.")) return;
+    P.api("desactivar", { borrar: borrar }).then(function (j) { if (j.ok) cargar(); else P.toast(j.error); });
+  }
+})();
+</script>
+</body>
+</html>

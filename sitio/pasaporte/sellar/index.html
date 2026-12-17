@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sellar mi pasaporte de café · Red Café Ecuador</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/pasaporte/pasaporte.css?v=20261217a">
+</head>
+<body>
+<header class="barra"><a href="/">Red Café Ecuador</a><nav><a href="/pasaporte/">Mi pasaporte</a></nav></header>
+<main id="app"><p>Cargando…</p></main>
+<script src="/pasaporte/pasaporte.js?v=20261217a"></script>
+<script>
+(function () {
+  "use strict";
+  var P = window.RCP, h = P.h, app = document.getElementById("app");
+  var q = new URLSearchParams(location.search), codigo = q.get("c") || "", token = q.get("t") || "";
+  if (q.get("ref")) P.guardarRef(q.get("ref"));
+  function error(txt) { P.vaciar(app).appendChild(h("div", { class: "caja" }, [h("h1", null, "No pudimos abrir este QR"), h("p", { class: "error" }, txt), h("a", { class: "boton", href: "/pasaporte/" }, "Ir a mi pasaporte")])); }
+  if (!codigo) { error("Falta el código del local. Escanea de nuevo el QR del mostrador."); return; }
+  P.api("resolver_qr", { c: codigo, t: token }, "GET").then(function (j) {
+    if (!j.ok) { error(j.error || "Este QR no es válido."); return; }
+    pintar(j.data);
+  });
+
+  function pintar(d) {
+    P.vaciar(app);
+    var p = d.punto;
+    app.appendChild(h("section", { class: "hero" }, [
+      h("p", null, "Sellar visita" + (d.qr_dia ? " · ✓ QR del local" : "")),
+      h("h1", null, p.nombre),
+      h("p", null, [p.tipo_etiqueta].concat(P.lugar(p.ciudad, p.provincia)).filter(Boolean).join(" · ")),
+      p.direccion ? h("p", null, p.direccion) : null,
+    ]));
+    if (d.premios && d.premios.length) app.appendChild(h("div", { class: "caja" }, [h("h3", null, "Premios de este local")].concat(d.premios.map(function (x) {
+      return h("p", { style: "margin:.3rem 0" }, [h("span", { class: "etq premio" }, x.tipo_etiqueta), " ", h("b", null, x.nombre), x.sellos ? " · cada " + x.sellos + " sellos" : "", x.descripcion ? " — " + x.descripcion : ""]);
+    }))));
+    if (!d.sesion) { app.appendChild(P.bloqueSesion("Para sellar tu pasaporte en " + p.nombre + " necesitas tu cuenta de Red Café Ecuador. Es gratis.")); return; }
+    if (d.propio) { app.appendChild(h("div", { class: "caja" }, [h("p", null, "Este es tu propio local: no puedes sellarlo ni calificarlo. Comparte el QR con tus clientes."), h("a", { class: "boton cafe", href: "/pasaporte/negocio/" }, "Ir a mi negocio")])); return; }
+    formulario(d);
+  }
+
+  function formulario(d) {
+    var f = h("form", { class: "caja", novalidate: true });
+    f.appendChild(h("h2", { style: "margin-top:0" }, "¿Qué café tomaste?"));
+    var opciones = d.cafes.map(function (c) { return { v: c.id, t: c.nombre + (c.origen ? " · " + c.origen : "") }; });
+    opciones.push({ v: "otro", t: "Otro…" });
+    var cafes = P.chips(opciones, false, d.cafes.length ? [] : ["otro"]);
+    var otro = h("input", { id: "rcp-otro", maxlength: "120", placeholder: "Nombre del café (p. ej. Espresso de la casa)" });
+    var otroL = h("label", { for: "rcp-otro" }, "Nombre del café");
+    cafes.alCambiar = function (s) { otro.hidden = otroL.hidden = s[0] !== "otro"; };
+    cafes.alCambiar(cafes.valor() ? [cafes.valor()] : []);
+    f.appendChild(cafes); f.appendChild(otroL); f.appendChild(otro);
+    f.appendChild(h("label", null, "¿Cómo?"));
+    var tipo = P.chips([{ v: "consumido", t: "Lo tomé aquí" }, { v: "comprado", t: "Lo compré para llevar" }], false, ["consumido"]);
+    f.appendChild(tipo);
+    f.appendChild(h("label", null, "El café"));
+    var eCafe = P.estrellas("cafe", "Calificación del café"); f.appendChild(eCafe);
+    var lAmb = h("label", null, "El ambiente"); var eAmb = P.estrellas("ambiente", "Calificación del ambiente");
+    f.appendChild(lAmb); f.appendChild(eAmb);
+    f.appendChild(h("label", null, "El servicio"));
+    var eSer = P.estrellas("servicio", "Calificación del servicio"); f.appendChild(eSer);
+    tipo.alCambiar = function (s) { lAmb.hidden = eAmb.hidden = s[0] === "comprado"; };
+    f.appendChild(h("label", null, "Notas de sabor (opcional)"));
+    var notas = P.chips(P.NOTAS, true); f.appendChild(notas);
+    f.appendChild(h("label", { for: "rcp-com" }, "Comentario (opcional)"));
+    var com = h("textarea", { id: "rcp-com", maxlength: "500", placeholder: "¿Qué te gustó?" }); f.appendChild(com);
+    var comp = h("input", { type: "checkbox" });
+    f.appendChild(h("label", { class: "check" }, [comp, h("span", null, "Compartir mi nombre con el local (si no, apareces como «Cliente anónimo»).")]));
+    var acepta = null;
+    if (!d.activo) {
+      acepta = h("input", { type: "checkbox" });
+      f.appendChild(h("label", { class: "check" }, [acepta, h("span", null, ["Activo mi pasaporte de café y autorizo a Red Café Ecuador a guardar los cafés que registro y mis calificaciones. Es privado, lo puedo exportar o borrar cuando quiera (",
+        h("a", { href: "/politica-de-privacidad/", target: "_blank" }, "privacidad"), ")."])]));
+    }
+    f.appendChild(h("div", { class: "priv" }, "Guardamos la ubicación del local, no la tuya. Tu pasaporte es privado; el local solo ve cifras y opiniones, sin tus datos."));
+    var msg = h("p", { role: "status", "aria-live": "polite" });
+    var btn = h("button", { type: "submit", class: "prim" }, "Guardar en mi pasaporte");
+    f.appendChild(btn); f.appendChild(msg);
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var c = cafes.valor(), t = tipo.valor();
+      var datos = { c: codigo, t: token, tipo: t, cafe: eCafe.valor(), servicio: eSer.valor(), notas: notas.valor(), comentario: com.value, compartir_nombre: comp.checked };
+      if (t !== "comprado") datos.ambiente = eAmb.valor();
+      if (c && c !== "otro") datos.cafe_id = c; else datos.nombre_cafe = otro.value;
+      if (acepta) { if (!acepta.checked) { msg.className = "error"; msg.textContent = "Marca la casilla para activar tu pasaporte."; return; } datos.acepta = true; }
+      if (!datos.cafe) { msg.className = "error"; msg.textContent = "Califica el café (1 a 5 estrellas)."; return; }
+      if (t !== "comprado" && !datos.ambiente) { msg.className = "error"; msg.textContent = "Califica también el ambiente."; return; }
+      if (!datos.servicio) { msg.className = "error"; msg.textContent = "Califica también el servicio."; return; }
+      var ref = P.leerRef(); if (ref) datos.ref = ref.c;
+      btn.disabled = true; msg.className = ""; msg.textContent = "Guardando…";
+      P.api("sellar", datos).then(function (j) {
+        btn.disabled = false;
+        if (!j.ok) { msg.className = "error"; msg.textContent = j.error || "No se pudo guardar."; return; }
+        P.borrarRef();
+        listo(d, j.data);
+      });
+    });
+    app.appendChild(f);
+  }
+
+  function listo(d, r) {
+    P.vaciar(app);
+    var caja = h("div", { class: "caja" }, [
+      h("h1", null, "¡Sello guardado! ☕"),
+      h("p", { class: "exito" }, r.entrada.nombre_cafe + " en " + d.punto.nombre + " ya está en tu pasaporte."),
+    ]);
+    (r.premios || []).forEach(function (x) {
+      caja.appendChild(h("div", { class: "caja", style: "background:#fff7e6" }, [h("h2", { style: "margin-top:0" }, "🎁 Ganaste: " + x.premio),
+        h("p", null, "Muestra este código en caja:"), h("p", { class: "codigo" }, x.codigo), h("p", { class: "nota" }, "También lo tienes en Mi pasaporte › Premios.")]));
+    });
+    caja.appendChild(h("h2", null, "Recomienda " + d.punto.nombre));
+    caja.appendChild(h("p", null, "Comparte el perfil del local. Si alguien crea su cuenta y sella aquí por tu enlace, los dos pueden ganar el premio del local."));
+    var hueco = h("div"); caja.appendChild(hueco);
+    P.api("mi_enlace", { punto_id: d.punto.id }, "GET").then(function (j) {
+      if (j.ok) hueco.appendChild(P.compartir(j.data.url, j.data.texto, d.punto.nombre));
+    });
+    caja.appendChild(h("div", { class: "acciones" }, [h("a", { class: "boton", href: "/pasaporte/" }, "Ver mi pasaporte")]));
+    app.appendChild(caja);
+  }
+})();
+</script>
+</body>
+</html>

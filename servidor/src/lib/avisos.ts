@@ -136,6 +136,10 @@ function redactar(tipo: string, d: Doc): { titulo: string; text: string; enlace:
     else if (t) t += ".";
     return { titulo: "Nuevo lote publicado: " + finca, text: t, enlace: "/marketplace/" + encodeURIComponent(idObj) + "/" };
   }
+  if (tipo === "servicio" && d.oficial_redcafe && d.enlace_aviso) {
+    // Herramientas nuevas de la propia Red (p. ej. el Pasaporte de café).
+    return { titulo: "Nuevo en Red Café: " + texto160(d.titulo ?? "Servicio"), text: texto160(d.texto_aviso), enlace: str(d.enlace_aviso) };
+  }
   if (tipo === "servicio") {
     let t = partes([d.categoria, d.provincia]).join(" · ");
     t += (t ? ". " : "") + "Lo ofrece " + texto160(d.proveedor ?? d.autor ?? "un usuario de la Red") + ".";
