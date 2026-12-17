@@ -51,6 +51,16 @@ const PROPIAS: Record<string, (x: Doc, id: string) => boolean> = {
   movimientos: campos("owner_id"),
   menus: campos("owner_id"),
   actividad: campos("actor_id", "objeto_id"),
+  // Pasaporte de café: su diario, sus locales y lo que ganó o recomendó.
+  "pasaporte-ajustes": campos("uid"),
+  "pasaporte-entradas": campos("uid"),
+  "pasaporte-puntos": campos("negocio_id"),
+  "pasaporte-cafes": campos("negocio_id"),
+  "pasaporte-premios": campos("negocio_id"),
+  "pasaporte-respuestas": campos("negocio_id"),
+  "pasaporte-canjes": campos("uid", "negocio_id"),
+  "pasaporte-referidos": campos("invitador_id", "invitado_id"),
+  "pasaporte-codigos": campos("uid"),
 };
 
 /** Filas que dependen de lo borrado (p. ej. postulaciones a sus ofertas). */
@@ -59,6 +69,8 @@ const DEPENDIENTES: [col: string, campo: string, padre: string][] = [
   ["intereses-empleo", "busqueda_id", "busquedas-empleo"],
   ["ofertas-requerimiento", "requerimiento_id", "requerimientos"],
   ["messages", "room", "chats"],
+  ["pasaporte-respuestas", "entrada_id", "pasaporte-entradas"],
+  ["pasaporte-cafes", "punto_id", "pasaporte-puntos"],
 ];
 
 const esDePedido = (p: Doc, id: string) => ["solicitante_id", "productor_id", "proveedor_id", "origen_id"].some((k) => str(p?.[k]) === id);

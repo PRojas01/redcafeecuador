@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local en el Pasaporte de café · Red Café Ecuador</title>
+<meta name="description" content="Cafetería, tostador o vendedor de café ecuatoriano en Red Café Ecuador: su carta de cafés, calificaciones de café, ambiente y servicio, y premios del Pasaporte de café.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/pasaporte/pasaporte.css?v=20261217p">
+</head>
+<body>
+<header class="barra"><a href="/">Red Café Ecuador</a><nav><a href="/pasaporte/">Mi pasaporte</a></nav></header>
+<main id="app"><p>Cargando…</p></main>
+<script src="/pasaporte/pasaporte.js?v=20261217p"></script>
+<script>
+(function () {
+  "use strict";
+  var P = window.RCP, h = P.h, app = document.getElementById("app");
+  var q = new URLSearchParams(location.search), id = q.get("id") || "", ref = q.get("ref") || "";
+  if (ref) P.guardarRef(ref, id);
+  if (!id) { app.textContent = "Local no encontrado."; return; }
+  P.api("ficha", { id: id }, "GET").then(function (j) {
+    if (!j.ok) { P.vaciar(app).appendChild(h("div", { class: "caja" }, [h("h1", null, "Local no encontrado"), h("p", null, j.error || ""), h("a", { class: "boton", href: "/pasaporte/" }, "Ir al Pasaporte de café")])); return; }
+    pintar(j.data);
+  });
+  function prom(v) { return v == null ? "—" : String(v).replace(".", ","); }
+  function pintar(d) {
+    var p = d.punto, pr = d.promedios;
+    document.title = p.nombre + " · Pasaporte de café · Red Café Ecuador";
+    P.vaciar(app);
+    app.appendChild(h("section", { class: "hero" }, [
+      h("p", null, p.tipo_etiqueta + " en el Pasaporte de café"),
+      h("h1", null, p.nombre),
+      h("p", null, [p.direccion].concat(P.lugar(p.ciudad, p.provincia)).filter(Boolean).join(" · ")),
+      p.horario ? h("p", null, "Horario: " + p.horario) : null,
+    ]));
+    if (p.descripcion) app.appendChild(h("div", { class: "caja" }, h("p", { style: "margin:0;white-space:pre-line" }, p.descripcion)));
+    app.appendChild(h("div", { class: "kpis" }, [
+      h("div", null, [h("b", null, prom(pr.cafe)), "Café"]), h("div", null, [h("b", null, prom(pr.ambiente)), "Ambiente"]),
+      h("div", null, [h("b", null, prom(pr.servicio)), "Servicio"]), h("div", null, [h("b", null, String(pr.calificaciones)), "Sellos verificados"]),
+    ]));
+    // Recomendar: Copiar enlace / Compartir (con el código de quien tiene sesión).
+    var rec = h("div", { class: "caja" }, [h("h2", { style: "margin-top:0" }, "Recomienda este local")]);
+    if (d.sesion) {
+      rec.appendChild(h("p", null, "Comparte el perfil. Si alguien crea su cuenta y sella aquí por tu enlace, los dos pueden ganar el premio del local."));
+      var hueco = h("div"); rec.appendChild(hueco);
+      P.api("mi_enlace", { punto_id: p.id }, "GET").then(function (j) { if (j.ok) hueco.appendChild(P.compartir(j.data.url, j.data.texto, p.nombre)); });
+    } else {
+      rec.appendChild(h("p", null, ref ? "Te invitaron a conocer este local. Crea tu cuenta gratis, actívate el pasaporte y sella tu primera visita con el QR del mostrador." : "Crea tu cuenta gratis para sellar tus visitas, ganar premios y recomendar locales."));
+      rec.appendChild(h("div", { class: "acciones" }, [h("a", { class: "boton prim", href: "/afiliate/" }, "Crear cuenta gratis"), h("a", { class: "boton", href: "/login/" }, "Entrar")]));
+      rec.appendChild(P.compartir(location.origin + "/pasaporte/local/?id=" + encodeURIComponent(p.id), "Mira " + p.nombre + " en Red Café Ecuador:", p.nombre));
+      try { sessionStorage.setItem("rc-volver", location.pathname + location.search); } catch (e) { /* nada */ }
+    }
+    app.appendChild(rec);
+    if (d.premios.length) app.appendChild(h("div", { class: "caja" }, [h("h2", { style: "margin-top:0" }, "Premios")].concat(d.premios.map(function (x) {
+      return h("p", { style: "margin:.3rem 0" }, [h("span", { class: "etq premio" }, x.tipo_etiqueta), " ", h("b", null, x.nombre), x.sellos ? " · cada " + x.sellos + " sellos" : "", x.descripcion ? " — " + x.descripcion : ""]);
+    }))));
+    if (d.cafes.length) app.appendChild(h("div", { class: "caja" }, [h("h2", { style: "margin-top:0" }, "Carta de cafés")].concat(d.cafes.map(function (c) {
+      return h("p", { style: "margin:.35rem 0" }, [h("b", null, c.nombre), " ", [c.origen, c.variedad, c.proceso, c.tueste].filter(Boolean).join(" · "), c.precio ? " · $" + c.precio : "",
+        c.lote_id ? h("span", null, [" · ", h("a", { href: "/marketplace/" + encodeURIComponent(c.lote_id) + "/" }, "ver lote")]) : null]);
+    }))));
+    var ops = h("div", { class: "caja" }, [h("h2", { style: "margin-top:0" }, "Opiniones verificadas")]);
+    if (!d.opiniones.length) ops.appendChild(h("p", { class: "nota" }, "Aún no hay opiniones. Sé el primero en sellar tu visita."));
+    d.opiniones.forEach(function (o) {
+      ops.appendChild(h("div", { style: "border-top:1px solid #eee;padding:8px 0" }, [
+        h("p", { style: "margin:0" }, [h("b", null, o.cafe_nombre), " · ", h("span", { class: "est", "aria-label": o.cafe + " de 5" }, P.est(o.cafe))]),
+        h("p", { class: "nota", style: "margin:.1rem 0" }, [o.ambiente ? "Ambiente " + o.ambiente + "/5" : "", o.servicio ? "Servicio " + o.servicio + "/5" : "", o.autor, P.fecha(o.fecha)].filter(Boolean).join(" · ")),
+        o.comentario ? h("p", { style: "margin:.2rem 0" }, "«" + o.comentario + "»") : null,
+        o.respuesta ? h("p", { class: "nota", style: "margin:.2rem 0 0 12px" }, "Respuesta del local: " + o.respuesta.texto) : null,
+      ]));
+    });
+    app.appendChild(ops);
+  }
+})();
+</script>
+</body>
+</html>
