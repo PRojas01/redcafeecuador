@@ -1,0 +1,58 @@
+/* Guías de contenido (SEO): /cafe-de-ecuador/, /comprar-cafe-ecuador/ y las que sigan.
+   Páginas estáticas sin React (como /subastas/): no hay hidratación que romper.
+   Colores de la paleta del sitio; todos los pares de texto cumplen AA (≥ 4,5:1). */
+@font-face { font-family: "Figtree"; src: url("/fonts/figtree-latin-600.woff2") format("woff2"); font-weight: 500 650; font-display: swap; }
+@font-face { font-family: "Figtree"; src: url("/fonts/figtree-latin-700.woff2") format("woff2"); font-weight: 651 900; font-display: swap; }
+:root { --cafe: #3b1a0c; --rojo: #8c3604; --ambar: #f7d08a; --texto: #2b1a12; --suave: #5c4636; --fondo: #fbf6f0; --borde: #e6d9c8; --verde: #2f6b45; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--fondo) url("/img/textura-saco.webp") repeat; background-size: 240px 240px; color: var(--texto); font: 17px/1.65 Figtree, system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--rojo); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
+.barra { position: static; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 18px; background: var(--cafe); }
+.barra .marca { color: #fff; text-decoration: none; font-weight: 800; font-size: 1.05rem; min-height: 44px; display: flex; align-items: center; }
+.barra nav { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.barra nav a { color: #f6ece1; text-decoration: none; font-weight: 600; font-size: .95rem; min-height: 44px; display: flex; align-items: center; }
+.barra nav a:hover { color: var(--ambar); }
+.hero { background: linear-gradient(160deg, #3b1a0c 0%, #6b2a08 100%); color: #fff; padding: 48px 18px 56px; }
+.hero > div { max-width: 860px; margin: 0 auto; }
+.migas { font-size: .9rem; color: #f6ece1; margin: 0 0 14px; }
+.migas a { color: var(--ambar); }
+.hero h1 { font-size: clamp(1.9rem, 5vw, 2.9rem); line-height: 1.15; margin: 0 0 14px; }
+.hero p { margin: 0 0 22px; color: #f6ece1; font-size: 1.1rem; max-width: 720px; }
+.boton { display: inline-flex; align-items: center; min-height: 44px; background: var(--ambar); color: var(--cafe); font-weight: 700; text-decoration: none; padding: 11px 20px; border-radius: 4px; margin: 0 8px 8px 0; }
+.boton:hover { background: #fff; }
+.boton.verde { background: var(--verde); color: #fff; }
+.boton.verde:hover { background: #24553a; }
+main { max-width: 860px; margin: 0 auto; padding: 32px 18px 48px; }
+.indice { background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: 16px 22px; margin: 0 0 28px; }
+.indice p { margin: 0 0 6px; font-weight: 700; color: var(--cafe); }
+.indice ol { margin: 0; padding-left: 20px; columns: 2 220px; }
+section { margin: 0 0 34px; }
+h2 { font-size: 1.55rem; line-height: 1.25; color: var(--cafe); margin: 0 0 12px; scroll-margin-top: 80px; }
+h3 { font-size: 1.15rem; color: var(--rojo); margin: 20px 0 6px; }
+.caja { background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: 18px 20px; }
+.rejilla { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.rejilla .caja h3 { margin-top: 0; }
+.rejilla .caja p { margin: 0; color: var(--suave); }
+table { width: 100%; border-collapse: collapse; background: #fff; font-size: .95rem; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+th { background: #f6ece1; color: var(--cafe); }
+.tabla { overflow-x: auto; border: 1px solid var(--borde); border-radius: 8px; }
+.nota { color: var(--suave); font-size: .92rem; }
+.llamado { background: var(--cafe); color: #fff; border-radius: 8px; padding: 24px; }
+.llamado h2 { color: #fff; }
+.llamado p { color: #f6ece1; }
+details { background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: 12px 16px; margin: 0 0 10px; }
+summary { font-weight: 700; color: var(--cafe); cursor: pointer; min-height: 32px; }
+details p { margin: 10px 0 0; }
+.fuentes { font-size: .9rem; color: var(--suave); }
+.fuentes li { margin: 0 0 4px; }
+footer { background: var(--cafe); color: #f6ece1; padding: 28px 18px 36px; font-size: .95rem; }
+footer > div { max-width: 860px; margin: 0 auto; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+footer p { margin: 0 0 6px; font-weight: 700; color: var(--ambar); }
+footer ul { list-style: none; margin: 0; padding: 0; }
+footer li a { color: #f6ece1; display: inline-block; padding: 4px 0; }
+@media (min-width: 700px) { .barra { position: sticky; top: 0; z-index: 10; } }
+@media (max-width: 699px) { .barra { padding: 6px 14px; } .barra nav { gap: 0 12px; } .barra nav a { font-size: .9rem; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
