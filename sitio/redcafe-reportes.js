@@ -64,7 +64,15 @@
       + ".redcafe-rep-textarea{resize:vertical;min-height:118px}.redcafe-rep-row{display:flex;justify-content:flex-end;gap:10px;align-items:center;margin-top:14px}.redcafe-rep-submit{border:0;border-radius:6px;background:#1f5f4a;color:#fff;padding:10px 14px;font-weight:700;cursor:pointer}"
       + ".redcafe-rep-submit:disabled{opacity:.65;cursor:wait}.redcafe-rep-status{min-height:20px;color:#5d6a62}.redcafe-rep-status.is-error{color:#a33122}.redcafe-rep-ok{border-top:1px solid #e5e9e6;margin-top:14px;padding-top:14px}.redcafe-rep-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.redcafe-rep-links a{border-radius:6px;background:#edf5f0;color:#164832;text-decoration:none;padding:8px 10px;font-weight:650}"
       + ".redcafe-mis-reportes{margin:24px 0;padding:18px;border:1px solid #e2e8e4;border-radius:8px;background:#fff;color:#17211c;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}.redcafe-mis-reportes h3{margin:0 0 12px;font-size:19px}.redcafe-mis-lista{display:grid;gap:10px}.redcafe-mis-card{border:1px solid #e2e8e4;border-radius:8px;padding:12px;background:#fbfcfb}.redcafe-mis-card h4{margin:0 0 4px;font-size:15px}.redcafe-mis-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;color:#5c6a61}.redcafe-mis-estado{font-weight:750;color:#1f5f4a}.redcafe-mis-resp{margin-top:8px;padding-top:8px;border-top:1px solid #e2e8e4}.redcafe-mis-vacio{color:#5c6a61}"
-      + "@media(max-width:560px){.redcafe-rep-backdrop{padding:10px}.redcafe-rep-panel{max-height:calc(100vh - 20px)}.redcafe-rep-fab{left:12px;right:auto;bottom:12px;max-width:calc(100vw - 92px);padding:8px 10px;font-size:12px}}";
+      + "@media(max-width:560px){.redcafe-rep-backdrop{padding:10px}.redcafe-rep-panel{max-height:calc(100vh - 20px)}.redcafe-rep-fab{left:12px;right:auto;bottom:12px;max-width:calc(100vw - 92px);padding:8px 10px;font-size:12px}}"
+      // Con la barra de pestañas del móvil, «¿Un problema?» sube encima de ella (antes tapaba «Inicio»)
+      // y el carrito, si aparece, sube un escalón más para no montarse sobre este botón.
+      + "@media(max-width:1023px){html.rc-con-pestanas .redcafe-rep-fab{bottom:calc(60px + env(safe-area-inset-bottom))}"
+      + "html.redcafe-con-boton-fijo.rc-con-pestanas .redcafe-rep-fab{bottom:calc(5.5rem + env(safe-area-inset-bottom))}"
+      + "html.rc-con-pestanas body:has(.redcafe-rep-fab) .rc-carrito-fab.fixed{bottom:calc(112px + env(safe-area-inset-bottom))}}"
+      // «Mi panel» ocupa la misma esquina: este botón se pone a su lado, no encima.
+      + "body:has(#redcafe-volver-panel:not([hidden])) .redcafe-rep-fab{left:calc(1.1rem + 132px)}"
+      + "@media(max-width:520px){body:has(#redcafe-volver-panel:not([hidden])) .redcafe-rep-fab{left:126px;max-width:calc(100vw - 210px)}}";
     document.head.appendChild(s);
   }
 
