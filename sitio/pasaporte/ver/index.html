@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pasaporte de café · Red Café Ecuador</title>
+<meta name="description" content="Pasaporte de café compartido en Red Café Ecuador: cafés, lugares y sellos por provincia. Crea el tuyo gratis.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Mi pasaporte de café · Red Café Ecuador">
+<meta property="og:description" content="Mira los cafés que tomé y compré en Ecuador y mis sellos por provincia. Crea tu pasaporte gratis.">
+<meta property="og:image" content="https://redcafeecuador.com/pasaporte/img/a4-sellos.webp?v=20261218b">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/pasaporte/pasaporte.css?v=20261218b">
+</head>
+<body>
+<header class="barra"><a href="/">Red Café Ecuador</a><nav><a href="/pasaporte/">Mi pasaporte</a></nav></header>
+<main id="app"><p>Cargando…</p></main>
+<script src="/pasaporte/pasaporte.js?v=20261218b"></script>
+<script>
+(function () {
+  "use strict";
+  var P = window.RCP, h = P.h, app = document.getElementById("app");
+  var t = new URLSearchParams(location.search).get("t") || "";
+  P.api("ver", { t: t }, "GET").then(function (j) {
+    P.vaciar(app);
+    if (!j.ok) {
+      app.appendChild(h("div", { class: "caja" }, [h("h1", null, "Pasaporte no disponible"), h("p", null, j.error || "Este enlace ya no funciona."),
+        h("a", { class: "boton cafe", href: "/pasaporte/" }, "Crear mi pasaporte gratis")]));
+      return;
+    }
+    var d = j.data, r = d.resumen;
+    document.title = "Pasaporte de café de " + d.nombre + " · Red Café Ecuador";
+    app.appendChild(h("section", { class: "hero" }, [
+      h("p", null, "Pasaporte de café · Red Café Ecuador"),
+      h("h1", null, "Pasaporte de café de " + d.nombre),
+      h("span", { class: "cifra" }, r.cafes + (r.cafes === 1 ? " café" : " cafés")),
+      h("div", { class: "cifras" }, [h("span", null, P.plural(r.verificados, "verificado", "verificados")), h("span", null, P.plural(r.lugares, "lugar", "lugares")), h("span", null, r.provincias.length + " de 24 provincias")]),
+    ]));
+    var datos = function () { return { nombre: d.nombre, resumen: r, entradas: d.entradas }; };
+    app.appendChild(h("div", { class: "caja" }, [h("h2", { style: "margin-top:0" }, "Compartir"), P.botonesImagen(datos), P.compartir(location.href, "Mira el pasaporte de café de " + d.nombre + " en Red Café Ecuador ☕", "Pasaporte de café")]));
+    var s = h("div", { class: "sellos" });
+    P.PROVINCIAS.forEach(function (p) { s.appendChild(h("div", { class: "sello" + (r.provincias.indexOf(p) >= 0 ? " on" : ""), title: p }, [P.SIGLAS[p] || p, h("br"), h("span", { style: "font-weight:400;font-size:9px" }, p.length > 12 ? "" : p)])); });
+    app.appendChild(h("div", { class: "caja" }, [h("h2", { style: "margin-top:0" }, "Sellos por provincia"), s]));
+    var l = h("div", { class: "caja" }, [h("h2", { style: "margin-top:0" }, "Cafés")]);
+    if (!d.entradas.length) l.appendChild(h("p", { class: "nota" }, "Todavía no hay cafés."));
+    d.entradas.forEach(function (e) {
+      l.appendChild(h("div", { class: "caja" }, [
+        h("div", { class: "fila" }, [h("h3", { style: "margin:0" }, e.cafe_nombre), h("span", { class: "etq " + (e.verificado ? "ok" : "no") }, e.verificado ? "✓ Verificado" : "Anotado a mano")]),
+        h("p", { style: "margin:.2rem 0" }, [e.lugar, e.provincia, e.tipo === "comprado" ? "comprado" : "tomado", P.fecha(e.fecha)].filter(Boolean).join(" · ")),
+        h("p", { style: "margin:.2rem 0" }, [h("span", { class: "est", "aria-label": "Café " + e.cafe + " de 5" }, P.est(e.cafe)), e.ambiente ? " · Ambiente " + e.ambiente + "/5" : "", e.servicio ? " · Servicio " + e.servicio + "/5" : ""]),
+        e.notas && e.notas.length ? h("p", { class: "nota", style: "margin:.2rem 0" }, e.notas.join(", ")) : null,
+      ]));
+    });
+    app.appendChild(l);
+    app.appendChild(h("div", { class: "caja" }, [h("h2", { style: "margin-top:0" }, "¿Quieres el tuyo?"), h("p", null, "El Pasaporte de café es gratis: sella tus visitas con QR, califica café, ambiente y servicio, y gana premios."),
+      h("a", { class: "boton cafe", href: "/pasaporte/#como-funciona" }, "Crear mi pasaporte gratis")]));
+  });
+})();
+</script>
+</body>
+</html>

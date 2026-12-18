@@ -139,6 +139,28 @@ try {
   const pasos = await ama.locator(".pasos li").count();
   const imgsOk = await ama.evaluate(async () => { const l = [...document.querySelectorAll(".pasos img")]; for (const i of l) { i.loading = "eager"; if (!i.complete) await new Promise((r) => { i.onload = i.onerror = r; }); } return l.length && l.every((i) => i.naturalWidth > 0); });
   caso("«Cómo funciona» explica 8 pasos con capturas que cargan", pasos === 8 && imgsOk, pasos);
+  // Compartir en redes y descargar el pasaporte completo
+  await ama.evaluate(() => window.scrollTo(0, 0));
+  const [desc] = await Promise.all([ama.waitForEvent("download", { timeout: 15000 }).catch(() => null), ama.click("#compartir button[data-img=descargar]")]);
+  const ruta = desc ? await desc.path() : "";
+  const png = ruta ? fs.readFileSync(ruta) : Buffer.alloc(0);
+  caso("«Descargar imagen» baja un PNG del pasaporte (1080×1350)", desc && desc.suggestedFilename().endsWith(".png") && png.readUInt32BE(16) === 1080 && png.readUInt32BE(20) === 1350, desc && desc.suggestedFilename());
+  if (ruta) fs.copyFileSync(ruta, OUT + "/12-imagen-pasaporte.png");
+  caso("hay «Compartir imagen» y «Descargar PDF»", await ama.locator("#compartir button[data-img=compartir]").count() === 1 && await ama.locator("#compartir button[data-img=pdf]").count() === 1);
+  await ama.check("#rcp-publico");
+  await ama.waitForSelector("#compartir p.nota:has-text('/pasaporte/ver/?t=')", { timeout: 10000 }).catch(() => {});
+  const urlPub = ((await ama.locator("#compartir p.nota", { hasText: "/pasaporte/ver/?t=" }).textContent().catch(() => "")) || "").trim();
+  caso("activa el enlace público y aparece con Copiar/Compartir", /\/pasaporte\/ver\/\?t=/.test(urlPub) && await ama.locator("#compartir button:has-text('Copiar enlace')").count() === 1, urlPub);
+  const vis = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true })).newPage(); vigilar(vis, "pasaporte público");
+  await vis.goto(urlPub.replace(/^https?:\/\/[^/]+/, BASE));
+  await vis.waitForSelector("text=Pasaporte de café de Amante", { timeout: 10000 }).catch(() => {});
+  caso("cualquiera ve el pasaporte compartido (sin comentarios)", await vis.locator("h1", { hasText: "Pasaporte de café de Amante" }).count() === 1 && await vis.locator("text=Muy limpio").count() === 0);
+  await vis.screenshot({ path: OUT + "/13-pasaporte-publico-movil.png", fullPage: true });
+  await ama.uncheck("#rcp-publico");
+  await ama.waitForSelector(".toast:has-text('desactivado')", { state: "attached", timeout: 10000 }).catch(() => {});
+  await vis.reload();
+  await vis.waitForSelector("text=Pasaporte no disponible", { timeout: 10000 }).catch(() => {});
+  caso("al desactivarlo el enlace deja de funcionar", await vis.locator("text=Pasaporte no disponible").count() === 1);
   caso("sello de Loja marcado", await ama.locator(".sello.on[title=Loja]").count() === 1);
   await ama.screenshot({ path: OUT + "/4-mi-pasaporte-movil.png", fullPage: true });
 
