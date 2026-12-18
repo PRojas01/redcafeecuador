@@ -7,7 +7,7 @@
 <meta name="description" content="Crea gratis el QR de tu cafetería, tostadora o tienda de café: tus clientes sellan su pasaporte, califican café, ambiente y servicio, y ganan tus premios.">
 <link rel="canonical" href="https://redcafeecuador.com/pasaporte/negocio/">
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="stylesheet" href="/pasaporte/pasaporte.css?v=20261217p">
+<link rel="stylesheet" href="/pasaporte/pasaporte.css?v=20261218a">
 </head>
 <body>
 <header class="barra"><a href="/">Red Café Ecuador</a><nav><a href="/pasaporte/">Mi pasaporte</a><a href="/panel/">Mi panel</a></nav></header>
@@ -20,12 +20,12 @@
   <div id="app"><p>Cargando…</p></div>
   <div class="cartel" id="cartel"></div>
 </main>
-<script src="/pasaporte/pasaporte.js?v=20261217p"></script>
+<script src="/pasaporte/pasaporte.js?v=20261218a"></script>
 <script>
 (function () {
   "use strict";
   var P = window.RCP, h = P.h, app = document.getElementById("app");
-  var D = null, pestana = "inicio", actual = null, relojDia = null;
+  var D = null, pestana = location.hash === "#validar" ? "validar" : "inicio", actual = null, relojDia = null;
 
   P.yo().then(function (u) {
     if (!u) { P.vaciar(app).appendChild(P.bloqueSesion("Entra con tu cuenta para crear el QR de tu local. Si aún no tienes cuenta, créala gratis.")); return; }
@@ -41,7 +41,7 @@
     });
   }
   function punto() { return D.puntos.filter(function (p) { return p.id === actual; })[0] || null; }
-  var PESTANAS = [["inicio", "Resumen"], ["local", "Mis locales"], ["qr", "QR y cartel"], ["carta", "Carta de cafés"], ["premios", "Premios"], ["opiniones", "Opiniones"], ["canjear", "Canjear premio"]];
+  var PESTANAS = [["inicio", "Resumen"], ["validar", "Validar sellos"], ["local", "Mis locales"], ["qr", "QR y cartel"], ["carta", "Carta de cafés"], ["premios", "Premios"], ["opiniones", "Opiniones"], ["canjear", "Canjear premio"]];
   function pintar() {
     if (relojDia) { clearInterval(relojDia); relojDia = null; }
     P.vaciar(app);
@@ -56,7 +56,7 @@
       D.puntos.forEach(function (p) { var o = h("option", { value: p.id }, p.nombre); if (p.id === actual) o.selected = true; s.appendChild(o); });
       app.appendChild(h("div", { class: "caja" }, [h("label", null, "Local"), s]));
     }
-    ({ inicio: vInicio, local: vLocales, qr: vQr, carta: vCarta, premios: vPremios, opiniones: vOpiniones, canjear: vCanjear })[pestana]();
+    ({ inicio: vInicio, validar: vValidar, local: vLocales, qr: vQr, carta: vCarta, premios: vPremios, opiniones: vOpiniones, canjear: vCanjear })[pestana]();
   }
 
   /* Resumen */
@@ -70,6 +70,8 @@
         h("div", null, [h("b", null, f(pr.cafe)), "café"]), h("div", null, [h("b", null, f(pr.ambiente)), "ambiente"]), h("div", null, [h("b", null, f(pr.servicio)), "servicio"]),
         h("div", null, [h("b", null, String(e.referidos)), "llegaron por recomendación"]), h("div", null, [h("b", null, e.premios_canjeados + "/" + e.premios_ganados), "premios canjeados"]),
       ]));
+      if (e.por_validar) c.insertBefore(h("div", { class: "caja espera" }, [h("p", { class: "etq pend" }, "⏳ " + P.plural(e.por_validar, "sello espera", "sellos esperan") + " tu validación"),
+        h("div", { class: "acciones", style: "justify-content:center" }, [h("button", { type: "button", class: "prim", onclick: function () { pestana = "validar"; pintar(); } }, "Validar ahora")])]), c.firstChild);
       var cafes = h("div", { class: "caja" }, [h("h2", { style: "margin-top:0" }, "Cafés más sellados")]);
       if (!e.cafes.length) cafes.appendChild(h("p", { class: "nota" }, "Aún no hay sellos. Imprime tu cartel y ponlo en el mostrador."));
       e.cafes.forEach(function (x) { cafes.appendChild(h("p", { style: "margin:.3rem 0" }, [h("b", null, x.nombre), " · " + P.plural(x.sellos, "sello", "sellos") + " · " + f(x.promedio) + "★"])); });
@@ -231,7 +233,7 @@
   /* Premios */
   function vPremios() {
     var l = h("div", { class: "caja" }, [h("h2", { style: "margin-top:0" }, "Mis premios"),
-      h("p", { class: "nota" }, "Solo cuentan los sellos verificados (QR o compra). El cliente recibe un código de 6 dígitos y tú lo canjeas en «Canjear premio».")]);
+      h("p", { class: "nota" }, "Solo cuentan los sellos que tú validas (o las compras entregadas). El cliente recibe un código de 6 dígitos y tú lo canjeas en «Canjear premio».")]);
     if (!D.premios.length) l.appendChild(h("p", { class: "nota" }, "Aún no tienes premios. Prueba con «Al 6.º café, el 7.º gratis»."));
     D.premios.forEach(function (x) {
       var fila = h("div", { style: "border-top:1px solid #eee;padding:8px 0" }, [
@@ -303,6 +305,53 @@
         c.appendChild(caja);
       });
     });
+  }
+
+  /* Validar sellos: el cliente muestra su pantalla con el N.º; el local confirma que estuvo ahí. */
+  function vValidar() {
+    var c = h("div"); app.appendChild(c);
+    c.appendChild(h("div", { class: "caja" }, [h("h2", { style: "margin-top:0" }, "Validar sellos"),
+      h("p", null, "Cada sello con tu QR llega aquí. Compara el N.º con la pantalla del cliente y pulsa «Validar». Solo los sellos validados suman a tus promedios y entregan premios."),
+      h("p", { class: "nota" }, "Si no reconoces la visita, pulsa «No validar»: no cuenta ni da premios.")]));
+    var lista = h("div"); c.appendChild(lista);
+    function cargarLista() {
+      P.vaciar(lista);
+      P.api("por_validar", null, "GET").then(function (j) {
+        if (!j.ok) { lista.appendChild(h("p", { class: "error" }, j.error)); return; }
+        var l = j.data.pendientes;
+        if (!l.length) { lista.appendChild(h("p", { class: "caja nota" }, "No hay sellos por validar. ✓")); return; }
+        if (l.length > 1) lista.appendChild(h("div", { class: "acciones" }, [h("button", { type: "button", class: "peq", onclick: function (ev) {
+          if (!confirm("¿Validar los " + l.length + " sellos? Hazlo solo si reconoces todas las visitas.")) return;
+          ev.target.disabled = true;
+          l.reduce(function (pr, x) { return pr.then(function () { return P.api("validar", { entrada_id: x.id, aceptar: true }); }); }, Promise.resolve())
+            .then(function () { P.toast("Sellos validados"); cargarLista(); });
+        } }, "Validar todos (" + l.length + ")")]));
+        l.forEach(function (x) {
+          var num = String(x.id).slice(-4).toUpperCase(), msg = h("p", { role: "status" });
+          var caja = h("div", { class: "caja", "data-sello": x.id }, [
+            h("div", { class: "fila" }, [h("h3", { style: "margin:0" }, "N.º " + num + " · " + x.cliente), h("span", { class: "etq pend" }, "⏳ Por validar")]),
+            h("p", { style: "margin:.2rem 0" }, [x.cafe_nombre, x.local, x.tipo === "comprado" ? "compró" : "tomó aquí", P.fecha(x.fecha)].filter(Boolean).join(" · ")),
+            h("p", { style: "margin:.2rem 0" }, [h("span", { class: "est", "aria-label": "Café " + x.cafe + " de 5" }, P.est(x.cafe)),
+              x.ambiente ? " · Ambiente " + x.ambiente + "/5" : "", x.servicio ? " · Servicio " + x.servicio + "/5" : ""]),
+            x.comentario ? h("p", { style: "margin:.2rem 0" }, "«" + x.comentario + "»") : null,
+          ]);
+          var decidir = function (ok) {
+            P.api("validar", { entrada_id: x.id, aceptar: ok }).then(function (r) {
+              if (!r.ok) { msg.className = "error"; msg.textContent = r.error; return; }
+              P.toast(ok ? "Sello validado" + (r.data.premios.length ? " · ganó: " + r.data.premios.map(function (z) { return z.premio; }).join(", ") : "") : "Sello no validado");
+              cargarLista();
+            });
+          };
+          caja.appendChild(h("div", { class: "acciones" }, [
+            h("button", { type: "button", class: "prim", onclick: function () { decidir(true); } }, "✓ Validar"),
+            h("button", { type: "button", class: "peq peligro", onclick: function () { decidir(false); } }, "No validar"),
+          ]));
+          caja.appendChild(msg);
+          lista.appendChild(caja);
+        });
+      });
+    }
+    cargarLista();
   }
 
   /* Canjear */

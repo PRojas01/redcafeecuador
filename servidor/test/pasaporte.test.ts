@@ -10,6 +10,7 @@ vi.mock("../src/lib/avisos.js", () => ({ notificar: m.notificar, notificarAdmins
 vi.mock("../src/lib/usuarios.js", () => ({
   requiereUsuario: async () => { const u = m.usuario(); if (!u) { const e: any = new Error("No autenticado."); e.codigo = 401; throw e; } return u; },
   usuarioActual: async () => m.usuario() ?? null,
+  aDoc: (f: any) => f,
   requiereAdmin: (ctx: any) => { if (!ctx.ses.d.admin) { const e: any = new Error("Solo administradores."); e.codigo = 403; throw e; } },
 }));
 import { pasaporte, tokenDia, tokenDiaValido, publicarAvisoPasaporte } from "../src/modulos/pasaporte.js";
@@ -29,7 +30,20 @@ async function montarLocal() {
 }
 const sello = (codigo: string, extra: any = {}) => A.sellar(ctx({ c: codigo, tipo: "consumido", nombre_cafe: "Espresso de la casa", cafe: 5, ambiente: 4, servicio: 5, acepta: true, ...extra }));
 
-beforeEach(() => { m.cols = { pedidos: [] }; vi.clearAllMocks(); });
+// El negocio valida (o rechaza) el último sello pendiente; vuelve a la sesión de quien estaba.
+async function validar(aceptar = true) {
+  const antes = m.usuario();
+  como(NEG);
+  const pend: any = await A.por_validar(ctx());
+  const r: any = await A.validar(ctx({ entrada_id: pend.pendientes[0].id, aceptar }));
+  como(antes);
+  return r;
+}
+const USUARIOS: Record<string, any> = { ana: ANA, beto: BETO, neg: NEG };
+beforeEach(() => {
+  m.cols = { pedidos: [] }; vi.clearAllMocks();
+  m.findUnique.mockImplementation(async ({ where }: any) => USUARIOS[where.id] ?? null);
+});
 
 describe("pasaporte de café", () => {
   it("sellar exige sesión y activar el pasaporte con consentimiento", async () => {
@@ -39,10 +53,15 @@ describe("pasaporte de café", () => {
     como(ANA);
     await expect(A.sellar(ctx({ c: codigo, tipo: "consumido", cafe: 5, ambiente: 4, servicio: 5 }))).rejects.toMatchObject({ codigo: 428 });
     const r: any = await sello(codigo);
-    expect(r.entrada).toMatchObject({ uid: "ana", verificado: true, origen: "qr", cafe: 5, ambiente: 4, servicio: 5, provincia: "Loja", lugar: "Café La Plaza" });
+    expect(r).toMatchObject({ pendiente: true, premios: [] });
+    expect(r.entrada).toMatchObject({ uid: "ana", verificado: false, validacion: "pendiente", origen: "qr", cafe: 5, ambiente: 4, servicio: 5, provincia: "Loja", lugar: "Café La Plaza" });
     expect(r.entrada.lat).toBe(-3.993); // ubicación del local, redondeada
     expect(m.cols["pasaporte-ajustes"][0]).toMatchObject({ uid: "ana", activo: true, version: "pasaporte-v1" });
-    expect(m.notificar).toHaveBeenCalledWith("neg", "sistema", expect.stringContaining("Café La Plaza"), expect.any(String), "/pasaporte/negocio/");
+    expect(m.notificar).toHaveBeenCalledWith("neg", "sistema", expect.stringContaining("Sello por validar en Café La Plaza"), expect.any(String), "/pasaporte/negocio/#validar");
+    const v: any = await validar();
+    expect(v.validacion).toBe("validada");
+    expect(m.cols["pasaporte-entradas"][0]).toMatchObject({ verificado: true, validacion: "validada" });
+    expect(m.notificar).toHaveBeenCalledWith("ana", "sistema", "Café La Plaza validó tu sello", expect.any(String), "/pasaporte/");
   });
 
   it("pide las tres calificaciones (ambiente solo si lo tomó en el local) y no deja sellar el propio local", async () => {
@@ -76,11 +95,15 @@ describe("pasaporte de café", () => {
     m.cols["pasaporte-premios"].forEach((x: any) => { x.creado = new Date(Date.now() - 24 * 3600_000).toISOString(); });
     como(ANA);
     let r: any = await sello(codigo);
-    expect(r.premios.map((x: any) => x.premio)).toEqual(["10 % primera visita"]);
+    expect(r.premios).toEqual([]); // nada hasta que el local valide
+    expect(m.cols["pasaporte-canjes"] ?? []).toHaveLength(0);
+    r = await validar();
+    expect(r.premios).toEqual([{ premio: "10 % primera visita", cliente: "Ana" }]);
     m.cols["pasaporte-entradas"].forEach((e: any) => { e.creado = new Date(Date.now() - 5 * 3600_000).toISOString(); });
-    r = await sello(codigo);
+    await sello(codigo);
+    r = await validar();
     expect(r.premios.map((x: any) => x.premio)).toEqual(["Café gratis"]);
-    const cod = r.premios[0].codigo;
+    const cod = m.cols["pasaporte-canjes"].find((c: any) => c.premio_nombre === "Café gratis").codigo;
     expect(cod).toMatch(/^\d{6}$/);
     como(BETO);
     await expect(A.canjear(ctx({ codigo: cod }))).rejects.toMatchObject({ codigo: 404 });
@@ -92,13 +115,14 @@ describe("pasaporte de café", () => {
   it("referido: premia a los dos cuando el invitado sella por primera vez con el enlace del perfil", async () => {
     const { p, codigo } = await montarLocal();
     await A.guardar_premio(ctx({ tipo: "referido", nombre: "Café de cortesía" }));
-    m.findUnique.mockResolvedValue({ id: "ana", nombre: "Ana Pérez" });
     como(ANA);
     await sello(codigo);
+    await validar();
     const enlace: any = await A.mi_enlace(ctx({ punto_id: p.id }));
     expect(enlace.url).toContain("/pasaporte/local/?id=" + p.id + "&ref=");
     como(BETO);
-    const r: any = await sello(codigo, { ref: enlace.codigo });
+    await sello(codigo, { ref: enlace.codigo });
+    const r: any = await validar();
     expect(r.premios.map((x: any) => x.premio)).toEqual(["Café de cortesía"]);
     expect(m.cols["pasaporte-canjes"].filter((c: any) => c.premio_nombre === "Café de cortesía").map((c: any) => c.uid).sort()).toEqual(["ana", "beto"]);
     expect(m.cols["pasaporte-referidos"][0]).toMatchObject({ invitador_id: "ana", invitado_id: "beto", premiado: true });
@@ -116,6 +140,8 @@ describe("pasaporte de café", () => {
     await expect(A.guardar_punto(ctx({ id: p.id, nombre: "Robado" }))).rejects.toMatchObject({ codigo: 404 });
     await expect(A.borrar_cafe(ctx({ id: c.id }))).rejects.toMatchObject({ codigo: 404 });
     await sello(codigo, { nombre_cafe: "Espresso", comentario: "Muy rico" });
+    expect((await A.ficha(ctx({ id: p.id })) as any).promedios.calificaciones ?? 0).toBe(0); // pendiente: aún no cuenta
+    await validar();
     const f: any = await A.ficha(ctx({ id: p.id }));
     expect(f.punto.nombre).toBe("Café La Plaza Centro");
     expect(f.cafes).toHaveLength(0); // oculto
@@ -130,6 +156,32 @@ describe("pasaporte de café", () => {
     expect(est).toMatchObject({ sellos_30: 1, clientes: 1, clientes_que_vuelven: 0 });
     await A.borrar_punto(ctx({ id: p.id }));
     expect(m.cols["pasaporte-cafes"]).toHaveLength(0);
+  });
+
+  it("el local valida o rechaza: el rechazado no cuenta y solo el dueño del local puede validar", async () => {
+    const { p, codigo } = await montarLocal();
+    await A.guardar_premio(ctx({ tipo: "primera", nombre: "10 % primera visita" }));
+    como(ANA);
+    await sello(codigo);
+    await expect(sello(codigo)).rejects.toMatchObject({ codigo: 429 }); // el pendiente cuenta para el límite de 4 h
+    const id = m.cols["pasaporte-entradas"][0].id;
+    como(BETO);
+    await expect(A.validar(ctx({ entrada_id: id, aceptar: true }))).rejects.toMatchObject({ codigo: 404 });
+    expect((await A.por_validar(ctx()) as any).pendientes).toHaveLength(0);
+    como(NEG);
+    const pend: any = await A.por_validar(ctx());
+    expect(pend.pendientes[0]).toMatchObject({ cliente: "Ana", local: "Café La Plaza", cafe: 5, servicio: 5 });
+    expect((await A.estadisticas(ctx()) as any).por_validar).toBe(1);
+    const r: any = await A.validar(ctx({ entrada_id: id, aceptar: false }));
+    expect(r).toMatchObject({ validacion: "rechazada", premios: [] });
+    await expect(A.validar(ctx({ entrada_id: id, aceptar: true }))).rejects.toMatchObject({ codigo: 409 });
+    expect(m.cols["pasaporte-canjes"] ?? []).toHaveLength(0);
+    expect((await A.ficha(ctx({ id: p.id })) as any).opiniones).toHaveLength(0);
+    expect(m.notificar).toHaveBeenCalledWith("ana", "sistema", "Café La Plaza no validó tu sello", expect.any(String), "/pasaporte/");
+    // Un sello con QR no deja cambiar el local ni el café al editarlo.
+    como(ANA);
+    const e: any = (await A.editar_entrada(ctx({ id, lugar: "Otro sitio", nombre_cafe: "Otro", cafe: 3 }))).entrada;
+    expect(e).toMatchObject({ lugar: "Café La Plaza", nombre_cafe: "Espresso de la casa", cafe: 3 });
   });
 
   it("anotar a mano queda sin verificar y no cuenta en el local; compras entregadas se califican una vez", async () => {
