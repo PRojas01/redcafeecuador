@@ -109,9 +109,9 @@ try {
   caso("pide consentimiento la primera vez", true);
   await ama.check("label.check:has-text('Activo mi pasaporte') input");
   await ama.click("button:has-text('Guardar en mi pasaporte')");
-  await ama.waitForSelector("text=¡Sello guardado!", { timeout: 10000 });
-  const codPremio = (await ama.locator(".codigo").first().textContent()).trim();
-  caso("sella y gana el premio con código de 6 dígitos", /^\d{6}$/.test(codPremio), codPremio);
+  await ama.waitForSelector("text=¡Sello enviado!", { timeout: 10000 });
+  const numSello = ((await ama.locator(".numsello b").textContent()) || "").trim();
+  caso("tras sellar ve «Falta que el local lo valide» con su N.º", /^N\.º [0-9A-Z]{4}$/.test(numSello) && await ama.locator("text=Falta que el local lo valide").count() === 1, numSello);
   await ama.waitForSelector("button:has-text('Copiar enlace')");
   await ama.click("button:has-text('Copiar enlace')");
   await ama.waitForSelector(".toast:has-text('Enlace copiado')");
@@ -122,7 +122,23 @@ try {
 
   await ama.goto(BASE + "/pasaporte/");
   await ama.waitForSelector("text=Mis premios");
-  caso("Mi pasaporte muestra el café verificado y el premio", await ama.locator("text=✓ Verificado con QR").count() === 1 && await ama.locator(".codigo", { hasText: codPremio }).count() === 1);
+  caso("en su pasaporte el sello sale «Por validar» y sin premio aún", await ama.locator(".etq.pend", { hasText: "Por validar" }).count() === 1 && await ama.locator("#premios .codigo").count() === 0);
+  // El negocio valida desde su panel (pestaña «Validar sellos»), comparando el N.º
+  await neg.click("button[role=tab]:has-text('Validar sellos')");
+  await neg.waitForSelector("[data-sello]");
+  caso("el negocio ve el sello con el mismo N.º", await neg.locator("[data-sello] h3", { hasText: numSello }).count() === 1);
+  await neg.click("[data-sello] button:has-text('✓ Validar')");
+  await neg.waitForSelector("text=No hay sellos por validar");
+  caso("el negocio valida el sello", true);
+  await ama.reload();
+  await ama.waitForSelector("#premios .codigo");
+  const codPremio = ((await ama.locator("#premios .codigo").first().textContent()) || "").replace(/\D/g, "");
+  caso("al validarlo la amante gana el premio con código de 6 dígitos", /^\d{6}$/.test(codPremio), codPremio);
+  caso("Mi pasaporte muestra el café validado por el local y el premio", await ama.locator("text=✓ Validado por el local").count() === 1 && await ama.locator(".codigo", { hasText: codPremio.slice(0, 3) }).count() === 1);
+  await ama.locator("#como-funciona").scrollIntoViewIfNeeded();
+  const pasos = await ama.locator(".pasos li").count();
+  const imgsOk = await ama.evaluate(async () => { const l = [...document.querySelectorAll(".pasos img")]; for (const i of l) { i.loading = "eager"; if (!i.complete) await new Promise((r) => { i.onload = i.onerror = r; }); } return l.length && l.every((i) => i.naturalWidth > 0); });
+  caso("«Cómo funciona» explica 8 pasos con capturas que cargan", pasos === 8 && imgsOk, pasos);
   caso("sello de Loja marcado", await ama.locator(".sello.on[title=Loja]").count() === 1);
   await ama.screenshot({ path: OUT + "/4-mi-pasaporte-movil.png", fullPage: true });
 
@@ -150,6 +166,28 @@ try {
   await ama.goto(BASE + "/panel/");
   await ama.waitForURL(/\/pasaporte\/sellar\//, { timeout: 15000 }).catch(() => {});
   caso("tras entrar en /panel/ vuelve al QR que estaba sellando", ama.url().includes("/pasaporte/sellar/"), ama.url());
+
+  // Menú: escritorio («Más») y móvil
+  const esc = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage(); vigilar(esc, "escritorio");
+  await esc.goto(BASE + "/marketplace/");
+  await esc.waitForSelector("header details .rc-menu-pasaporte", { state: "attached", timeout: 15000 }).catch(() => {});
+  caso("el menú «Más» incluye «Pasaporte de café · Nuevo»", await esc.locator("header details a.rc-menu-pasaporte[href='/pasaporte/']").count() === 1);
+  await esc.goto(BASE + "/");
+  await esc.waitForSelector("#rc-pasaporte-portada", { timeout: 20000 }).catch(() => {});
+  const orden = await esc.evaluate(() => { const b = document.getElementById("rc-pasaporte-portada"), h = document.getElementById("portada-hero"), c = document.getElementById("rc-comunidad-previa"); if (!b || !h) return false; const yb = b.getBoundingClientRect().top, yh = h.getBoundingClientRect().bottom; return yb >= yh - 2 && (!c || c.getBoundingClientRect().top >= b.getBoundingClientRect().bottom - 2); });
+  caso("la portada destaca el Pasaporte justo debajo de la portada principal", orden);
+  await esc.locator("#rc-pasaporte-portada").scrollIntoViewIfNeeded(); await esc.waitForTimeout(500);
+  await esc.locator("#rc-pasaporte-portada").screenshot({ path: OUT + "/9-portada-destacado-escritorio.png" });
+  const pubM = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })).newPage(); vigilar(pubM, "móvil menú");
+  await pubM.goto(BASE + "/");
+  await pubM.waitForSelector("#rc-pasaporte-portada .rc-pp-gal img", { timeout: 20000 }).catch(() => {});
+  caso("la banda de la portada trae la galería de 4 capturas", await pubM.locator("#rc-pasaporte-portada .rc-pp-gal img").count() === 4);
+  await pubM.locator("#rc-pasaporte-portada").scrollIntoViewIfNeeded(); await pubM.waitForTimeout(500);
+  await pubM.locator("#rc-pasaporte-portada").screenshot({ path: OUT + "/10-portada-destacado-movil.png" });
+  await pubM.click("header button[aria-label='Abrir menú']");
+  await pubM.waitForSelector("header a.rc-menu-pasaporte", { timeout: 5000 }).catch(() => {});
+  caso("el menú móvil incluye «Pasaporte de café» tras «Servicios»", await pubM.evaluate(() => { const a = document.querySelector("header div.flex-col a.rc-menu-pasaporte"); return !!a && /servicios/.test(a.previousElementSibling && a.previousElementSibling.getAttribute("href") || ""); }));
+  await pubM.screenshot({ path: OUT + "/11-menu-movil.png" });
 
   // /servicios/ y portada
   const pub = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true })).newPage(); vigilar(pub, "público");
