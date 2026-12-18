@@ -139,6 +139,11 @@ try {
   const pasos = await ama.locator(".pasos li").count();
   const imgsOk = await ama.evaluate(async () => { const l = [...document.querySelectorAll(".pasos img")]; for (const i of l) { i.loading = "eager"; if (!i.complete) await new Promise((r) => { i.onload = i.onerror = r; }); } return l.length && l.every((i) => i.naturalWidth > 0); });
   caso("«Cómo funciona» explica 8 pasos con capturas que cargan", pasos === 8 && imgsOk, pasos);
+  caso("/pasaporte/ hereda la cabecera, el menú y la barra de accesos del sitio", await ama.locator("header#rc-cab a.rc-cab-logo[href='/']").count() === 1 && await ama.locator("#rc-pestanas a").count() === 7 && await ama.locator("#rc-cab #rc-cab-movil a[href='/marketplace/']").count() === 1);
+  await ama.click("#rc-cab .rc-cab-boton");
+  caso("el menú móvil abre con «Pasaporte de café · Nuevo»", await ama.locator("#rc-cab-movil a.rc-cab-pas").isVisible() && /Mi Red/.test(await ama.locator("#rc-cab-movil").textContent()));
+  await ama.screenshot({ path: OUT + "/16-pasaporte-menu-movil.png" });
+  await ama.click("#rc-cab .rc-cab-boton");
   // Compartir en redes y descargar el pasaporte completo
   await ama.evaluate(() => window.scrollTo(0, 0));
   const [desc] = await Promise.all([ama.waitForEvent("download", { timeout: 15000 }).catch(() => null), ama.click("#compartir button[data-img=descargar]")]);

@@ -13,7 +13,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
 (function () {
   "use strict";
 
-  var VERSION = "20261218c";
+  var VERSION = "20261218e";
   var WAPP = "593968641376";
   var path = normalizePath(location.pathname);
   var homeAuthChecking = false;
@@ -547,7 +547,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    propia al final de <body>, después de hidratar. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var URL_SELLO = "/img/sello-redcafe.svg?v=20261218c";
+  var URL_SELLO = "/img/sello-redcafe.svg?v=20261218e";
   var capa = null, temporizador = 0, ultimaFirma = "";
   var BANDA = 120;
 
@@ -1217,8 +1217,8 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    <style> propio que pisa la del CSS. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var SELLO = 'url("/img/sello-redcafe.svg?v=20261218c")';
-  var FONDO = 'url("/img/textura-saco.webp?v=20261218c"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
+  var SELLO = 'url("/img/sello-redcafe.svg?v=20261218e")';
+  var FONDO = 'url("/img/textura-saco.webp?v=20261218e"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
   var NOTS = ""; for (var i = 1; i <= 22; i++) NOTS += ":not(#hs" + i + ")";
   var estilo = null, temporizador = 0;
 
@@ -1536,7 +1536,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
   "use strict";
   if (document.querySelector('script[src^="/redcafe-carrito.js"]')) return;
   var s = document.createElement("script");
-  s.src = "/redcafe-carrito.js?v=20261218c";
+  s.src = "/redcafe-carrito.js?v=20261218e";
   s.defer = true;
   document.head.appendChild(s);
 })();
@@ -1551,7 +1551,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
   if (p.indexOf("/admin") === 0) {
     if (document.querySelector('script[src^="/redcafe-admin-subastas.js"]')) return;
     var s = document.createElement("script");
-    s.src = "/redcafe-admin-subastas.js?v=20261218c"; s.defer = true;
+    s.src = "/redcafe-admin-subastas.js?v=20261218e"; s.defer = true;
     document.head.appendChild(s);
     return;
   }
@@ -1639,7 +1639,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
     });
   }
   /* Portada: banda destacada justo debajo del hero, con galería de capturas de ejemplo. */
-  var V_IMG = "20261218c";
+  var V_IMG = "20261218e";
   function portada() {
     var p = location.pathname;
     if (p !== "/" && p !== "/index.html") return;
@@ -1650,9 +1650,9 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
     d.setAttribute("data-redcafe-propio", "");
     var capturas = [["a1-calificar", "1. Califica"], ["a2-sello-enviado", "2. Muestra tu N.º"], ["n2-validar", "3. El local valida"], ["a3-premio", "4. Gana premios"]];
     d.innerHTML = '<div class="rc-pp-in"><div class="rc-pp-txt">' +
-      '<p class="rc-pp-etq">Nuevo · Gratis para todos los perfiles</p>' +
+      '<p class="rc-pp-etq">Nuevo · Gratis<span class="rc-pp-extra"> para todos los perfiles</span></p>' +
       '<h2 id="rc-pp-t">Pasaporte de café</h2>' +
-      '<p class="rc-pp-lead">Sella tus visitas con QR, califica café, ambiente y servicio, y gana premios. ¿Tienes cafetería o vendes café? Crea tu QR gratis.</p>' +
+      '<p class="rc-pp-lead">Sella tus visitas con QR, califica y gana premios.<span class="rc-pp-extra"> ¿Tienes cafetería o vendes café? Crea tu QR gratis.</span></p>' +
       '<p class="rc-pp-acc"><a class="rc-pp-b1" href="/pasaporte/">Abrir mi pasaporte</a><a class="rc-pp-b2" href="/pasaporte/negocio/">QR para mi negocio</a></p>' +
       '<a class="rc-pp-mas" href="/pasaporte/#como-funciona">Cómo funciona →</a></div>' +
       '<ul class="rc-pp-gal" aria-label="Capturas de ejemplo del pasaporte">' + capturas.map(function (c) {
