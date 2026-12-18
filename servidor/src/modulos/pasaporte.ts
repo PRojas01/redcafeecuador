@@ -76,6 +76,7 @@ function dominio(): string {
   return (process.env.REDCAFE_DOMINIO || "redcafeecuador.com").replace(/^https?:\/\//, "").replace(/\/+$/, "");
 }
 export const urlSello = (codigo: string, token = "") => `https://${dominio()}/pasaporte/sellar/?c=${encodeURIComponent(codigo)}${token ? "&t=" + token : ""}`;
+export const urlPasaporte = (token: string) => `https://${dominio()}/pasaporte/ver/?t=${encodeURIComponent(token)}`;
 export const urlFicha = (puntoId: string, ref = "") => `https://${dominio()}/pasaporte/local/?id=${encodeURIComponent(puntoId)}${ref ? "&ref=" + encodeURIComponent(ref) : ""}`;
 
 /** Código del «QR del día»: cambia cada minuto; vale el minuto actual y el anterior. */
@@ -251,7 +252,7 @@ const acciones: Modulo["acciones"] = {
   async mi_estado(ctx) {
     const u = await requiereUsuario(ctx);
     const a = await ajustesDe(u.id);
-    return { activo: !!a?.activo, publico: !!a?.publico, version: CONSENTIMIENTO_VERSION, nombre: u.nombre };
+    return { activo: !!a?.activo, publico: !!a?.publico, url_publica: a?.publico && a?.token_publico ? urlPasaporte(str(a.token_publico)) : "", version: CONSENTIMIENTO_VERSION, nombre: u.nombre };
   },
   async activar(ctx) {
     const u = await requiereUsuario(ctx);
@@ -262,7 +263,7 @@ const acciones: Modulo["acciones"] = {
   async desactivar(ctx) {
     const u = await requiereUsuario(ctx);
     const borrarTodo = bool(ctx.in.borrar);
-    await mutar(COL.ajustes, (l) => l.map((a) => (str(a.uid) === u.id ? { ...a, activo: false, retirado_at: nowIso() } : a)));
+    await mutar(COL.ajustes, (l) => l.map((a) => (str(a.uid) === u.id ? { ...a, activo: false, publico: false, token_publico: "", retirado_at: nowIso() } : a)));
     let borradas = 0;
     if (borrarTodo) {
       const ids = new Set<string>();
@@ -273,6 +274,36 @@ const acciones: Modulo["acciones"] = {
     }
     return { activo: false, borradas };
   },
+  /** Enlace público de MI pasaporte (opcional, apagado por defecto). Al apagarlo el enlace deja de funcionar. */
+  async compartir_publico(ctx) {
+    const u = await requiereUsuario(ctx);
+    await exigirActivo(u, ctx);
+    const publico = bool(ctx.in.publico);
+    let r: Doc = {};
+    await mutar(COL.ajustes, (l) => l.map((a) => {
+      if (str(a.uid) !== u.id) return a;
+      r = publico
+        ? { ...a, publico: true, token_publico: str(a.token_publico) || codigoAleatorio(12), nombre_publico: nombreCorto(u.nombre), publico_at: nowIso() }
+        : { ...a, publico: false, token_publico: "", nombre_publico: "" };
+      return r;
+    }));
+    return { publico, url: publico ? urlPasaporte(str(r.token_publico)) : "" };
+  },
+  /** Vista pública de un pasaporte que su dueño decidió compartir: sin comentarios, ubicación ni ids. */
+  async ver(ctx) {
+    const t = str(ctx.in.t ?? ctx.query.t);
+    const a = t.length >= 12 ? (await listar(COL.ajustes)).find((x) => x.publico && x.activo && str(x.token_publico) === t) : null;
+    if (!a) fail("Este pasaporte no está compartido o el enlace cambió.", 404);
+    const mias = (await listar(COL.entradas)).filter((e) => str(e.uid) === str(a.uid) && e.validacion !== "rechazada" && !esPendiente(e))
+      .sort((x, y) => str(y.fecha).localeCompare(str(x.fecha)));
+    return {
+      nombre: str(a.nombre_publico) || "Amante del café", resumen: resumen(mias),
+      entradas: mias.slice(0, 200).map((e) => ({
+        cafe_nombre: e.nombre_cafe, lugar: e.lugar, provincia: e.provincia ?? "", fecha: str(e.fecha).slice(0, 10), tipo: e.tipo,
+        cafe: e.cafe ?? null, ambiente: e.ambiente ?? null, servicio: e.servicio ?? null, notas: e.notas ?? [], verificado: esVerificada(e),
+      })),
+    };
+  },
   async mis_entradas(ctx) {
     const u = await requiereUsuario(ctx);
     const a = await ajustesDe(u.id);
@@ -281,6 +312,7 @@ const acciones: Modulo["acciones"] = {
       .map((c) => ({ id: c.id, codigo: c.estado === "disponible" ? c.codigo : "", premio: c.premio_nombre, descripcion: c.premio_descripcion, negocio: c.negocio_nombre, punto_id: c.punto_id, motivo: c.motivo, estado: c.estado, ganado: c.ganado, canjeado: c.canjeado ?? "", hasta: c.hasta ?? "" }));
     return {
       activo: !!a?.activo, entradas: todas, resumen: resumen(todas), premios: canjes,
+      publico: !!a?.publico, url_publica: a?.publico && a?.token_publico ? urlPasaporte(str(a.token_publico)) : "", nombre_corto: nombreCorto(u.nombre),
       por_calificar: a?.activo ? await porCalificar(u.id, todas) : [],
       opciones: { metodos: METODOS, notas: NOTAS },
     };
