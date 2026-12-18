@@ -6,12 +6,12 @@
 <title>Sellar mi pasaporte de café · Red Café Ecuador</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="stylesheet" href="/pasaporte/pasaporte.css?v=20261217p">
+<link rel="stylesheet" href="/pasaporte/pasaporte.css?v=20261218a">
 </head>
 <body>
 <header class="barra"><a href="/">Red Café Ecuador</a><nav><a href="/pasaporte/">Mi pasaporte</a></nav></header>
 <main id="app"><p>Cargando…</p></main>
-<script src="/pasaporte/pasaporte.js?v=20261217p"></script>
+<script src="/pasaporte/pasaporte.js?v=20261218a"></script>
 <script>
 (function () {
   "use strict";
@@ -104,8 +104,12 @@
   function listo(d, r) {
     P.vaciar(app);
     var caja = h("div", { class: "caja" }, [
-      h("h1", null, "¡Sello guardado! ☕"),
-      h("p", { class: "exito" }, r.entrada.nombre_cafe + " en " + d.punto.nombre + " ya está en tu pasaporte."),
+      h("h1", null, "¡Sello enviado! ☕"),
+      h("div", { class: "caja espera", role: "status" }, [
+        h("p", { class: "etq pend" }, "⏳ Falta que el local lo valide"),
+        h("p", { class: "numsello" }, ["Sello ", h("b", null, "N.º " + String(r.entrada.id).slice(-4).toUpperCase())]),
+        h("p", null, "Muéstrale esta pantalla al personal de " + d.punto.nombre + ". Cuando lo validen, " + r.entrada.nombre_cafe + " queda verificado en tu pasaporte y, si ganaste un premio, te llega el código."),
+      ]),
     ]);
     (r.premios || []).forEach(function (x) {
       caja.appendChild(h("div", { class: "caja", style: "background:#fff7e6" }, [h("h2", { style: "margin-top:0" }, "🎁 Ganaste: " + x.premio),

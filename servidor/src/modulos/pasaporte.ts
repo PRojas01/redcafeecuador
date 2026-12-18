@@ -17,7 +17,7 @@ import { fail, type Ctx, type Modulo } from "../lib/http.js";
 import { listar, mutar, type Doc } from "../lib/docs.js";
 import { cupo } from "../lib/seguridad.js";
 import { notificar, notificarAdmins, publicarAvisoComunidad } from "../lib/avisos.js";
-import { requiereAdmin, requiereUsuario, usuarioActual } from "../lib/usuarios.js";
+import { aDoc, requiereAdmin, requiereUsuario, usuarioActual } from "../lib/usuarios.js";
 import { provinciaEcuador } from "../lib/paises.js";
 import { db } from "../lib/db.js";
 import { bool, fechaMs, int, num, nowIso, str, textoEntrada, uid } from "../lib/util.js";
@@ -65,6 +65,9 @@ const coord = (v: unknown, lim: number): number | null => {
 const codigoAleatorio = (bytes = 12) => randomBytes(bytes).toString("base64url");
 const nombreCorto = (n: unknown) => str(n).trim().split(/\s+/)[0]?.slice(0, 30) || "Cliente";
 const esVerificada = (e: Doc) => !!e.verificado && VERIFICADOS.has(str(e.origen));
+// Sello con QR que el local aún no valida: cuenta para los límites anti-abuso, no para promedios ni premios.
+const esPendiente = (e: Doc) => e.validacion === "pendiente";
+const cuentaSello = (e: Doc) => esVerificada(e) || esPendiente(e);
 // Una opinión reportada sigue visible hasta que la administración decida (el local no puede ocultar críticas solo con reportarlas).
 const visible = (e: Doc) => e.estado !== "moderada" && e.estado !== "oculta";
 const media = (l: number[]) => (l.length ? Math.round((l.reduce((s, x) => s + x, 0) / l.length) * 10) / 10 : null);
@@ -306,7 +309,7 @@ const acciones: Modulo["acciones"] = {
       if (str(e.id) !== id || str(e.uid) !== u.id) return e;
       const base = camposEntrada({ ...e, ...ctx.in }, str(e.tipo));
       r = { ...e, ...base, editado: nowIso() };
-      if (!e.verificado) {
+      if (e.origen === "manual") { // los sellos con QR guardan el café y el local que dio el QR
         if (ctx.in.nombre_cafe !== undefined) r.nombre_cafe = t(ctx.in.nombre_cafe, 120) || e.nombre_cafe;
         if (ctx.in.lugar !== undefined) r.lugar = t(ctx.in.lugar, 120) || e.lugar;
         if (ctx.in.provincia !== undefined) r.provincia = provinciaEcuador(ctx.in.provincia);
@@ -367,12 +370,14 @@ const acciones: Modulo["acciones"] = {
     let entrada: Doc = {};
     let todas: Doc[] = [];
     await mutar(COL.entradas, (l) => {
-      const aqui = l.filter((e) => str(e.uid) === u.id && str(e.punto_id) === str(p.id) && esVerificada(e) && e.origen !== "pedido");
+      const aqui = l.filter((e) => str(e.uid) === u.id && str(e.punto_id) === str(p.id) && cuentaSello(e) && e.origen !== "pedido");
       if (aqui.some((e) => ahora - fechaMs(e.creado) < VENTANA_SELLO_MS)) fail("Ya sellaste aquí hace poco. Puedes volver a sellar en unas horas.", 429);
-      if (l.filter((e) => str(e.uid) === u.id && esVerificada(e) && e.origen !== "pedido" && ahora - fechaMs(e.creado) < 86_400_000).length >= SELLOS_DIA * 3) fail("Llegaste al máximo de sellos de hoy.", 429);
+      if (l.filter((e) => str(e.uid) === u.id && cuentaSello(e) && e.origen !== "pedido" && ahora - fechaMs(e.creado) < 86_400_000).length >= SELLOS_DIA * 3) fail("Llegaste al máximo de sellos de hoy.", 429);
       if (aqui.filter((e) => ahora - fechaMs(e.creado) < 86_400_000).length >= SELLOS_DIA) fail("Llegaste al máximo de sellos de hoy en este local.", 429);
       entrada = {
-        id: uid(), uid: u.id, autor_corto: nombreCorto(u.nombre), tipo, origen: tokenDiaValido(str(p.secreto), str(i.t)) ? "qr_dia" : "qr", verificado: true,
+        id: uid(), uid: u.id, autor_corto: nombreCorto(u.nombre), tipo, origen: tokenDiaValido(str(p.secreto), str(i.t)) ? "qr_dia" : "qr",
+        // El local valida cada sello desde su panel: hasta entonces no suma a promedios ni a premios.
+        verificado: false, validacion: "pendiente", ref,
         punto_id: p.id, negocio_id: p.negocio_id, cafe_id: cafe?.id ?? "", nombre_cafe: nombre, lugar: p.nombre, provincia: p.provincia ?? "",
         ciudad: p.ciudad ?? "", proceso: cafe?.proceso ?? "", lat: p.lat ?? null, lng: p.lng ?? null, ...campos, estado: "visible",
         fecha: nowIso(), creado: nowIso(),
@@ -380,9 +385,9 @@ const acciones: Modulo["acciones"] = {
       todas = [...l, entrada];
       return todas;
     });
-    const ganados = await evaluarPremios(u, p, entrada, todas, ref);
-    void notificar(str(p.negocio_id), "sistema", `Nuevo sello en ${p.nombre}`, `Café ${campos.cafe}★ · servicio ${campos.servicio}★${campos.ambiente ? " · ambiente " + campos.ambiente + "★" : ""}`, "/pasaporte/negocio/");
-    return { entrada, premios: ganados.map((c) => ({ premio: c.premio_nombre, codigo: c.codigo, negocio: c.negocio_nombre })) };
+    void todas;
+    void notificar(str(p.negocio_id), "sistema", `Sello por validar en ${p.nombre}`, `${nombreCorto(u.nombre)} · café ${campos.cafe}★ · servicio ${campos.servicio}★${campos.ambiente ? " · ambiente " + campos.ambiente + "★" : ""}`, "/pasaporte/negocio/#validar");
+    return { entrada, pendiente: true, premios: [] };
   },
   async calificar_pedido(ctx) {
     const u = await requiereUsuario(ctx);
@@ -592,6 +597,49 @@ const acciones: Modulo["acciones"] = {
     if (!habia) fail("Premio no encontrado.", 404);
     return { borrado: id };
   },
+  /** Sellos de mis locales que esperan que el negocio los valide. */
+  async por_validar(ctx) {
+    const u = await requiereUsuario(ctx);
+    const puntos = new Map((await listar(COL.puntos)).filter((p) => str(p.negocio_id) === u.id).map((p) => [str(p.id), str(p.nombre)]));
+    const l = (await listar(COL.entradas)).filter((e) => str(e.negocio_id) === u.id && esPendiente(e))
+      .sort((a, b) => str(b.creado).localeCompare(str(a.creado))).slice(0, 200);
+    return {
+      pendientes: l.map((e) => ({
+        id: e.id, fecha: e.creado, cliente: str(e.autor_corto) || "Cliente", local: puntos.get(str(e.punto_id)) ?? e.lugar,
+        cafe_nombre: e.nombre_cafe, tipo: e.tipo, cafe: e.cafe ?? null, ambiente: e.ambiente ?? null, servicio: e.servicio ?? null,
+        comentario: e.comentario ?? "",
+      })),
+    };
+  },
+  /** El negocio confirma (aceptar) o rechaza un sello. Al validar se entregan los premios ganados. */
+  async validar(ctx) {
+    const u = await requiereUsuario(ctx);
+    const id = str(ctx.in.entrada_id), aceptar = bool(ctx.in.aceptar);
+    if (!(await cupo(ctx, "pasaporte_validar", 300, 3600))) fail("Demasiadas validaciones. Espera un poco.", 429);
+    let entrada: Doc | null = null;
+    let todas: Doc[] = [];
+    await mutar(COL.entradas, (l) => {
+      todas = l.map((e) => {
+        if (str(e.id) !== id || str(e.negocio_id) !== u.id) return e;
+        if (!esPendiente(e)) fail(e.validacion === "rechazada" ? "Este sello ya fue rechazado." : "Este sello ya fue validado.", 409);
+        entrada = { ...e, verificado: aceptar, validacion: aceptar ? "validada" : "rechazada", validado: nowIso() };
+        return entrada;
+      });
+      return todas;
+    });
+    if (!entrada) fail("Sello no encontrado en tus locales.", 404);
+    const e = entrada as Doc;
+    const punto = (await listar(COL.puntos)).find((p) => str(p.id) === str(e.punto_id));
+    let ganados: Doc[] = [];
+    if (aceptar && punto) {
+      const fila = await db.usuario.findUnique({ where: { id: str(e.uid) } });
+      if (fila) ganados = await evaluarPremios(aDoc(fila), punto, e, todas, str(e.ref));
+    }
+    const lugar = str(punto?.nombre ?? e.lugar);
+    if (aceptar) void notificar(str(e.uid), "sistema", `${lugar} validó tu sello`, ganados.length ? "Ganaste: " + ganados.map((c) => c.premio_nombre).join(", ") : "Ya suma a tu pasaporte.", ganados.length ? "/pasaporte/#premios" : "/pasaporte/");
+    else void notificar(str(e.uid), "sistema", `${lugar} no validó tu sello`, "Si fue un error, pide al local que lo revise.", "/pasaporte/");
+    return { entrada_id: id, validacion: e.validacion, premios: ganados.map((c) => ({ premio: c.premio_nombre, cliente: c.uid_corto })) };
+  },
   async estadisticas(ctx) {
     const u = await requiereUsuario(ctx);
     const punto = str(ctx.in.punto_id ?? ctx.query.punto_id);
@@ -605,6 +653,7 @@ const acciones: Modulo["acciones"] = {
     const canjes = (await listar(COL.canjes)).filter((c) => str(c.negocio_id) === u.id);
     return {
       sellos_30: recientes.length, sellos_total: mias.length, clientes: porCliente.size,
+      por_validar: (await listar(COL.entradas)).filter((e) => str(e.negocio_id) === u.id && esPendiente(e)).length,
       clientes_que_vuelven: [...porCliente.values()].filter((n) => n >= 2).length,
       promedios: promedios(mias),
       cafes: [...porCafe.entries()].map(([nombre, l]) => ({ nombre, sellos: l.length, promedio: media(l.map((e) => e.cafe).filter((x) => typeof x === "number")) }))

@@ -65,3 +65,26 @@ label.check input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
   main { padding: 0; } .cartel { display: block !important; border: 10px solid var(--cafe); padding: 24px; text-align: center; max-width: 420px; margin: 0 auto; }
   .cartel .qr { max-width: 300px; }
 }
+
+/* Validación del sello por el local */
+.etq.pend { background: #fff1d6; color: #6e3b00; }
+.caja.espera { background: #fff7e6; border-color: #e6c48a; text-align: center; }
+.caja.espera .etq { display: inline-block; font-size: 1rem; padding: 6px 12px; }
+.numsello { font-size: 1.6rem; margin: .4rem 0; color: #3b1a0c; } .numsello b { letter-spacing: .06em; }
+
+/* Cómo funciona: pasos con capturas (galería deslizable en móvil) */
+#info h3 { margin: 1.2rem 0 .6rem; }
+.pasos { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.pasos li { background: #fff; border: 1px solid var(--borde); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.pasos figure { margin: 0; display: flex; justify-content: center; }
+.pasos img { width: 100%; max-width: 210px; height: auto; aspect-ratio: 1 / 2; object-fit: cover; object-position: top; border-radius: 14px; border: 3px solid #3b1a0c; background: #fbf6f0; box-shadow: 0 4px 12px #3b1a0c26; }
+.pasos .sin-img { width: 100%; max-width: 210px; aspect-ratio: 1 / 2; border-radius: 14px; border: 3px dashed #b89a7c; display: grid; place-items: center; font-size: 3rem; background: #fbf6f0; }
+.pasos .num { margin: 0; font-size: .78rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #8c3604; }
+.pasos h4 { margin: .1rem 0 .3rem; font-size: 1.05rem; color: #3b1a0c; }
+.pasos li p { margin: 0; }
+.enl-claro { color: #f7d08a; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 639px) {
+  .pasos { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+  .pasos li { scroll-snap-align: start; }
+  .pasos img, .pasos .sin-img { max-width: 180px; }
+}
