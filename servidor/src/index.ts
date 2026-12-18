@@ -14,6 +14,7 @@ import { restablecerPassAdminDesdeEntorno } from "./lib/admin.js";
 import { actualizarSolicitudesCata } from "./lib/cata-legacy.js";
 import { publicarCatalogoLegacy, publicarServiciosLegacy } from "./lib/legacy-catalogo.js";
 import { publicarAvisoPasaporte } from "./modulos/pasaporte.js";
+import { publicarAvisoPlanSiembra } from "./modulos/plan-siembra.js";
 
 const app = crearApp();
 
@@ -32,6 +33,8 @@ void asegurarEsquema()
   .then(() => publicarServiciosLegacy().then((ids) => ids.length && console.log(`[legacy] ${ids.length} servicios publicados.`), (e) => console.error("[legacy]", e?.message ?? e)))
   // Aviso «Nuevo en Red Café: Pasaporte de café» en Comunidad y la burbuja (una sola vez).
   .then(() => publicarAvisoPasaporte().catch((e) => console.error("[pasaporte]", e?.message ?? e)))
+  // Aviso «Plan Siembra 2027» en Comunidad y la burbuja (una sola vez).
+  .then(() => publicarAvisoPlanSiembra().catch((e) => console.error("[plan-siembra]", e?.message ?? e)))
   .then(() => respaldarSubidasEnBase().then((n) => n && console.log(`[archivos] ${n} fotos/documentos copiados a la base.`), (e) => console.error("[archivos] Respaldo en la base:", e?.message ?? e))).catch((e) => console.error("[esquema] No se pudieron crear las tablas:", e?.message ?? e));
 
 serve({ fetch: app.fetch, port: config.puerto, // Si la plataforma fija PORT (GoDaddy, Render…), hay que escuchar en todas las interfaces.

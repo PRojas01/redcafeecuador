@@ -64,6 +64,12 @@
       if (s) { e.preventDefault(); s.scrollIntoView({ behavior: "smooth", block: "start" }); }
     });
     salir.parentNode.insertBefore(a, salir);
+    // Plan Siembra 2027: verificar viveros (la lista vive en /plan-siembra/#admin).
+    var ps = document.createElement("a");
+    ps.id = "redcafe-admin-siembra-ir"; ps.href = "/plan-siembra/#admin"; ps.setAttribute("data-redcafe-propio", "1");
+    ps.textContent = "Plan Siembra: verificar viveros";
+    ps.style.cssText = a.style.cssText;
+    salir.parentNode.insertBefore(ps, salir);
   }
   function montar() {
     boton();

@@ -1,0 +1,33 @@
+/* Plan Siembra 2027 · sobre /pasaporte/pasaporte.css (misma paleta «Origen»). Verde hoja #2f6b45 como acento. */
+.ps-hero { background: linear-gradient(#2f6b45, #1f4a30); }
+.ps-hero .ps-etq { display: inline-block; padding: 3px 10px; border-radius: 4px; background: #f7d08a; color: #3b1a0c; font-weight: 700; font-size: .8rem; letter-spacing: .04em; }
+.ps-hero .boton.prim { background: #f7d08a; border-color: #f7d08a; color: #3b1a0c; }
+.ps-hero .boton.ps-claro { background: transparent; border-color: #fff; color: #fff; }
+.ps-sec { scroll-margin-top: 64px; }
+.ps-dos .caja h3 { margin-top: 0; }
+.ps-filtros { margin-bottom: 10px; }
+.ps-viv h3 { font-size: 1.05rem; }
+.ps-vars { margin-top: 4px; }
+.ps-pedir { border-top: 1px solid var(--borde); margin-top: 10px; padding-top: 6px; }
+.ps-niv { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 800 12px/1 "Figtree", sans-serif; color: #fff; background: #7a6a5c; vertical-align: middle; }
+.ps-niv.n2 { background: #8c3604; } .ps-niv.n3 { background: #2f6b45; } .ps-niv.n4 { background: #1f4a30; box-shadow: 0 0 0 2px #f7d08a; }
+.ps-nivtxt { font-size: .85rem; font-weight: 700; color: #3b1a0c; white-space: nowrap; }
+.ps-niveles { list-style: none; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.ps-niveles li { background: #fff; border: 1px solid var(--borde); border-radius: 6px; padding: 10px 12px; font-size: .92rem; }
+.ps-niveles b { display: block; margin-bottom: 4px; color: #3b1a0c; }
+.ps-papeles { padding-left: 1.1rem; font-size: .92rem; }
+.ps-provincias { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.ps-prov { width: 100%; min-height: 56px; flex-direction: column; align-items: flex-start; gap: 0; padding: 6px 10px; border: 1px solid var(--borde); border-left: 5px solid #d9cbb9; background: #fff; color: var(--texto); font: 500 12.5px/1.3 system-ui, sans-serif; text-align: left; }
+.ps-prov b { font: 700 14px/1.25 "Figtree", sans-serif; color: #3b1a0c; }
+.ps-prov.r { border-left-color: #d4893f; } .ps-prov.v { border-left-color: #2f6b45; background: #f1f7f3; }
+.ps-punto { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #d9cbb9; vertical-align: middle; }
+.ps-punto.r { background: #d4893f; } .ps-punto.v { background: #2f6b45; }
+.ps-barra { display: grid; grid-template-columns: minmax(110px, 38%) 1fr 34px; gap: 8px; align-items: center; font-size: .9rem; margin: 4px 0; }
+.ps-barra i { display: block; height: 12px; border-radius: 3px; background: #2f6b45; }
+.ps-barra b { text-align: right; }
+#admin { border-top: 3px solid #8c3604; margin-top: 24px; }
+@media (max-width: 639px) {
+  .ps-provincias { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ps-hero { padding: 14px; }
+  .barra { padding: 8px 12px; } .barra > a { font-size: .95rem; } .barra nav { gap: 12px; font-size: .85rem; }
+}

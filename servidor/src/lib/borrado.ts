@@ -61,6 +61,10 @@ const PROPIAS: Record<string, (x: Doc, id: string) => boolean> = {
   "pasaporte-canjes": campos("uid", "negocio_id"),
   "pasaporte-referidos": campos("invitador_id", "invitado_id"),
   "pasaporte-codigos": campos("uid"),
+  // Plan Siembra 2027: su ficha de vivero, su intención de siembra y sus pedidos de plantas.
+  "siembra-proveedores": campos("uid"),
+  "siembra-interesados": campos("uid"),
+  "siembra-solicitudes": campos("comprador_id", "vendedor_id"),
 };
 
 /** Filas que dependen de lo borrado (p. ej. postulaciones a sus ofertas). */
