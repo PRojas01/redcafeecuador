@@ -141,7 +141,7 @@ try {
   caso("«Cómo funciona» explica 8 pasos con capturas que cargan", pasos === 8 && imgsOk, pasos);
   caso("/pasaporte/ hereda la cabecera, el menú y la barra de accesos del sitio", await ama.locator("header#rc-cab a.rc-cab-logo[href='/']").count() === 1 && await ama.locator("#rc-pestanas a").count() === 7 && await ama.locator("#rc-cab #rc-cab-movil a[href='/marketplace/']").count() === 1);
   await ama.click("#rc-cab .rc-cab-boton");
-  caso("el menú móvil abre con «Pasaporte de café · Nuevo»", await ama.locator("#rc-cab-movil a.rc-cab-pas").isVisible() && /Mi Red/.test(await ama.locator("#rc-cab-movil").textContent()));
+  caso("el menú móvil abre con «Pasaporte de café · Nuevo»", await ama.locator("#rc-cab-movil a.rc-cab-pas[href='/pasaporte/']").isVisible() && /Mi Red/.test(await ama.locator("#rc-cab-movil").textContent()));
   await ama.screenshot({ path: OUT + "/16-pasaporte-menu-movil.png" });
   await ama.click("#rc-cab .rc-cab-boton");
   // Compartir en redes y descargar el pasaporte completo
