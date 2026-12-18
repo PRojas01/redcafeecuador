@@ -12,11 +12,11 @@
   window.__rcCabeceraPropia = true;
 
   var PRINCIPALES = [["/marketplace/", "Marketplace"], ["/servicios/", "Servicios"], ["/servicios/precios/", "Precios"], ["/academia/", "Academia"], ["/comunidad/", "Comunidad"], ["/quienes-somos/", "Quiénes somos"]];
-  var MAS = [["/pasaporte/", "Pasaporte de café", true], ["/marketplace/#mapa", "Mapa / Ubicaciones"], ["/noticias/", "Noticias"], ["/recetas/", "Recetas"], ["/bar/", "Bar / Cafeterías"], ["/laboratorio/", "Laboratorio"],
+  var MAS = [["/pasaporte/", "Pasaporte de café", true], ["/plan-siembra/", "Plan Siembra 2027", true], ["/marketplace/#mapa", "Mapa / Ubicaciones"], ["/noticias/", "Noticias"], ["/recetas/", "Recetas"], ["/bar/", "Bar / Cafeterías"], ["/laboratorio/", "Laboratorio"],
     ["/servicios/calculadora/", "Calculadora"], ["/servicios/eudr/", "Trazabilidad / EUDR"], ["/servicios/factura/", "Facturación"], ["/terminos-y-condiciones/", "Términos"], ["/politica-de-privacidad/", "Privacidad"]];
   // Mismo orden que el menú móvil del sitio, con el Pasaporte tras Servicios.
-  var MOVIL = [["/servicios/precios/", "Precios"], ["/marketplace/", "Marketplace"], ["/servicios/", "Servicios"], ["/pasaporte/", "Pasaporte de café", true], ["/marketplace/#mapa", "Mapa / Ubicaciones"], ["/academia/", "Academia"],
-    ["/comunidad/", "Comunidad"], ["/quienes-somos/", "Quiénes somos"]].concat(MAS.filter(function (l) { return l[0] !== "/pasaporte/" && l[0] !== "/marketplace/#mapa"; }));
+  var MOVIL = [["/servicios/precios/", "Precios"], ["/marketplace/", "Marketplace"], ["/servicios/", "Servicios"], ["/pasaporte/", "Pasaporte de café", true], ["/plan-siembra/", "Plan Siembra 2027", true], ["/marketplace/#mapa", "Mapa / Ubicaciones"], ["/academia/", "Academia"],
+    ["/comunidad/", "Comunidad"], ["/quienes-somos/", "Quiénes somos"]].concat(MAS.filter(function (l) { return !l[2] && l[0] !== "/marketplace/#mapa"; }));
   var ICONOS = [
     ["/", "Inicio", '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h4.5v-6h4v6h4.5V10"/>'],
     ["/marketplace/", "Marketplace", '<path d="M5 8.5h14l-1.2 11.5H6.2z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/><path d="M9.5 13.5c1.5 1.3 3.5 1.3 5 0"/>'],
