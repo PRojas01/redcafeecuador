@@ -108,6 +108,78 @@
     var w = h("div", null, [c, menu]);
     return w;
   };
+  /* ── Imagen del pasaporte completo (1080×1350, para redes) ─────────── */
+  P.SIGLAS = { "Azuay": "AZU", "Bolívar": "BOL", "Cañar": "CAÑ", "Carchi": "CAR", "Chimborazo": "CHI", "Cotopaxi": "COT", "El Oro": "ORO", "Esmeraldas": "ESM", "Galápagos": "GAL",
+    "Guayas": "GUA", "Imbabura": "IMB", "Loja": "LOJ", "Los Ríos": "RÍO", "Manabí": "MAN", "Morona Santiago": "MOR", "Napo": "NAP", "Orellana": "ORE", "Pastaza": "PAS", "Pichincha": "PIC",
+    "Santa Elena": "SEL", "Santo Domingo de los Tsáchilas": "STD", "Sucumbíos": "SUC", "Tungurahua": "TUN", "Zamora Chinchipe": "ZAM" };
+  /** d: { nombre, resumen, entradas:[{cafe_nombre|nombre_cafe, lugar, provincia, cafe, verificado}] } → Promise<Blob> PNG */
+  P.imagenPasaporte = function (d) {
+    var W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+    var x = c.getContext("2d"), F = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", r = d.resumen || {};
+    var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#742d03"); g.addColorStop(.35, "#5e2402"); g.addColorStop(1, "#2a140a");
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.fillStyle = "rgba(255,255,255,.10)"; x.fillRect(0, 0, W, 4);
+    x.textBaseline = "alphabetic"; x.fillStyle = "#f7d08a"; x.font = "700 30px " + F; x.fillText("RED CAFÉ ECUADOR", 70, 100);
+    x.fillStyle = "#fff"; x.font = "800 84px " + F; x.fillText("Pasaporte de café", 70, 200);
+    x.fillStyle = "#fbeedd"; x.font = "500 40px " + F; x.fillText("de " + (d.nombre || "un amante del café"), 70, 260);
+    var k = [[r.cafes || 0, (r.cafes === 1 ? "café" : "cafés")], [r.verificados || 0, "verificados"], [r.lugares || 0, (r.lugares === 1 ? "lugar" : "lugares")], [(r.provincias || []).length + "/24", "provincias"]];
+    k.forEach(function (it, i) {
+      var bx = 70 + i * 240, by = 310;
+      x.fillStyle = "rgba(255,255,255,.08)"; redondo(x, bx, by, 220, 150, 18); x.fill();
+      x.fillStyle = "#f7d08a"; x.font = "800 64px " + F; x.fillText(String(it[0]), bx + 24, by + 80);
+      x.fillStyle = "#fbeedd"; x.font = "500 28px " + F; x.fillText(it[1], bx + 24, by + 125);
+    });
+    x.fillStyle = "#fff"; x.font = "700 38px " + F; x.fillText("Sellos por provincia", 70, 540);
+    var on = r.provincias || [];
+    P.PROVINCIAS.forEach(function (p, i) {
+      var col = i % 8, fila = Math.floor(i / 8), cx = 70 + 58 + col * 120, cy = 610 + fila * 118, rad = 50, si = on.indexOf(p) >= 0;
+      x.beginPath(); x.arc(cx, cy, rad, 0, Math.PI * 2);
+      if (si) { x.fillStyle = "#f7d08a"; x.fill(); x.lineWidth = 4; x.strokeStyle = "#d4893f"; x.stroke(); }
+      else { x.setLineDash([8, 8]); x.lineWidth = 3; x.strokeStyle = "rgba(251,238,221,.45)"; x.stroke(); x.setLineDash([]); }
+      x.fillStyle = si ? "#3b1a0c" : "rgba(251,238,221,.7)"; x.font = "800 26px " + F; x.textAlign = "center"; x.fillText(P.SIGLAS[p] || p.slice(0, 3), cx, cy + 9); x.textAlign = "left";
+    });
+    x.fillStyle = "#fff"; x.font = "700 38px " + F; x.fillText("Mis últimos cafés", 70, 1000);
+    var l = (d.entradas || []).slice(0, 4);
+    if (!l.length) { x.fillStyle = "#fbeedd"; x.font = "400 30px " + F; x.fillText("Todavía sin cafés. ¡Sella el primero!", 70, 1050); }
+    l.forEach(function (e, i) {
+      var y = 1055 + i * 54, nom = String(e.cafe_nombre || e.nombre_cafe || ""), est = "★★★★★".slice(0, e.cafe || 0);
+      x.fillStyle = "#f7d08a"; x.font = "400 28px " + F; x.fillText(est, 70, y);
+      x.fillStyle = "#fff"; x.font = "700 30px " + F; x.fillText(corta(x, nom, 330), 250, y);
+      x.fillStyle = "#e9d6c0"; x.font = "400 28px " + F; x.fillText(corta(x, [e.lugar, e.provincia].filter(Boolean).join(" · "), 410), 600, y);
+    });
+    x.fillStyle = "#2f6b45"; redondo(x, 70, 1250, 940, 64, 10); x.fill();
+    x.fillStyle = "#fff"; x.font = "700 30px " + F; x.textAlign = "center"; x.fillText("Crea el tuyo gratis: redcafeecuador.com/pasaporte", W / 2, 1293); x.textAlign = "left";
+    return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, "image/png"); });
+  };
+  function redondo(x, a, b, w, hh, rr) { x.beginPath(); x.moveTo(a + rr, b); x.arcTo(a + w, b, a + w, b + hh, rr); x.arcTo(a + w, b + hh, a, b + hh, rr); x.arcTo(a, b + hh, a, b, rr); x.arcTo(a, b, a + w, b, rr); x.closePath(); }
+  function corta(x, t, max) { if (x.measureText(t).width <= max) return t; while (t.length > 1 && x.measureText(t + "…").width > max) t = t.slice(0, -1); return t + "…"; }
+  var NOMBRE_IMG = "pasaporte-de-cafe-red-cafe-ecuador.png";
+  /** Botones «Descargar imagen», «Compartir imagen» y «Descargar PDF» del pasaporte. */
+  P.botonesImagen = function (datos) {
+    var bajar = function (b) { var a = h("a", { href: URL.createObjectURL(b), download: NOMBRE_IMG }); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); };
+    return h("div", { class: "acciones" }, [
+      h("button", { type: "button", class: "prim", "data-img": "compartir", onclick: function () {
+        P.imagenPasaporte(datos()).then(function (b) {
+          var f = window.File ? new File([b], NOMBRE_IMG, { type: "image/png" }) : null;
+          if (f && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: "Mi pasaporte de café", text: "Mi pasaporte de café en Red Café Ecuador ☕ Crea el tuyo gratis: https://redcafeecuador.com/pasaporte/" }).catch(function () {});
+          else { bajar(b); P.toast("Imagen descargada: súbela a tus redes"); }
+        });
+      } }, "📤 Compartir imagen"),
+      h("button", { type: "button", class: "cafe", "data-img": "descargar", onclick: function () { P.imagenPasaporte(datos()).then(function (b) { bajar(b); P.toast("Imagen descargada"); }); } }, "🖼️ Descargar imagen"),
+      h("button", { type: "button", "data-img": "pdf", onclick: function () {
+        var w = window.open("", "_blank");
+        P.imagenPasaporte(datos()).then(function (b) {
+          var fr = new FileReader();
+          fr.onload = function () {
+            if (!w) { bajar(b); return; }
+            w.document.write('<!doctype html><title>Mi pasaporte de café</title><style>@page{size:A4;margin:12mm}body{margin:0;text-align:center}img{max-width:100%;max-height:270mm}</style><img src="' + fr.result + '" alt="Mi pasaporte de café"><script>window.onload=function(){setTimeout(function(){print()},300)}<\/script>');
+            w.document.close();
+          };
+          fr.readAsDataURL(b);
+        });
+      } }, "📄 Descargar PDF"),
+    ]);
+  };
   function copiaVieja(txt) {
     var a = h("textarea", { style: "position:fixed;opacity:0" }); a.value = txt; document.body.appendChild(a); a.select();
     try { document.execCommand("copy"); } catch (e) { /* nada */ }

@@ -6253,7 +6253,7 @@ html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not
 html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body :is([data-redcafe-route] main > div > section:first-child):is([data-redcafe-propio], [id^="redcafe-"], [class*="redcafe-"]):not([class*="hero"]),
 html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body main section.bg-crema-oscuro,
 html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body #redcafe-afil-guia,
-html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body :is(#forma-parte, #redcafe-home-price-strip) { background-image: url("/img/textura-saco.webp?v=20261218a") !important; background-size: 240px 240px !important; background-repeat: repeat !important; }
+html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body :is(#forma-parte, #redcafe-home-price-strip) { background-image: url("/img/textura-saco.webp?v=20261218e") !important; background-size: 240px 240px !important; background-repeat: repeat !important; }
 /* Marketplace (2026-11-11): filtros arriba y mapa debajo (orden en React); aviso de dos dedos en el mapa táctil. */
 html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body .redcafe-mapa-aviso { margin: 8px 8px 0 0 !important; padding: 4px 9px; border-radius: 6px; background: rgba(255, 255, 255, .94); color: #3b1a0c; font: 600 12px/1.3 Inter, system-ui, sans-serif; box-shadow: 0 1px 4px rgba(59, 26, 12, .18); pointer-events: none; }
 html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body [data-redcafe-pestanas]:first-child { margin-top: 0 !important; }
@@ -6263,12 +6263,12 @@ html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not
   html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body .redcafe-market-publicar > * { width: 100% !important; min-width: 0 !important; padding-left: .4rem !important; padding-right: .4rem !important; white-space: nowrap; font-size: clamp(.8rem, 3.6vw, .95rem) !important; justify-content: center; text-align: center; }
 }
 /* Portada: la zona del título y subtítulo lleva la textura de saco y el sello de Red Café (tinta al 34 %), solo en huecos sin texto. */
-html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body #portada-hero { background-image: url("/img/textura-saco.webp?v=20261218a"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%) !important; background-size: 240px 240px, auto !important; background-repeat: repeat, no-repeat !important; }
+html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body #portada-hero { background-image: url("/img/textura-saco.webp?v=20261218e"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%) !important; background-size: 240px 240px, auto !important; background-repeat: repeat, no-repeat !important; }
 @media (max-width: 767px) {
-  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body #portada-hero { background-image: url("/img/sello-redcafe.svg?v=20261218a"), url("/img/textura-saco.webp?v=20261218a"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%) !important; background-size: 80px 80px, 240px 240px, auto !important; background-repeat: no-repeat, repeat, no-repeat !important; background-position: right 10px top 6px, 0 0, 0 0 !important; }
+  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body #portada-hero { background-image: url("/img/sello-redcafe.svg?v=20261218e"), url("/img/textura-saco.webp?v=20261218e"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%) !important; background-size: 80px 80px, 240px 240px, auto !important; background-repeat: no-repeat, repeat, no-repeat !important; background-position: right 10px top 6px, 0 0, 0 0 !important; }
 }
 @media (min-width: 768px) {
-  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body #portada-hero { background-image: url("/img/sello-redcafe.svg?v=20261218a"), url("/img/sello-redcafe.svg?v=20261218a"), url("/img/textura-saco.webp?v=20261218a"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%) !important; background-size: 140px 140px, 100px 100px, 240px 240px, auto !important; background-repeat: no-repeat, no-repeat, repeat, no-repeat !important; background-position: calc(50% - 110px) calc(100% - 14px), calc(50% + 60px) 22px, 0 0, 0 0 !important; }
+  html:not(#o1):not(#o2):not(#o3):not(#o4):not(#o5):not(#o6):not(#o7):not(#o8):not(#o9):not(#o10):not(#o11):not(#o12):not(#o13):not(#o14):not(#o15):not(#o16):not(#o17) body #portada-hero { background-image: url("/img/sello-redcafe.svg?v=20261218e"), url("/img/sello-redcafe.svg?v=20261218e"), url("/img/textura-saco.webp?v=20261218e"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%) !important; background-size: 140px 140px, 100px 100px, 240px 240px, auto !important; background-repeat: no-repeat, no-repeat, repeat, no-repeat !important; background-position: calc(50% - 110px) calc(100% - 14px), calc(50% + 60px) 22px, 0 0, 0 0 !important; }
 }
 
 /* ---------- Efectos de entrada y movimiento (11-nov-2026, v20261210b) -----
@@ -6436,7 +6436,7 @@ html:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 /* 4. Acabado de papel impreso: grano fino sobre todo (también sobre el texto, como tinta) */
 html:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20) body::after {
   content: ""; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
-  background: url("/img/textura-papel.webp?v=20261218a") 0 0 / 256px 256px repeat; mix-blend-mode: multiply; opacity: .9;
+  background: url("/img/textura-papel.webp?v=20261218e") 0 0 / 256px 256px repeat; mix-blend-mode: multiply; opacity: .9;
 }
 /* Tarjetas claras como cartulina: borde de papel, canto iluminado y sombra larga y suave */
 html:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20) body main :is(.bg-white, .bg-cream-50, article.rounded-2xl, div.rounded-2xl.border, div.rounded-xl.border, a.group.rounded-2xl, .redcafe-card, .rce-card):not(section):not(#portada-hero):not(#portada-hero *):not(button):not(.btn-primary):not(.btn-accent) {
@@ -6932,7 +6932,7 @@ html body a#rc-cinta-subasta.rc-cinta-subasta { order: 0 !important; margin: 0 !
   }
 }
 
-/* ===== Pasaporte de café: banda destacada en la portada y enlace del menú (v20261218a) ===== */
+/* ===== Pasaporte de café: banda destacada en la portada y enlace del menú (v20261218e) ===== */
 body:is([data-redcafe-route="/"], :has(#portada-hero)) main > div > #rc-pasaporte-portada { order: 1; }
 #rc-pasaporte-portada { width: 100%; box-sizing: border-box; background: linear-gradient(180deg, #742d03 0%, #5e2402 45%, #3b1a0c 100%); background-color: #3b1a0c; color: #fff;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14); padding: 1.6rem 1rem; }
@@ -6957,3 +6957,39 @@ html body #rc-pasaporte-portada .rc-pp-gal a { display: block; color: #fbeedd !i
 @media (hover: hover) { #rc-pasaporte-portada .rc-pp-gal a:hover img { transform: translateY(-3px); transition: transform .2s ease; } }
 .rc-menu-nuevo { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 4px; background: #f7d08a; color: #3b1a0c; font-size: 10px; font-weight: 800; line-height: 1.6; letter-spacing: .03em; vertical-align: middle; }
 html body header a.rc-menu-pasaporte { color: #f7d08a !important; font-weight: 700; }
+
+/* Pasaporte en la portada, versión compacta (Pedro 18-dic: más pequeño, como las tarjetas de abajo, sobre todo en móvil) */
+#rc-pasaporte-portada { padding: .9rem .9rem 1rem; }
+#rc-pasaporte-portada .rc-pp-in { gap: .7rem; }
+#rc-pasaporte-portada .rc-pp-etq { margin-bottom: .3rem; font-size: .68rem; padding: 2px 8px; }
+html body #rc-pasaporte-portada h2 { font-size: 1.3rem; margin-bottom: .2rem; }
+html body #rc-pasaporte-portada .rc-pp-lead { font-size: .88rem; line-height: 1.4; margin-bottom: .6rem; }
+#rc-pasaporte-portada .rc-pp-acc { gap: 8px; margin-bottom: .35rem; }
+html body #rc-pasaporte-portada .rc-pp-acc a { min-height: 40px; padding: 7px 12px; font-size: .86rem; }
+html body #rc-pasaporte-portada a.rc-pp-mas { font-size: .86rem; }
+#rc-pasaporte-portada .rc-pp-gal { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-columns: auto; gap: 8px; overflow: visible; padding: 0; }
+#rc-pasaporte-portada .rc-pp-gal img { border-width: 2px; border-radius: 8px; aspect-ratio: 3 / 4; margin-bottom: 3px; box-shadow: 0 4px 10px rgba(0, 0, 0, .3); }
+html body #rc-pasaporte-portada .rc-pp-gal a { font-size: .7rem; text-align: center; }
+@media (min-width: 900px) {
+  #rc-pasaporte-portada { padding: 1.4rem 1.5rem; }
+  #rc-pasaporte-portada .rc-pp-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; max-width: 64rem; }
+  html body #rc-pasaporte-portada h2 { font-size: 1.7rem; }
+  html body #rc-pasaporte-portada .rc-pp-lead { font-size: .98rem; }
+  #rc-pasaporte-portada .rc-pp-gal { max-width: 30rem; justify-self: end; gap: 10px; }
+  html body #rc-pasaporte-portada .rc-pp-gal a { font-size: .78rem; }
+}
+/* Pasaporte en la portada, aún más compacto en móvil (Pedro 18-dic: «reduce un poco el tamaño de la vista del pasaporte en el home») */
+@media (max-width: 899px) {
+  #rc-pasaporte-portada { padding: .75rem .8rem; }
+  #rc-pasaporte-portada .rc-pp-in { grid-template-columns: minmax(0, 1fr) 40%; gap: .7rem; align-items: center; }
+  html body #rc-pasaporte-portada h2 { font-size: 1.12rem; }
+  html body #rc-pasaporte-portada .rc-pp-lead { font-size: .8rem; line-height: 1.35; margin-bottom: .45rem; }
+  #rc-pasaporte-portada .rc-pp-acc { flex-direction: column; align-items: stretch; gap: 6px; margin-bottom: .3rem; }
+  html body #rc-pasaporte-portada .rc-pp-acc a { min-height: 36px; padding: 5px 10px; font-size: .8rem; justify-content: center; }
+  html body #rc-pasaporte-portada a.rc-pp-mas { font-size: .78rem; }
+  #rc-pasaporte-portada .rc-pp-gal { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  #rc-pasaporte-portada .rc-pp-gal span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  #rc-pasaporte-portada .rc-pp-gal img { margin: 0; border-radius: 6px; }
+}
+@media (max-width: 359px) { #rc-pasaporte-portada .rc-pp-in { grid-template-columns: 1fr; } #rc-pasaporte-portada .rc-pp-gal { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 899px) { #rc-pasaporte-portada .rc-pp-extra, html body #rc-pasaporte-portada a.rc-pp-mas { display: none !important; } }
