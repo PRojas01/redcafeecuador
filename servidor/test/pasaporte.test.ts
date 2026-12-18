@@ -184,6 +184,29 @@ describe("pasaporte de café", () => {
     expect(e).toMatchObject({ lugar: "Café La Plaza", nombre_cafe: "Espresso de la casa", cafe: 3 });
   });
 
+  it("enlace público opcional del pasaporte: sin comentarios ni ubicación, y se apaga", async () => {
+    const { codigo } = await montarLocal();
+    como(ANA);
+    await sello(codigo, { comentario: "Secreto mío" });
+    await validar();
+    await sello(codigo.replace(/./, "x")).catch(() => {}); // código malo: nada
+    const on: any = await A.compartir_publico(ctx({ publico: true }));
+    expect(on.url).toMatch(/\/pasaporte\/ver\/\?t=[A-Za-z0-9_-]{16}$/);
+    const t = on.url.split("t=")[1];
+    como(null);
+    const v: any = await A.ver(ctx({ t }));
+    expect(v.nombre).toBe("Ana");
+    expect(v.resumen).toMatchObject({ cafes: 1, verificados: 1 });
+    expect(v.entradas[0]).toMatchObject({ cafe_nombre: "Espresso de la casa", lugar: "Café La Plaza", verificado: true });
+    expect(JSON.stringify(v)).not.toMatch(/Secreto|lat|uid|ana"/);
+    await expect(A.ver(ctx({ t: "corto" }))).rejects.toMatchObject({ codigo: 404 });
+    como(ANA);
+    expect(await A.compartir_publico(ctx({ publico: false }))).toEqual({ publico: false, url: "" });
+    await expect(A.ver(ctx({ t }))).rejects.toMatchObject({ codigo: 404 });
+    const otra: any = await A.compartir_publico(ctx({ publico: true }));
+    expect(otra.url).not.toContain(t); // un enlace apagado no revive
+  });
+
   it("anotar a mano queda sin verificar y no cuenta en el local; compras entregadas se califican una vez", async () => {
     await montarLocal();
     como(ANA);

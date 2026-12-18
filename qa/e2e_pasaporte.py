@@ -178,6 +178,17 @@ st, d, e = api(ama, "mis_entradas", None, "GET")
 r = d.get("resumen", {})
 caso("resumen del pasaporte: 3 cafés, 2 verificados, 3 provincias", r.get("cafes") == 3 and r.get("verificados") == 2 and sorted(r.get("provincias", [])) == ["Loja", "Pichincha", "Zamora Chinchipe"], r)
 
+# Enlace público del pasaporte (opcional)
+st, d, e = api(ama, "compartir_publico", {"publico": True})
+url_pub = d.get("url", "")
+caso("la amante crea el enlace público de su pasaporte", st == 200 and "/pasaporte/ver/?t=" in url_pub, e)
+st, d, e = api(anon, "ver", {"t": url_pub.split("t=")[-1]}, "GET")
+txt = json.dumps(d, ensure_ascii=False)
+caso("el pasaporte público se ve sin sesión, sin comentarios ni ubicación", st == 200 and d.get("nombre") == "Amante" and d.get("resumen", {}).get("cafes", 0) >= 2 and "Muy limpio" not in txt and "lat" not in txt and id_ama not in txt, txt[:200])
+st, d, e = api(ama, "compartir_publico", {"publico": False})
+st, d, e = api(anon, "ver", {"t": url_pub.split("t=")[-1]}, "GET")
+caso("al desactivarlo el enlace deja de funcionar", st == 404, st)
+
 # Compra del Marketplace entregada → calificar
 st, _, rl = pedir(tos, "/api/lotes.php?action=publish", {"finca": "Tostado Beto " + S, "variedad": "Bourbon", "categoria": "terminado", "precioUnidad": 9.5, "unidades": 20, "pesoGramos": 340, "tueste": "medio", "provincia": "Pichincha"})
 lote = ((js(rl).get("data") or {}).get("lote") or {}).get("id", "")

@@ -13,7 +13,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
 (function () {
   "use strict";
 
-  var VERSION = "20261218a";
+  var VERSION = "20261218g";
   var WAPP = "593968641376";
   var path = normalizePath(location.pathname);
   var homeAuthChecking = false;
@@ -547,7 +547,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    propia al final de <body>, después de hidratar. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var URL_SELLO = "/img/sello-redcafe.svg?v=20261218a";
+  var URL_SELLO = "/img/sello-redcafe.svg?v=20261218g";
   var capa = null, temporizador = 0, ultimaFirma = "";
   var BANDA = 120;
 
@@ -1149,6 +1149,9 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
       // Pasaporte de café (nuevo y gratis): primero de todos.
       vis.unshift({ href: "/pasaporte/", icono: "☕", nombre: "Pasaporte de café", etiqueta: ["gratis", "Nuevo · Gratis"],
         meta: "Sella tus visitas con QR, califica y gana premios", precio: "" });
+      // Plan Siembra 2027 (nuevo): segundo, tras el pasaporte.
+      vis.splice(1, 0, { href: "/plan-siembra/", icono: "🌱", nombre: "Plan Siembra 2027", etiqueta: ["gratis", "Nuevo · Gratis"],
+        meta: "Viveros verificados y semillas por provincia", precio: "" });
       return panel(3, "Servicios", vis, String(vis.length), "Ver servicios", "/servicios/");
     });
   }
@@ -1217,8 +1220,8 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    <style> propio que pisa la del CSS. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var SELLO = 'url("/img/sello-redcafe.svg?v=20261218a")';
-  var FONDO = 'url("/img/textura-saco.webp?v=20261218a"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
+  var SELLO = 'url("/img/sello-redcafe.svg?v=20261218g")';
+  var FONDO = 'url("/img/textura-saco.webp?v=20261218g"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
   var NOTS = ""; for (var i = 1; i <= 22; i++) NOTS += ":not(#hs" + i + ")";
   var estilo = null, temporizador = 0;
 
@@ -1536,7 +1539,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
   "use strict";
   if (document.querySelector('script[src^="/redcafe-carrito.js"]')) return;
   var s = document.createElement("script");
-  s.src = "/redcafe-carrito.js?v=20261218a";
+  s.src = "/redcafe-carrito.js?v=20261218g";
   s.defer = true;
   document.head.appendChild(s);
 })();
@@ -1551,8 +1554,12 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
   if (p.indexOf("/admin") === 0) {
     if (document.querySelector('script[src^="/redcafe-admin-subastas.js"]')) return;
     var s = document.createElement("script");
-    s.src = "/redcafe-admin-subastas.js?v=20261218a"; s.defer = true;
+    s.src = "/redcafe-admin-subastas.js?v=20261218g"; s.defer = true;
     document.head.appendChild(s);
+    // Plan Siembra 2027: gestionar proveedores e interesados.
+    var s2 = document.createElement("script");
+    s2.src = "/redcafe-admin-siembra.js?v=20261218g"; s2.defer = true;
+    document.head.appendChild(s2);
     return;
   }
   if (p !== "/" && p !== "/index.html") return;
@@ -1610,7 +1617,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
     if (volverHecho || location.pathname.indexOf("/panel") !== 0) return;
     var v = null;
     try { v = sessionStorage.getItem("rc-volver"); } catch (e) { return; }
-    if (!v || !/^\/pasaporte\/[A-Za-z0-9/?=&_.%-]*$/.test(v)) return;
+    if (!v || !/^\/(pasaporte|plan-siembra)\/[A-Za-z0-9/?=&_.%#-]*$/.test(v)) return;
     volverHecho = true;
     fetch("/api/auth.php?action=me", { credentials: "include" }).then(function (r) { return r.json(); }).then(function (j) {
       if (j && j.ok && j.data && j.data.user) { try { sessionStorage.removeItem("rc-volver"); } catch (e) { /* nada */ } location.replace(v); }
@@ -1639,7 +1646,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
     });
   }
   /* Portada: banda destacada justo debajo del hero, con galería de capturas de ejemplo. */
-  var V_IMG = "20261218a";
+  var V_IMG = "20261218g";
   function portada() {
     var p = location.pathname;
     if (p !== "/" && p !== "/index.html") return;
@@ -1648,13 +1655,13 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
     var d = document.createElement("div");
     d.id = "rc-pasaporte-portada"; d.className = "rc-pp"; d.setAttribute("role", "region"); d.setAttribute("aria-labelledby", "rc-pp-t");
     d.setAttribute("data-redcafe-propio", "");
-    var capturas = [["a1-calificar", "1. Califica café, ambiente y servicio"], ["a2-sello-enviado", "2. Muestra tu N.º en caja"], ["n2-validar", "3. El local valida tu sello"], ["a3-premio", "4. Recibe tu premio"]];
+    var capturas = [["a1-calificar", "1. Califica"], ["a2-sello-enviado", "2. Muestra tu N.º"], ["n2-validar", "3. El local valida"], ["a3-premio", "4. Gana premios"]];
     d.innerHTML = '<div class="rc-pp-in"><div class="rc-pp-txt">' +
-      '<p class="rc-pp-etq">Nuevo · Gratis para todos los perfiles</p>' +
+      '<p class="rc-pp-etq">Nuevo · Gratis<span class="rc-pp-extra"> para todos los perfiles</span></p>' +
       '<h2 id="rc-pp-t">Pasaporte de café</h2>' +
-      '<p class="rc-pp-lead">Sella tus visitas con QR, califica el café, el ambiente y el servicio, y gana premios en cafeterías y tiendas de café de todo Ecuador. ¿Tienes cafetería o vendes café? Crea tu QR y premia a quienes vuelven.</p>' +
-      '<p class="rc-pp-acc"><a class="rc-pp-b1" href="/pasaporte/">Abrir mi pasaporte</a><a class="rc-pp-b2" href="/pasaporte/negocio/">Crear el QR de mi negocio</a></p>' +
-      '<a class="rc-pp-mas" href="/pasaporte/#como-funciona">Ver cómo funciona, paso a paso →</a></div>' +
+      '<p class="rc-pp-lead">Sella con QR, califica y gana premios.</p>' +
+      '<p class="rc-pp-acc"><a class="rc-pp-b1" href="/pasaporte/">Abrir mi pasaporte</a><a class="rc-pp-b2" href="/pasaporte/negocio/">QR para mi negocio</a></p>' +
+      '<a class="rc-pp-mas" href="/pasaporte/#como-funciona">Cómo funciona →</a></div>' +
       '<ul class="rc-pp-gal" aria-label="Capturas de ejemplo del pasaporte">' + capturas.map(function (c) {
         return '<li><a href="/pasaporte/#como-funciona"><img src="/pasaporte/img/' + c[0] + '.webp?v=' + V_IMG + '" width="390" height="780" loading="lazy" decoding="async" alt="Ejemplo: ' + c[1].replace(/^\d\. /, "") + '"><span>' + c[1] + '</span></a></li>';
       }).join("") + '</ul></div>';
@@ -1699,4 +1706,67 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
     try { poner(); } catch (e) { /* el pie sigue como estaba */ }
     var v = 0, t = setInterval(function () { try { poner(); } catch (e) {} if (++v >= 10) clearInterval(t); }, 1500);
   })();
+})();
+
+/* ===== Plan Siembra 2027 (semillas y plantas de café verificadas) =====
+   · Portada: banda compacta (del tamaño de las tarjetas de abajo) justo después de la del pasaporte.
+   · /servicios/: tarjeta arriba de la del pasaporte.
+   · Menú: «Plan Siembra 2027 · Nuevo» junto al pasaporte.
+   La vista previa de Servicios en la portada la añade servicios() en el bloque de #rc-collage. Solo tras hidratar React. */
+(function () {
+  "use strict";
+  function listo() { return !!(window.__redcafeReactListo && window.__redcafeReactListo()); }
+  var BROTE = '<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true" focusable="false"><path d="M24 44V24" stroke="#f7d08a" stroke-width="3.2" stroke-linecap="round" fill="none"/>' +
+    '<path d="M24 26c0-8 5-13 15-14 0 9-5 15-15 14z" fill="#9fd3a8"/><path d="M24 30c0-7-4-12-13-13 0 8 4 13 13 13z" fill="#6fb27c"/><path d="M14 44h20" stroke="#f7d08a" stroke-width="3.2" stroke-linecap="round"/></svg>';
+  var intentos = 0;
+  function portada() {
+    var p = location.pathname;
+    if (p !== "/" && p !== "/index.html") return;
+    if (document.getElementById("rc-siembra-portada")) return;
+    var hero = document.getElementById("portada-hero");
+    if (!hero || !hero.parentNode) return;
+    // Va después de la banda del pasaporte; si no aparece en ~10 s, después del hero.
+    var ancla = document.getElementById("rc-pasaporte-portada");
+    if (!ancla && ++intentos < 12) return;
+    ancla = ancla || hero;
+    var d = document.createElement("div");
+    d.id = "rc-siembra-portada"; d.className = "rc-sp"; d.setAttribute("role", "region"); d.setAttribute("aria-labelledby", "rc-sp-t");
+    d.setAttribute("data-redcafe-propio", "");
+    d.innerHTML = '<div class="rc-sp-in"><span class="rc-sp-ico">' + BROTE + '</span><div class="rc-sp-txt">' +
+      '<h2 id="rc-sp-t">Plan Siembra 2027 <span class="rc-sp-etq">Nuevo · Gratis</span></h2>' +
+      '<p class="rc-sp-lead">Anota tu vivero o lo que vas a sembrar.</p></div>' +
+      '<p class="rc-sp-acc"><a class="rc-sp-b1" href="/plan-siembra/#mio">Voy a sembrar</a><a class="rc-sp-b2" href="/plan-siembra/#mio">Tengo vivero</a>' +
+      '<a class="rc-sp-mas" href="/plan-siembra/#niveles">Ver más →</a></p></div>';
+    ancla.parentNode.insertBefore(d, ancla.nextSibling);
+  }
+  function tarjetaServicios() {
+    if (location.pathname.replace(/\/+$/, "") !== "/servicios" || document.getElementById("rc-siembra-servicio")) return;
+    var ancla = document.getElementById("rc-pasaporte-servicio") || document.getElementById("redcafe-intermediation-service");
+    if (!ancla || !ancla.parentNode) return;
+    var s = document.createElement("section");
+    s.id = "rc-siembra-servicio"; s.className = "mx-auto max-w-6xl px-4 pt-6"; s.setAttribute("data-redcafe-propio", "");
+    s.innerHTML = '<article class="redcafe-service-card redcafe-service-feature"><div>' +
+      '<p class="rotulo text-filtrado-600">Nuevo · Gratis para anotarse</p><h2>Plan Siembra 2027</h2>' +
+      '<p>Etapa de registros abierta. Si vas a sembrar, anota cuántas plantas y qué variedades buscas. Si tienes vivero o semillas, anótate y verificamos tus papeles de Agrocalidad. Luego abrimos el directorio de viveros verificados y los pedidos.</p>' +
+      '<p class="rc-sp-serv-acc"><a class="rc-sp-s1" href="/plan-siembra/#mio">Anotarme</a><a class="rc-sp-s2" href="/plan-siembra/#niveles">Cómo funciona</a></p></div></article>';
+    ancla.parentNode.insertBefore(s, ancla);
+  }
+  function enlaceMenu(base) {
+    var a = document.createElement("a");
+    a.href = "/plan-siembra/"; a.className = String(base.className).replace(/\s*rc-menu-pasaporte/, "") + " rc-menu-siembra"; a.setAttribute("data-redcafe-propio", "");
+    a.appendChild(document.createTextNode("Plan Siembra 2027 "));
+    var b = document.createElement("span"); b.className = "rc-menu-nuevo"; b.textContent = "Nuevo"; a.appendChild(b);
+    return a;
+  }
+  function menu() {
+    var cab = document.querySelector("header");
+    if (!cab) return;
+    cab.querySelectorAll(".rc-menu-pasaporte").forEach(function (pas) {
+      if (!pas.parentNode || pas.parentNode.querySelector(".rc-menu-siembra")) return;
+      pas.parentNode.insertBefore(enlaceMenu(pas), pas.nextSibling);
+    });
+  }
+  function repasar() { if (!listo()) return; try { tarjetaServicios(); menu(); portada(); } catch (e) { /* la página sigue como estaba */ } }
+  repasar();
+  setInterval(repasar, 900);
 })();
