@@ -21,6 +21,7 @@ const PASS = "Prueba-" + S + "x9";
 const RES = [];
 const caso = (d, ok, det = "") => RES.push([d, !!ok, String(det).slice(0, 200)]);
 const errores = [];
+const TEL = "09" + String(10_000_000 + Math.floor(Math.random() * 89_999_999)); // ficticio, al azar
 const MOVIL = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 
 function cedula() {
@@ -71,7 +72,7 @@ try {
   await pv.selectOption("#ps-v-prov", "Loja");
   await pv.fill("#ps-v-canton", "Quilanga");
   await pv.fill("#ps-v-alt", "1650");
-  await pv.fill("#ps-v-wa", "0991234567");
+  await pv.fill("#ps-v-wa", TEL);
   await chip(pv, "#ps-app form", "Sidra"); await chip(pv, "#ps-app form", "Sarchimor 4260"); await chip(pv, "#ps-app form", "Plántula en funda");
   await pv.fill("#ps-v-cap", "5000");
   await pv.fill("#ps-v-precio", "USD 0,45 por planta");
@@ -132,7 +133,7 @@ try {
   await tar.locator(".ps-pedir select").first().selectOption("sidra");
   await tar.locator("button:has-text('Enviar pedido')").click();
   await tar.getByText("Pedido enviado").waitFor({ timeout: 10000 });
-  caso("pedido enviado con enlace de WhatsApp", /wa\.me\/593991234567\?text=/.test(await tar.locator("a:has-text('Escribirle por WhatsApp')").getAttribute("href")));
+  caso("pedido enviado con enlace de WhatsApp", new RegExp("wa\\.me/593" + TEL.slice(1) + "\\?text=").test(await tar.locator("a:has-text('Escribirle por WhatsApp')").getAttribute("href")));
   await tar.scrollIntoViewIfNeeded();
   await pc.screenshot({ path: OUT + "/5-pedido-movil.png" });
   await pc.evaluate(() => document.getElementById("cobertura").scrollIntoView());

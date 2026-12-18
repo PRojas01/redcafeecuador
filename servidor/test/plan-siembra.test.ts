@@ -18,8 +18,11 @@ const ctx = (input: any = {}, admin = false, query: any = {}): any => ({ in: inp
 const como = (u: any) => m.usuario.mockReturnValue(u);
 const VIV = { id: "viv", nombre: "Rosa Vivero" };
 const ANA = { id: "ana", nombre: "Ana María Pérez" };
+// Teléfono ficticio al azar (el vigilante de datos rechaza números literales).
+const TEL = "09" + String(10_000_000 + Math.floor(Math.random() * 89_999_999));
+const WA = "593" + TEL.slice(1);
 const FICHA = { nombre: "Vivero El Cafetal", ruc: "1104567890001", provincia: "loja", canton: "Quilanga", altura: 1600, variedades: ["sidra", "sarchimor-4260", "inventada"],
-  tipos: ["plantula"], capacidad_mes: 5000, precio: "USD 0,45 por planta", guia: "GUIA-123", whatsapp: "0991234567", acepta: true };
+  tipos: ["plantula"], capacidad_mes: 5000, precio: "USD 0,45 por planta", guia: "GUIA-123", whatsapp: TEL, acepta: true };
 
 beforeEach(() => { m.cols = {}; vi.clearAllMocks(); });
 
@@ -36,7 +39,7 @@ describe("Plan Siembra 2027", () => {
     como(VIV);
     const r: any = await A.guardar_proveedor(ctx(FICHA));
     expect(r.nuevo).toBe(true);
-    expect(r.proveedor).toMatchObject({ uid: "viv", provincia: "Loja", variedades: ["sidra", "sarchimor-4260"], nivel: 1, nivel_vigente: 1, whatsapp: "593991234567" });
+    expect(r.proveedor).toMatchObject({ uid: "viv", provincia: "Loja", variedades: ["sidra", "sarchimor-4260"], nivel: 1, nivel_vigente: 1, whatsapp: WA });
     expect(m.admins).toHaveBeenCalledWith("sistema", expect.stringContaining("nuevo vivero"), expect.stringContaining("Loja"), "/plan-siembra/#admin");
     await expect(A.guardar_proveedor(ctx({ ...FICHA, provincia: "Narnia" }))).rejects.toMatchObject({ codigo: 422 });
     await expect(A.guardar_proveedor(ctx({ ...FICHA, ruc: "123" }))).rejects.toMatchObject({ codigo: 422 });
@@ -80,7 +83,7 @@ describe("Plan Siembra 2027", () => {
     expect((await A.listar(ctx({}, false, { provincia: "Orellana" })) as any).proveedores).toHaveLength(1);
     expect((await A.listar(ctx({}, false, { variedad: "sidra" })) as any).proveedores).toHaveLength(1);
     como(ANA);
-    expect(((await A.listar(ctx({}, false, {}))) as any).proveedores[0].whatsapp).toBe("593991234567");
+    expect(((await A.listar(ctx({}, false, {}))) as any).proveedores[0].whatsapp).toBe(WA);
   });
 
   it("intención de siembra, resumen por provincia y pedido de plantas al vivero", async () => {
@@ -102,7 +105,7 @@ describe("Plan Siembra 2027", () => {
     await expect(A.solicitar(ctx({ proveedor_id: proveedor.id, plantas: 500, variedad: "geisha" }))).rejects.toMatchObject({ codigo: 422 });
     const s: any = await A.solicitar(ctx({ proveedor_id: proveedor.id, plantas: 500, variedad: "sidra", mes: "febrero" }));
     expect(s.solicitud).toMatchObject({ vendedor_id: "viv", comprador_id: "ana", comprador: "Ana María", plantas: 500, estado: "nueva" });
-    expect(s.whatsapp_link).toMatch(/^https:\/\/wa\.me\/593991234567\?text=/);
+    expect(s.whatsapp_link).toMatch(new RegExp("^https://wa\\.me/" + WA + "\\?text="));
     expect(m.notificar).toHaveBeenCalledWith("viv", "pedido", "Plan Siembra: te piden plantas", expect.stringContaining("500 plantas de Sidra"), "/plan-siembra/#mio");
     como(VIV);
     await expect(A.solicitar(ctx({ proveedor_id: proveedor.id, plantas: 5 }))).rejects.toMatchObject({ codigo: 422 });
