@@ -1652,7 +1652,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
     d.innerHTML = '<div class="rc-pp-in"><div class="rc-pp-txt">' +
       '<p class="rc-pp-etq">Nuevo · Gratis<span class="rc-pp-extra"> para todos los perfiles</span></p>' +
       '<h2 id="rc-pp-t">Pasaporte de café</h2>' +
-      '<p class="rc-pp-lead">Sella tus visitas con QR, califica y gana premios.<span class="rc-pp-extra"> ¿Tienes cafetería o vendes café? Crea tu QR gratis.</span></p>' +
+      '<p class="rc-pp-lead">Sella con QR, califica y gana premios.</p>' +
       '<p class="rc-pp-acc"><a class="rc-pp-b1" href="/pasaporte/">Abrir mi pasaporte</a><a class="rc-pp-b2" href="/pasaporte/negocio/">QR para mi negocio</a></p>' +
       '<a class="rc-pp-mas" href="/pasaporte/#como-funciona">Cómo funciona →</a></div>' +
       '<ul class="rc-pp-gal" aria-label="Capturas de ejemplo del pasaporte">' + capturas.map(function (c) {
