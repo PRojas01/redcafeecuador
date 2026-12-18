@@ -9,6 +9,7 @@ vi.mock("../src/lib/avisos.js", () => ({ notificar: m.notificar, notificarAdmins
 vi.mock("../src/lib/usuarios.js", () => ({
   requiereUsuario: async () => { const u = m.usuario(); if (!u) { const e: any = new Error("No autenticado."); e.codigo = 401; throw e; } return u; },
   usuarioActual: async () => m.usuario() ?? null,
+  nombreDe: async (id: string) => ({ viv: "Rosa Vivero", ana: "Ana María Pérez" } as any)[id] ?? "",
   requiereAdmin: (ctx: any) => { if (!ctx.ses.d.admin) { const e: any = new Error("Solo administradores."); e.codigo = 403; throw e; } },
 }));
 import { planSiembra, nivelVigente, publicarAvisoPlanSiembra } from "../src/modulos/plan-siembra.js";
@@ -24,7 +25,7 @@ const WA = "593" + TEL.slice(1);
 const FICHA = { nombre: "Vivero El Cafetal", ruc: "1104567890001", provincia: "loja", canton: "Quilanga", altura: 1600, variedades: ["sidra", "sarchimor-4260", "inventada"],
   tipos: ["plantula"], capacidad_mes: 5000, precio: "USD 0,45 por planta", guia: "GUIA-123", whatsapp: TEL, acepta: true };
 
-beforeEach(() => { m.cols = {}; vi.clearAllMocks(); });
+beforeEach(() => { m.cols = {}; vi.clearAllMocks(); m.cols["siembra-ajustes"] = [{ id: "etapa", valor: "abierta" }]; });
 
 describe("Plan Siembra 2027", () => {
   it("anotarse exige sesión y, para vivero, consentimiento", async () => {
@@ -40,7 +41,7 @@ describe("Plan Siembra 2027", () => {
     const r: any = await A.guardar_proveedor(ctx(FICHA));
     expect(r.nuevo).toBe(true);
     expect(r.proveedor).toMatchObject({ uid: "viv", provincia: "Loja", variedades: ["sidra", "sarchimor-4260"], nivel: 1, nivel_vigente: 1, whatsapp: WA });
-    expect(m.admins).toHaveBeenCalledWith("sistema", expect.stringContaining("nuevo vivero"), expect.stringContaining("Loja"), "/plan-siembra/#admin");
+    expect(m.admins).toHaveBeenCalledWith("sistema", expect.stringContaining("nuevo vivero"), expect.stringContaining("Loja"), "/admin/#redcafe-admin-siembra");
     await expect(A.guardar_proveedor(ctx({ ...FICHA, provincia: "Narnia" }))).rejects.toMatchObject({ codigo: 422 });
     await expect(A.guardar_proveedor(ctx({ ...FICHA, ruc: "123" }))).rejects.toMatchObject({ codigo: 422 });
     await expect(A.guardar_proveedor(ctx({ ...FICHA, variedades: [] }))).rejects.toMatchObject({ codigo: 422 });
@@ -65,7 +66,7 @@ describe("Plan Siembra 2027", () => {
     m.admins.mockClear();
     await A.guardar_proveedor(ctx({ ...FICHA, guia: "GUIA-999" }));
     expect(m.cols["siembra-proveedores"][0].nivel).toBe(1);
-    expect(m.admins).toHaveBeenCalledWith("sistema", expect.stringContaining("cambió sus papeles"), expect.any(String), "/plan-siembra/#admin");
+    expect(m.admins).toHaveBeenCalledWith("sistema", expect.stringContaining("cambió sus papeles"), expect.any(String), "/admin/#redcafe-admin-siembra");
   });
 
   it("el directorio filtra, ordena por nivel y muestra WhatsApp solo con sesión", async () => {
@@ -126,6 +127,29 @@ describe("Plan Siembra 2027", () => {
     expect(((await A.listar(ctx())) as any).proveedores).toHaveLength(1);
     await A.borrar_proveedor(ctx());
     expect(m.cols["siembra-proveedores"]).toHaveLength(0);
+  });
+
+  it("en la etapa de registros solo se anota: sin directorio público ni pedidos", async () => {
+    m.cols["siembra-ajustes"] = [];
+    como(VIV);
+    const { proveedor }: any = await A.guardar_proveedor(ctx(FICHA));
+    como(ANA);
+    await A.guardar_interes(ctx({ provincia: "Loja", plantas: 100, variedades: ["sidra"] }));
+    expect(await A.listar(ctx())).toMatchObject({ proveedores: [], etapa: "registros" });
+    await expect(A.solicitar(ctx({ proveedor_id: proveedor.id, plantas: 5 }))).rejects.toMatchObject({ codigo: 409 });
+    expect(await A.resumen(ctx())).toMatchObject({ etapa: "registros", proveedores: 1, interesados: 1 });
+    // Solo la administración abre la etapa; y puede gestionar (ver, borrar) proveedores e interesados.
+    await expect(A.admin_etapa(ctx({ etapa: "abierta" }))).rejects.toMatchObject({ codigo: 403 });
+    await A.admin_etapa(ctx({ etapa: "abierta" }, true));
+    expect(((await A.listar(ctx())) as any).proveedores).toHaveLength(1);
+    const adm: any = await A.admin_listar(ctx({}, true));
+    expect(adm).toMatchObject({ etapa: "abierta" });
+    expect(adm.proveedores[0]).toMatchObject({ usuario: "Rosa Vivero", ruc: "1104567890001" });
+    expect(adm.interesados[0]).toMatchObject({ usuario: "Ana María Pérez", plantas: 100 });
+    await A.admin_borrar(ctx({ id: adm.interesados[0].id, tipo: "interesado" }, true));
+    await A.admin_borrar(ctx({ id: proveedor.id }, true));
+    expect(m.cols["siembra-proveedores"]).toHaveLength(0);
+    expect(m.cols["siembra-interesados"]).toHaveLength(0);
   });
 
   it("publica el aviso de lanzamiento una vez, como servicio oficial", async () => {

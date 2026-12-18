@@ -13,7 +13,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
 (function () {
   "use strict";
 
-  var VERSION = "20261218d";
+  var VERSION = "20261218f";
   var WAPP = "593968641376";
   var path = normalizePath(location.pathname);
   var homeAuthChecking = false;
@@ -547,7 +547,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    propia al final de <body>, después de hidratar. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var URL_SELLO = "/img/sello-redcafe.svg?v=20261218d";
+  var URL_SELLO = "/img/sello-redcafe.svg?v=20261218f";
   var capa = null, temporizador = 0, ultimaFirma = "";
   var BANDA = 120;
 
@@ -1220,8 +1220,8 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
    <style> propio que pisa la del CSS. */
 (function () {
   if (typeof window === "undefined" || !window.ResizeObserver) return;
-  var SELLO = 'url("/img/sello-redcafe.svg?v=20261218d")';
-  var FONDO = 'url("/img/textura-saco.webp?v=20261218d"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
+  var SELLO = 'url("/img/sello-redcafe.svg?v=20261218f")';
+  var FONDO = 'url("/img/textura-saco.webp?v=20261218f"), linear-gradient(180deg, #ffffff 0%, #f8efe0 100%)';
   var NOTS = ""; for (var i = 1; i <= 22; i++) NOTS += ":not(#hs" + i + ")";
   var estilo = null, temporizador = 0;
 
@@ -1539,7 +1539,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
   "use strict";
   if (document.querySelector('script[src^="/redcafe-carrito.js"]')) return;
   var s = document.createElement("script");
-  s.src = "/redcafe-carrito.js?v=20261218d";
+  s.src = "/redcafe-carrito.js?v=20261218f";
   s.defer = true;
   document.head.appendChild(s);
 })();
@@ -1554,8 +1554,12 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
   if (p.indexOf("/admin") === 0) {
     if (document.querySelector('script[src^="/redcafe-admin-subastas.js"]')) return;
     var s = document.createElement("script");
-    s.src = "/redcafe-admin-subastas.js?v=20261218d"; s.defer = true;
+    s.src = "/redcafe-admin-subastas.js?v=20261218f"; s.defer = true;
     document.head.appendChild(s);
+    // Plan Siembra 2027: gestionar proveedores e interesados.
+    var s2 = document.createElement("script");
+    s2.src = "/redcafe-admin-siembra.js?v=20261218f"; s2.defer = true;
+    document.head.appendChild(s2);
     return;
   }
   if (p !== "/" && p !== "/index.html") return;
@@ -1642,7 +1646,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
     });
   }
   /* Portada: banda destacada justo debajo del hero, con galería de capturas de ejemplo. */
-  var V_IMG = "20261218d";
+  var V_IMG = "20261218f";
   function portada() {
     var p = location.pathname;
     if (p !== "/" && p !== "/index.html") return;
@@ -1729,11 +1733,10 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
     d.id = "rc-siembra-portada"; d.className = "rc-sp"; d.setAttribute("role", "region"); d.setAttribute("aria-labelledby", "rc-sp-t");
     d.setAttribute("data-redcafe-propio", "");
     d.innerHTML = '<div class="rc-sp-in"><span class="rc-sp-ico">' + BROTE + '</span><div class="rc-sp-txt">' +
-      '<p class="rc-sp-etq">Nuevo · Gratis para anotarse</p>' +
-      '<h2 id="rc-sp-t">Plan Siembra 2027</h2>' +
-      '<p class="rc-sp-lead">Semillas y plantas de café de viveros verificados en cada provincia: Sidra, Sarchimor, Catucaí, robusta clonal y más.</p></div>' +
+      '<h2 id="rc-sp-t">Plan Siembra 2027 <span class="rc-sp-etq">Nuevo · Gratis</span></h2>' +
+      '<p class="rc-sp-lead">Etapa de registros: anota tu vivero o lo que vas a sembrar.</p></div>' +
       '<p class="rc-sp-acc"><a class="rc-sp-b1" href="/plan-siembra/#mio">Voy a sembrar</a><a class="rc-sp-b2" href="/plan-siembra/#mio">Tengo vivero</a>' +
-      '<a class="rc-sp-mas" href="/plan-siembra/#directorio">Ver viveros →</a></p></div>';
+      '<a class="rc-sp-mas" href="/plan-siembra/#niveles">Ver más →</a></p></div>';
     ancla.parentNode.insertBefore(d, ancla.nextSibling);
   }
   function tarjetaServicios() {
@@ -1744,8 +1747,8 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
     s.id = "rc-siembra-servicio"; s.className = "mx-auto max-w-6xl px-4 pt-6"; s.setAttribute("data-redcafe-propio", "");
     s.innerHTML = '<article class="redcafe-service-card redcafe-service-feature"><div>' +
       '<p class="rotulo text-filtrado-600">Nuevo · Gratis para anotarse</p><h2>Plan Siembra 2027</h2>' +
-      '<p>Para quien va a sembrar: encuentra viveros verificados en tu provincia con la variedad adecuada a tu altura y pide tus plantas. Para viveros y semilleristas: anótate, sube de nivel con tus papeles de Agrocalidad y recibe pedidos.</p>' +
-      '<p class="rc-sp-serv-acc"><a class="rc-sp-s1" href="/plan-siembra/#mio">Anotarme</a><a class="rc-sp-s2" href="/plan-siembra/#directorio">Ver viveros</a></p></div></article>';
+      '<p>Etapa de registros abierta. Si vas a sembrar, anota cuántas plantas y qué variedades buscas. Si tienes vivero o semillas, anótate y verificamos tus papeles de Agrocalidad. Luego abrimos el directorio de viveros verificados y los pedidos.</p>' +
+      '<p class="rc-sp-serv-acc"><a class="rc-sp-s1" href="/plan-siembra/#mio">Anotarme</a><a class="rc-sp-s2" href="/plan-siembra/#niveles">Cómo funciona</a></p></div></article>';
     ancla.parentNode.insertBefore(s, ancla);
   }
   function enlaceMenu(base) {

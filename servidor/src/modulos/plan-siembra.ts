@@ -16,7 +16,7 @@ import { fail, type Modulo } from "../lib/http.js";
 import { listar, mutar, type Doc } from "../lib/docs.js";
 import { cupo } from "../lib/seguridad.js";
 import { notificar, notificarAdmins, publicarAvisoComunidad } from "../lib/avisos.js";
-import { requiereAdmin, requiereUsuario, usuarioActual } from "../lib/usuarios.js";
+import { nombreDe, requiereAdmin, requiereUsuario, usuarioActual } from "../lib/usuarios.js";
 import { provinciaEcuador, PROVINCIAS_EC } from "../lib/paises.js";
 import { bool, fechaMs, int, nowIso, str, textoEntrada, uid, whatsappDigitos } from "../lib/util.js";
 
@@ -24,6 +24,7 @@ export const COL = {
   proveedores: "siembra-proveedores",
   interesados: "siembra-interesados",
   solicitudes: "siembra-solicitudes",
+  ajustes: "siembra-ajustes",
 } as const;
 
 export const CONSENTIMIENTO_VERSION = "siembra-v1";
@@ -40,6 +41,15 @@ export const NIVELES: Record<number, string> = {
 };
 export const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const AÑO_MS = 365 * 86_400_000;
+/** Etapa del plan. «registros» (por defecto): solo anotarse. La administración abre el directorio
+ *  público y los pedidos de plantas («abierta») desde /admin/. */
+export async function etapa(): Promise<"registros" | "abierta"> {
+  const a = (await listar(COL.ajustes)).find((x) => x.id === "etapa");
+  return a?.valor === "abierta" ? "abierta" : "registros";
+}
+async function exigirAbierta() {
+  if ((await etapa()) !== "abierta") fail("Estamos en la etapa de registros. Los pedidos de plantas se abren pronto.", 409, { etapa: "registros" });
+}
 
 const t = (v: unknown, max: number) => textoEntrada(v, max).replace(/\s+/g, " ");
 const tl = (v: unknown, max: number) => textoEntrada(v, max, true);
@@ -112,7 +122,7 @@ async function resumen() {
     provincias_con_proveedor: porProvincia.filter((p) => p.proveedores).length,
     provincias_verificadas: porProvincia.filter((p) => p.verificados).length,
     interesados: int_.length, plantas: int_.reduce((s, i) => s + (int(i.plantas) || 0), 0),
-    por_provincia: porProvincia, demanda,
+    por_provincia: porProvincia, demanda, etapa: await etapa(),
     variedades: VARIEDADES, tipos: TIPOS, niveles: NIVELES, provincias: PROVINCIAS_EC, meses: MESES,
   };
 }
@@ -124,13 +134,14 @@ const acciones: Modulo["acciones"] = {
   /** Directorio público de viveros activos, con filtros por provincia y variedad. */
   async listar(ctx) {
     const u = await usuarioActual(ctx);
+    if ((await etapa()) !== "abierta") return { proveedores: [], sesion: !!u, etapa: "registros" };
     const pv = provinciaEcuador(ctx.query.provincia ?? ctx.in.provincia);
     const va = str(ctx.query.variedad ?? ctx.in.variedad);
     const l = (await listar(COL.proveedores)).filter(activo)
       .filter((p) => !pv || p.provincia === pv)
       .filter((p) => !va || (p.variedades ?? []).includes(va))
       .sort(ordenar);
-    return { proveedores: l.map((p) => proveedorPublico(p, !!u)), sesion: !!u };
+    return { proveedores: l.map((p) => proveedorPublico(p, !!u)), sesion: !!u, etapa: "abierta" };
   },
   /** Lo mío: ficha de vivero, intención de siembra y solicitudes enviadas y recibidas. */
   async mio(ctx) {
@@ -177,7 +188,7 @@ const acciones: Modulo["acciones"] = {
       return [...l.filter((p) => str(p.uid) !== u.id), r];
     });
     if (nuevo || bajo) void notificarAdmins("sistema", nuevo ? "Plan Siembra: nuevo vivero por verificar" : "Plan Siembra: vivero cambió sus papeles",
-      `${nombre} · ${datos.provincia}`, "/plan-siembra/#admin");
+      `${nombre} · ${datos.provincia}`, "/admin/#redcafe-admin-siembra");
     return { proveedor: { ...r, nivel_vigente: nivelVigente(r), nivel_nombre: NIVELES[nivelVigente(r)] }, nuevo };
   },
   async pausar_proveedor(ctx) {
@@ -227,6 +238,7 @@ const acciones: Modulo["acciones"] = {
   /** Pedir plantas a un vivero: le llega un aviso y el comprador recibe el enlace de WhatsApp. */
   async solicitar(ctx) {
     const u = await requiereUsuario(ctx);
+    await exigirAbierta();
     if (!(await cupo(ctx, "siembra_solicitud", 20, 86_400))) fail("Llegaste al máximo de pedidos por hoy.", 429);
     const p = (await listar(COL.proveedores)).find((x) => str(x.id) === str(ctx.in.proveedor_id));
     if (!p || !activo(p)) fail("Este vivero no está disponible.", 404);
@@ -259,11 +271,30 @@ const acciones: Modulo["acciones"] = {
   async admin_listar(ctx) {
     requiereAdmin(ctx);
     const l = (await listar(COL.proveedores)).sort((a, b) => nivelVigente(a) - nivelVigente(b) || str(b.creado).localeCompare(str(a.creado)));
-    const i = await listar(COL.interesados);
+    const i = (await listar(COL.interesados)).sort((a, b) => str(b.creado).localeCompare(str(a.creado)));
+    const nombres = new Map<string, string>();
+    for (const x of [...l, ...i]) if (!nombres.has(str(x.uid))) nombres.set(str(x.uid), await nombreDe(str(x.uid)));
     return {
-      proveedores: l.map((p) => ({ ...p, nivel_vigente: nivelVigente(p) })),
-      interesados: i.length, solicitudes: (await listar(COL.solicitudes)).length,
+      etapa: await etapa(),
+      proveedores: l.map((p) => ({ ...p, usuario: nombres.get(str(p.uid)) ?? "", nivel_vigente: nivelVigente(p) })),
+      interesados: i.map((x) => ({ ...x, usuario: nombres.get(str(x.uid)) ?? "" })),
+      solicitudes: (await listar(COL.solicitudes)).length,
     };
+  },
+  /** Abre o cierra la etapa: «registros» (solo anotarse) o «abierta» (directorio y pedidos). */
+  async admin_etapa(ctx) {
+    requiereAdmin(ctx);
+    const valor = str(ctx.in.etapa) === "abierta" ? "abierta" : "registros";
+    await mutar(COL.ajustes, (l) => [...l.filter((x) => x.id !== "etapa"), { id: "etapa", valor, fecha: nowIso() }]);
+    return { etapa: valor };
+  },
+  async admin_borrar(ctx) {
+    requiereAdmin(ctx);
+    const id = str(ctx.in.id), col = str(ctx.in.tipo) === "interesado" ? COL.interesados : COL.proveedores;
+    let hay = false;
+    await mutar(col, (l) => l.filter((x) => (str(x.id) === id ? ((hay = true), false) : true)));
+    if (!hay) fail("No encontrado.", 404);
+    return { borrado: id };
   },
   async admin_nivel(ctx) {
     requiereAdmin(ctx);

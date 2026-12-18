@@ -10,24 +10,33 @@
 <meta property="og:description" content="Semillas y plantas de café de viveros verificados, provincia por provincia. Anótate gratis.">
 <meta property="og:image" content="https://redcafeecuador.com/og-image.svg">
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="stylesheet" href="/pasaporte/pasaporte.css?v=20261218d">
-<link rel="stylesheet" href="/plan-siembra/plan-siembra.css?v=20261218d">
+<link rel="stylesheet" href="/pasaporte/pasaporte.css?v=20261218f">
+<link rel="stylesheet" href="/plan-siembra/plan-siembra.css?v=20261218f">
+<script src="/redcafe-cabecera-propia.js?v=20261218f" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"Plan Siembra 2027","url":"https://redcafeecuador.com/plan-siembra/","serviceType":"Directorio de viveros de café verificados","areaServed":{"@type":"Country","name":"Ecuador"},"provider":{"@type":"Organization","name":"Red Café Ecuador","url":"https://redcafeecuador.com/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Anotarse es gratis para viveros y para quienes van a sembrar."},"description":"Une viveros con registro oficial y productores que van a sembrar café en Ecuador, con la variedad adecuada a su altura."}</script>
 </head>
 <body>
-<header class="barra"><a href="/">Red Café Ecuador</a><nav><a href="#directorio">Viveros</a><a href="#mio">Anotarme</a><a href="/panel/">Mi panel</a></nav></header>
+<header class="barra"><a href="/">Red Café Ecuador</a><nav><a href="#mio">Anotarme</a><a href="#niveles">Cómo funciona</a><a href="/panel/">Mi panel</a></nav></header>
 <main>
   <section class="hero ps-hero">
-    <p class="ps-etq">Nuevo · Gratis para anotarse</p>
+    <p class="ps-etq">Etapa 1 · Registros abiertos · Gratis</p>
     <h1>Plan Siembra 2027</h1>
-    <p>Semillas y plantas de café de viveros verificados, provincia por provincia, con las variedades más buscadas de Ecuador. Si vas a sembrar o tienes vivero, anótate con tu cuenta de Red Café.</p>
+    <p>Semillas y plantas de café de viveros verificados, provincia por provincia, con las variedades más buscadas de Ecuador. Estamos en la etapa de registros: si vas a sembrar o tienes vivero, anótate con tu cuenta de Red Café.</p>
     <div class="cifras" id="ps-cifras" aria-live="polite"></div>
-    <div class="acciones"><a class="boton prim" href="#mio">Anotarme</a><a class="boton ps-claro" href="#directorio">Ver viveros</a></div>
+    <div class="acciones"><a class="boton prim" href="#mio">Anotarme</a><a class="boton ps-claro" href="#niveles">Cómo funciona</a></div>
   </section>
 
   <section id="mio" class="ps-sec" tabindex="-1"><h2>Anótate</h2><div id="ps-app"><p>Cargando…</p></div></section>
 
-  <section id="directorio" class="ps-sec">
+  <section id="etapas" class="ps-sec">
+    <h2>Etapas</h2>
+    <ol class="ps-niveles">
+      <li><b>1 · Registros (ahora)</b>Viveros, semilleristas y quienes van a sembrar se anotan. Revisamos los papeles de cada vivero.</li>
+      <li><b>2 · Directorio y pedidos</b>Abrimos la lista de viveros verificados por provincia y los pedidos de plantas.</li>
+    </ol>
+  </section>
+
+  <section id="directorio" class="ps-sec" hidden>
     <h2>Viveros por provincia</h2>
     <p class="nota">Primero los de mayor nivel de verificación. El WhatsApp del vivero se ve al iniciar sesión.</p>
     <div class="dos ps-filtros">
@@ -38,8 +47,8 @@
   </section>
 
   <section id="cobertura" class="ps-sec">
-    <h2>Cobertura: la meta es un vivero verificado en cada provincia</h2>
-    <p class="nota"><span class="ps-punto v"></span> con vivero verificado · <span class="ps-punto r"></span> con vivero registrado · <span class="ps-punto"></span> falta vivero. Toca una provincia para ver sus viveros.</p>
+    <h2>Registros por provincia: la meta es un vivero verificado en cada una</h2>
+    <p class="nota"><span class="ps-punto v"></span> con vivero verificado · <span class="ps-punto r"></span> con vivero registrado · <span class="ps-punto"></span> falta vivero.</p>
     <ul id="ps-provincias" class="ps-provincias"></ul>
     <h3>Variedades más pedidas</h3>
     <div id="ps-demanda"></div>
@@ -64,9 +73,8 @@
     <p class="nota">Sanidad: hay focos de <i>Xylella</i> en Loja, Zamora Chinchipe y El Oro (<a href="https://www.expreso.ec/economia-y-negocios/ecuador-cafe-arabigo-germina-amenazas-contracion-precios-bacteria-xylella-plaga-informacion-agrocalidad-menor-produccion-lluvias-285628.html" target="_blank" rel="noopener">Expreso, jun. 2026</a>). Compra a un vivero de tu zona y no muevas plantas entre provincias sin el permiso de Agrocalidad.</p>
   </section>
 
-  <section id="admin" class="ps-sec" hidden></section>
-</main>
-<script src="/pasaporte/pasaporte.js?v=20261218d"></script>
-<script src="/plan-siembra/plan-siembra.js?v=20261218d"></script>
+  </main>
+<script src="/pasaporte/pasaporte.js?v=20261218f"></script>
+<script src="/plan-siembra/plan-siembra.js?v=20261218f"></script>
 </body>
 </html>

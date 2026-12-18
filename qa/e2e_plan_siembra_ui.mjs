@@ -63,7 +63,8 @@ try {
   await pv.waitForSelector("#rcp-email");
   caso("sin sesión pide entrar para anotarse", await pv.locator("#ps-app").getByText("necesitas tu cuenta de Red Café").isVisible());
   caso("cobertura muestra las 24 provincias", (await pv.locator("#ps-provincias li").count()) === 24);
-  caso("directorio vacío invita a anotarse", await pv.locator("#ps-lista").getByText("Todavía no hay viveros").isVisible());
+  caso("etapa de registros: directorio oculto y etapas visibles", await pv.locator("#directorio").isHidden() && await pv.locator("#etapas").isVisible());
+  caso("hereda la cabecera del sitio y la barra de accesos", (await pv.locator("header").first().textContent()).includes("Marketplace") && (await pv.locator("#rc-pestanas").count()) === 1);
   await pv.screenshot({ path: OUT + "/1-sin-sesion-movil.png" });
   await entrar(pv, emailV);
   await pv.click(".pestanas button:has-text('Tengo vivero')");
@@ -85,24 +86,32 @@ try {
   await pv.evaluate(() => document.getElementById("mio").scrollIntoView());
   await pv.screenshot({ path: OUT + "/2-ficha-vivero-movil.png", fullPage: false });
 
-  // ── Administración: sube el vivero a nivel 3 ──
+  // ── Administración en /admin/: sube el vivero a nivel 3 y abre la etapa de directorio y pedidos ──
   const ca = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const pa = await ca.newPage(); vigilar(pa, "admin");
+  pa.on("dialog", (d) => d.accept());
   await pa.goto(BASE + "/");
   const lg = await pa.evaluate(async (p) => (await fetch("/api/auth.php?action=admin_login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pass: p }), credentials: "include" })).json(), PASS_ADMIN);
   caso("admin entra", lg.ok, lg.error);
-  await pa.goto(BASE + "/plan-siembra/#admin");
-  await pa.waitForSelector("#admin:not([hidden]) .caja", { timeout: 15000 });
-  const fichaA = pa.locator("#admin .caja", { hasText: "Vivero El Cafetal " + S });
-  caso("admin ve RUC y GUIA para revisar", (await fichaA.textContent()).includes("1104567890001") && (await fichaA.textContent()).includes("GUIA-" + S));
+  const enRegistros = await pa.evaluate(async () => (await fetch("/api/plan-siembra.php?action=listar")).json());
+  caso("en registros el directorio público está vacío", enRegistros.data.etapa === "registros" && enRegistros.data.proveedores.length === 0);
+  await pa.goto(BASE + "/admin/");
+  await pa.waitForSelector("#redcafe-admin-siembra", { timeout: 30000 });
+  caso("botón «Plan Siembra (N)» en el admin", (await pa.locator("#redcafe-admin-siembra-ir").textContent()).includes("Plan Siembra (1)"));
+  const fichaA = pa.locator("#redcafe-admin-siembra > div", { hasText: "Vivero El Cafetal " + S });
+  const txtA = await fichaA.textContent();
+  caso("admin ve usuario, RUC y GUIA", txtA.includes("Rosa Vivero") && txtA.includes("1104567890001") && txtA.includes("GUIA-" + S), txtA);
   await fichaA.locator("select").first().selectOption("3");
   await fichaA.locator("input").fill("Visita 20-ene-2027");
-  await fichaA.locator("button:has-text('Guardar nivel')").click();
-  await pa.waitForTimeout(1200);
+  await fichaA.locator("button:has-text('Guardar')").click();
+  await pa.locator("#redcafe-admin-siembra").getByText("Nivel 3: Vivero verificado Red Café").waitFor({ timeout: 10000 });
+  await pa.locator("#redcafe-admin-siembra button:has-text('Abrir directorio y pedidos')").click();
+  await pa.locator("#redcafe-admin-siembra button:has-text('Volver a solo registros')").waitFor({ timeout: 10000 });
+  await pa.locator("#redcafe-admin-siembra").scrollIntoViewIfNeeded();
   await pa.screenshot({ path: OUT + "/3-admin-escritorio.png" });
   const pub = await pa.evaluate(async () => (await fetch("/api/plan-siembra.php?action=listar", { credentials: "omit" })).json());
   const mio = pub.data.proveedores.find((p) => p.nombre.endsWith(S));
-  caso("directorio público: nivel 3, sin RUC ni WhatsApp sin sesión", mio && mio.nivel === 3 && !mio.ruc && !mio.whatsapp, JSON.stringify(mio));
+  caso("etapa abierta: nivel 3 público, sin RUC ni WhatsApp sin sesión", mio && mio.nivel === 3 && !mio.ruc && !mio.whatsapp, JSON.stringify(mio));
   // sin sesión de administración no se puede poner nivel
   const intruso = await pv.evaluate(async (id) => (await fetch("/api/plan-siembra.php?action=admin_nivel", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, nivel: 4 }), credentials: "include" })).json(), mio && mio.id);
   caso("un usuario no puede ponerse nivel", !intruso.ok);
@@ -123,7 +132,7 @@ try {
   caso("intención de siembra guardada", true);
   await pc.screenshot({ path: OUT + "/4-voy-a-sembrar-movil.png" });
   const cif = await pc.locator("#ps-cifras").textContent();
-  caso("cifras: 1 verificado y plantas pedidas", /1\s*viveros verificados/.test(cif) && /3[.,]?000\s*plantas/.test(cif), cif);
+  caso("cifras: 1 vivero y plantas pedidas", /1\s*vivero anotado/.test(cif) && /3[.,]?000\s*plantas/.test(cif), cif);
   await pc.selectOption("#ps-f-prov", "Loja");
   const tar = pc.locator("#ps-lista .ps-viv", { hasText: "Vivero El Cafetal " + S });
   await tar.waitFor({ timeout: 10000 });
@@ -156,7 +165,7 @@ try {
   await pp.waitForSelector("#rc-siembra-portada", { timeout: 25000 });
   const orden = await pp.evaluate(() => { const s = document.getElementById("rc-siembra-portada"); return [s.previousElementSibling && s.previousElementSibling.id, Math.round(s.getBoundingClientRect().height)]; });
   caso("banda Siembra va tras la del pasaporte", orden[0] === "rc-pasaporte-portada", orden[0]);
-  caso("banda Siembra compacta en móvil (< 260 px)", orden[1] < 260, orden[1] + " px");
+  caso("banda Siembra compacta en móvil (< 200 px)", orden[1] < 200, orden[1] + " px");
   await pp.addStyleTag({ content: "*{animation:none!important;transition:none!important}" });
   await pp.evaluate(() => document.getElementById("rc-siembra-portada").scrollIntoView({ block: "center" }));
   await pp.waitForTimeout(400);

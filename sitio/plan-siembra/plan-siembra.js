@@ -23,14 +23,14 @@
   /* ── Cifras y cobertura ─────────────────────────────── */
   function cifras() {
     var c = P.vaciar($("#ps-cifras"));
-    [[R.verificados, "viveros verificados"], [R.provincias_con_proveedor + " / 24", "provincias con vivero"], [num(R.interesados), "personas por sembrar"], [num(R.plantas), "plantas pedidas"]]
+    [[R.proveedores, R.proveedores === 1 ? "vivero anotado" : "viveros anotados"], [R.provincias_con_proveedor + " / 24", "provincias con vivero"], [num(R.interesados), "personas por sembrar"], [num(R.plantas), "plantas pedidas"]]
       .forEach(function (x) { c.appendChild(h("span", null, [h("b", { class: "cifra" }, String(x[0])), " " + x[1]])); });
   }
   function cobertura() {
     var ul = P.vaciar($("#ps-provincias"));
     R.por_provincia.forEach(function (p) {
       var cls = p.verificados ? "v" : p.proveedores ? "r" : "";
-      var b = h("button", { type: "button", class: "ps-prov " + cls, onclick: function () { $("#ps-f-prov").value = p.provincia; directorio(); $("#directorio").scrollIntoView({ behavior: "smooth" }); } },
+      var b = h("button", { type: "button", class: "ps-prov " + cls, onclick: function () { if (R.etapa !== "abierta") { location.hash = "#mio"; return; } $("#ps-f-prov").value = p.provincia; directorio(); $("#directorio").scrollIntoView({ behavior: "smooth" }); } },
         [h("b", null, p.provincia), h("span", null, p.proveedores ? P.plural(p.proveedores, "vivero", "viveros") : "Falta vivero"), p.interesados ? h("span", null, P.plural(p.interesados, "por sembrar", "por sembrar")) : null]);
       ul.appendChild(h("li", null, b));
     });
@@ -226,13 +226,14 @@
     var app = P.vaciar($("#ps-app"));
     if (!yo) {
       app.appendChild(h("div", { class: "rejilla ps-dos" }, [
-        h("div", { class: "caja" }, [h("h3", null, "🌱 Tengo vivero o semillas"), h("p", null, "Anota tu vivero gratis, aparece en tu provincia y recibe pedidos de quienes van a sembrar.")]),
-        h("div", { class: "caja" }, [h("h3", null, "☕ Voy a sembrar café"), h("p", null, "Anota cuántas plantas y qué variedades buscas, y pide a viveros verificados de tu zona.")])]));
+        h("div", { class: "caja" }, [h("h3", null, "🌱 Tengo vivero o semillas"), h("p", null, "Anota tu vivero gratis. Verificamos tus papeles y, al abrir el directorio, apareces en tu provincia y recibes pedidos.")]),
+        h("div", { class: "caja" }, [h("h3", null, "☕ Voy a sembrar café"), h("p", null, "Anota cuántas plantas y qué variedades buscas. Te avisamos cuando haya viveros verificados en tu zona.")])]));
       app.appendChild(P.bloqueSesion("Para anotarte en Plan Siembra 2027 necesitas tu cuenta de Red Café Ecuador. Es gratis y toma 2 minutos."));
       return;
     }
     if (!pestana) pestana = mio.proveedor ? "vivero" : mio.interes ? "siembra" : "siembra";
-    var tabs = [["siembra", "Voy a sembrar"], ["vivero", "Tengo vivero"], ["pedidos", "Pedidos" + (mio.recibidas.filter(function (s) { return s.estado === "nueva"; }).length ? " (" + mio.recibidas.filter(function (s) { return s.estado === "nueva"; }).length + ")" : "")]];
+    var tabs = [["siembra", "Voy a sembrar"], ["vivero", "Tengo vivero"]];
+    if (R.etapa === "abierta" || mio.recibidas.length || mio.enviadas.length) tabs.push(["pedidos", "Pedidos" + (mio.recibidas.filter(function (s) { return s.estado === "nueva"; }).length ? " (" + mio.recibidas.filter(function (s) { return s.estado === "nueva"; }).length + ")" : "")]);
     var bar = h("div", { class: "pestanas", role: "tablist" });
     tabs.forEach(function (t) {
       bar.appendChild(h("button", { type: "button", role: "tab", class: "peq", "aria-selected": String(pestana === t[0]), onclick: function () { pestana = t[0]; pintarMio(); } }, t[1]));
@@ -248,34 +249,13 @@
     });
   }
 
-  /* ── Administración (solo con sesión de administración) ── */
-  function admin() {
-    api("admin_listar", null, "GET").then(function (j) {
-      if (!j.ok) return;
-      var s = P.vaciar($("#admin")); s.hidden = false;
-      s.appendChild(h("h2", null, "Administración · verificar viveros"));
-      s.appendChild(h("p", { class: "nota" }, j.data.proveedores.length + " viveros · " + j.data.interesados + " personas por sembrar · " + j.data.solicitudes + " pedidos"));
-      j.data.proveedores.forEach(function (p) {
-        var niv = h("select", { "aria-label": "Nivel de " + p.nombre }, [1, 2, 3, 4].map(function (n) { var o = h("option", { value: String(n) }, n + ". " + R.niveles[n]); if (n === p.nivel_vigente) o.selected = true; return o; }));
-        var est = h("select", { "aria-label": "Estado de " + p.nombre }, [["activo", "Activo"], ["suspendido", "Suspendido"]].map(function (x) { var o = h("option", { value: x[0] }, x[1]); if (x[0] === (p.estado === "suspendido" ? "suspendido" : "activo")) o.selected = true; return o; }));
-        var nota = h("input", { maxlength: "300", placeholder: "Nota para el vivero (opcional)", "aria-label": "Nota" }); nota.value = p.nivel_nota || "";
-        s.appendChild(h("div", { class: "caja" }, [
-          h("div", { class: "fila" }, [h("b", null, p.nombre + " · " + p.provincia), nivelTxt(p.nivel_vigente)]),
-          h("p", { class: "nota", style: "margin:.2rem 0" }, "RUC " + (p.ruc || "—") + " · GUIA " + (p.guia || "—") + " · WhatsApp " + (p.whatsapp || "—") + (p.estado === "pausado" ? " · pausado por el vivero" : "") +
-            (p.nivel_vence ? " · vence " + P.fecha(p.nivel_vence) : "")),
-          h("p", { style: "margin:.2rem 0;font-size:.9rem" }, (p.variedades || []).map(VAR).join(", ") + (p.origen ? " · Origen: " + p.origen : "")),
-          h("div", { class: "dos" }, [niv, est]), nota,
-          h("div", { class: "acciones" }, [h("button", { type: "button", class: "cafe peq", onclick: function () {
-            api("admin_nivel", { id: p.id, nivel: niv.value, estado: est.value, nota: nota.value }).then(function (r) { P.toast(r.ok ? "Nivel guardado" : r.error); if (r.ok) recargar(); });
-          } }, "Guardar nivel"), p.whatsapp ? h("a", { class: "boton peq", href: "https://wa.me/" + p.whatsapp, target: "_blank", rel: "noopener" }, "WhatsApp") : null])]));
-      });
-    });
-  }
-
   function recargar() {
     return api("resumen", null, "GET").then(function (j) {
       if (!j.ok) { P.vaciar($("#ps-app")).appendChild(h("p", { class: "error" }, j.error)); return; }
-      R = j.data; cifras(); cobertura(); directorio(); admin();
+      R = j.data; cifras(); cobertura();
+      var abierta = R.etapa === "abierta";
+      $("#directorio").hidden = !abierta; $("#etapas").hidden = abierta;
+      if (abierta) directorio();
       return cargarMio();
     });
   }
@@ -288,6 +268,6 @@
   recargar().then(function () {
     var fv = $("#ps-f-var");
     Object.keys(R.variedades).forEach(function (v) { fv.appendChild(h("option", { value: v }, R.variedades[v])); });
-    if (location.hash === "#mio" || location.hash === "#admin") { var e = $(location.hash); if (e) e.scrollIntoView(); }
+    if (location.hash === "#mio") { var e = $(location.hash); if (e) e.scrollIntoView(); }
   });
 })();
