@@ -1734,7 +1734,7 @@ window.__redcafeReactListo = window.__redcafeReactListo || function () {
     d.setAttribute("data-redcafe-propio", "");
     d.innerHTML = '<div class="rc-sp-in"><span class="rc-sp-ico">' + BROTE + '</span><div class="rc-sp-txt">' +
       '<h2 id="rc-sp-t">Plan Siembra 2027 <span class="rc-sp-etq">Nuevo · Gratis</span></h2>' +
-      '<p class="rc-sp-lead">Etapa de registros: anota tu vivero o lo que vas a sembrar.</p></div>' +
+      '<p class="rc-sp-lead">Anota tu vivero o lo que vas a sembrar.</p></div>' +
       '<p class="rc-sp-acc"><a class="rc-sp-b1" href="/plan-siembra/#mio">Voy a sembrar</a><a class="rc-sp-b2" href="/plan-siembra/#mio">Tengo vivero</a>' +
       '<a class="rc-sp-mas" href="/plan-siembra/#niveles">Ver más →</a></p></div>';
     ancla.parentNode.insertBefore(d, ancla.nextSibling);
