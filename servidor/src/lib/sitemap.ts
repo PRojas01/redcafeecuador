@@ -22,6 +22,7 @@ const PUBLICAS = [
   "/servicios/factura/",
   "/pasaporte/",
   "/pasaporte/negocio/",
+  "/plan-siembra/",
   "/asesoria/",
   "/afiliate/",
   "/comunidad/",
